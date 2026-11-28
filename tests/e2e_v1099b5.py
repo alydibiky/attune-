@@ -57,7 +57,7 @@ with sync_playwright() as p:
                 page.click("[data-testid=test-share]")
             path = dl.value.path(); html = open(path, encoding="utf-8").read()
             page.evaluate("() => { if (window.AttuneNative && window.__keepShare) window.AttuneNative.share = window.__keepShare; }")
-            check("✗ Chat" in html and "it said 0" in html and "version 10.9.9" in html, "%d: Share the list → one .html report (wrong first, the note, the version)" % w)
+            check("✗ Chat" in html and "it said 0" in html and ("version " + __import__("re").search(r'PAGE_VERSION\s*=\s*"([^"]+)"', open("web-src/attune.jsx", encoding="utf-8").read()).group(1)) in html, "%d: Share the list → one .html report (wrong first, the note, the version)" % w)
         else:
             page.click("[data-testid=test-share]"); page.wait_for_timeout(500)
             shared = page.evaluate("(window.__mock && window.__mock.shared) || ''")
