@@ -556,7 +556,7 @@ export function nothingAbout(x) {
 export function askLife(question, stores = {}, { now = Date.now(), prev = "" } = {}) {
   const q = clean(question); if (!q) return null;
   let k = kindOf(q, stores);
-  const toPerson = (k === "paid-for" || k === "money") && personIn(askedThing(q));
+  const th0 = askedThing(q), toPerson = (k === "paid-for" || k === "money") && personIn(th0) && personIn(th0) !== th0.split(" ")[0];   // (only «لأحمد»: "on Sara" keeps "you lent Sara")
   if (toPerson) k = "money";   // («دفعت كام لأحمد» is what was paid TO Ahmed, never a thing called «لاحمد»)
   if (!toPerson && (k === "money" || k === "paid-for")) { const x = moneyExtra(q, stores, now); if (x) return x; }
   if (k === "money") {
