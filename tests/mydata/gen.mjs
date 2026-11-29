@@ -67,7 +67,11 @@ export function gen(seed = 7, n = 10000) {
       want = { num: top[1], word: top[0] }; }
     if (type === "subs") { if (!subs.length) { i--; continue; }
       // (a Netflix charge in Money in the last 2 months is a subscription too, once per brand — the first run expected only People & plans)
-      const fromMoney = exp.some((t) => t.date >= iso(NOW - 62 * D) && /netflix/i.test(t.note)) && !subs.some((x) => x[0] === "netflix") ? 1 : 0;
+      // (v10.9.13 D6A — ONE list: a gym paid in Money is a subscription too, like Netflix; "Gold's Gym" is its own gym; the internet BILL is a bill)
+      const key = (note) => /netflix/i.test(note) ? "netflix" : /gold's gym/i.test(note) ? "golds" : /^gym( membership)?$/i.test(note) ? "gym" : "";
+      const have = new Set(subs.map((x) => x[0] === "internet" ? "internet" : key(x[2][0])));
+      // (a subscription whose next charge is 20+ days late has stopped — overpay's rule: its last charge within 50 days)
+      const fromMoney = new Set(exp.filter((t) => t.date >= iso(NOW - 50 * D)).map((t) => key(t.note)).filter((k) => k && !have.has(k))).size;
       q = say(["what are my subscriptions?", "which subscriptions do I pay?", "list my subscriptions"], ["اشتراكاتي ايه؟", "انا مشترك في ايه؟"], ["eshtrakaty eh?"]);
       want = { count: subs.length + fromMoney }; }
     if (type === "owed-in") { const c = life.find((x) => x.dir === "in"); if (!c) { i--; continue; }

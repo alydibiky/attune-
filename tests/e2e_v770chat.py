@@ -51,7 +51,7 @@ with sync_playwright() as p:
         ctx, page = new_page(br, env, errors, legacy_nav=False, desktop=(1366, 860), extra_init=INIT + (LIGHT if theme == "light" else ""))
         page.goto(env.url); page.wait_for_selector("[data-testid=side]", timeout=15000); page.wait_for_timeout(400)
         tag = "[computer %s] " % theme
-        check(page.locator("[data-testid=side-ws-assistants]").count() == 0 and "2" in page.locator("[data-testid=side-ws-projects]").inner_text(), tag + "Workspaces in the sidebar: Projects (2) — v9.1 design D: assistants live inside a project")
+        check(page.locator("[data-testid=side-ws-assistants]").count() == 0 and page.locator("[data-testid=side-ws-projects]").count() == 0 and page.locator("[data-testid=side-go-early]").count() >= 1, tag + "the sidebar: the 9 core pages + More (early) — Projects live in More (early) (v10.9.13 D2A; before: Workspaces · Projects)")
         page.locator("[data-testid=side-open-chat]").first.click(); page.wait_for_timeout(900)
         ans = page.locator("[data-testid=chat-answer]").first
         bg = ans.evaluate("e => getComputedStyle(e).borderTopWidth")

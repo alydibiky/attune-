@@ -45,7 +45,14 @@ export function subsList({ life = null, R = null, ledger = null, cancelled = {},
   for (const s of (R && R.subs) || []) {
     const acct = (/\(([^)]+@[^)]*)\)/.exec(s.name) || [])[1] || (s.id && /·\s*(\S+@\S*)$/.exec(s.id) || [])[1] || "";
     const sources = [...new Set((s.history || [{ src: s.src }]).flatMap((h) => [h.src, ...(h.also || [])]).map(srcKind))];
-    lines.push({ key: "sub:" + brandOf(s.name) + (acct ? "·" + acct.toLowerCase() : ""), brand: brandOf(s.name), name: s.name, amount: s.amount, currency: s.currency, cadence: s.cadence,
+    const key = "sub:" + brandOf(s.name) + (acct ? "·" + acct.toLowerCase() : "");
+    // (the same service under two names in Money — "gym membership" and "gym" — is ONE line: the latest charge's, all sources kept)
+    const twin = lines.find((l) => l.key === key);
+    if (twin) { for (const k of sources) if (!twin.sources.includes(k)) twin.sources.push(k);
+      if ((s.last || "") > (twin.last || "")) Object.assign(twin, { name: s.name, amount: s.amount, currency: s.currency, cadence: s.cadence, perMonth: s.perMonth, next: s.next || twin.next, last: s.last, subId: s.id });
+      if (s.since && (!twin.since || s.since < twin.since)) twin.since = s.since;
+      continue; }
+    lines.push({ key, brand: brandOf(s.name), name: s.name, amount: s.amount, currency: s.currency, cadence: s.cadence,
       perMonth: s.perMonth, next: s.next, since: s.since, last: s.last, acct, sources, subId: s.id, lifeId: "" });
   }
   // 2. what you told Attune (People & plans): joins the line of the same service, else a line of its own

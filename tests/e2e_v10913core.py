@@ -54,11 +54,12 @@ with sync_playwright() as p:
         check(sw, "%d: no sideways scroll" % w)
         for i in EARLY:
             page.evaluate("window.dispatchEvent(new CustomEvent('attune-open',{detail:{mode:'early'}}))"); page.wait_for_timeout(400)
-            if page.locator("[data-testid=early-row][data-id=%s]" % i).count() == 0:
+            if page.locator("[data-testid=early-row][data-id=%s]:visible" % i).count() == 0:
                 if not wide: root = menu(page, wide)
                 page.locator(root + " [data-testid=side-go-early]").first.click(); page.wait_for_timeout(500)
-            page.locator("[data-testid=early-row][data-id=%s]" % i).click(); page.wait_for_timeout(800)
-            check(page.locator("[data-testid=early-page]").count() == 0, "%d: %s opens its page" % (w, i))
+            page.locator("[data-testid=early-row][data-id=%s]:visible" % i).first.click(); page.wait_for_timeout(800)
+            # (More (early) is kept built like the other core pages — hidden, not removed, when another page opens)
+            check(page.locator("[data-testid=early-page]:visible").count() == 0, "%d: %s opens its page" % (w, i))
         # Arabic
         page.evaluate("() => { localStorage.setItem('attune:ui:lang', 'ar'); }"); page.reload(); page.wait_for_timeout(1800)
         root = menu(page, wide)

@@ -7867,8 +7867,8 @@ const devTaps = { n: 0, t: 0 };   // v6.11: tap the version number 7 times = dev
 const APP_VERSION = (() => { try { return (new URLSearchParams(window.location.search).get("v") || "").split("-")[0]; } catch (e) { return ""; } })();
 
 /** v10.9.2: the page, kept exactly as it was while something over it (the phone's side menu) opens or closes — same page (k), frozen → no re-draw. */
-const KEEPABLE = new Set(["home", "passwords", "money", "timeline", "shelf", "agents", "lists", "care", "travel", "tools", "memory", "life", "reminders", "radar", "people", "planner", "guardian", "booklib", "projects"]);
-const PREWARM = ["lists", "timeline", "agents", "shelf", "care", "travel", "tools", "home", "money"];   // Money (its ledger frame) is the heaviest: last
+const KEEPABLE = new Set(["home", "passwords", "money", "timeline", "shelf", "agents", "lists", "care", "travel", "tools", "memory", "life", "reminders", "radar", "people", "planner", "guardian", "booklib", "projects", "early"]);
+const PREWARM = ["lists", "timeline", "radar", "passwords", "early", "life", "memory", "home", "money"];   // v10.9.13 D2A: the 9 core pages + More (early) — what the menu shows;   // Money (its ledger frame) is the heaviest: last
 const KEEP_MAX = 12, KEEP_ON = { display: "contents" }, KEEP_OFF = { display: "none" };
 /* A kept page must never show old data: every save to the phone's storage (except what moving around writes — recent tools, tips)
    bumps DATA_VER; a kept page shown again after something was saved is shown at once and then BUILT AGAIN fresh, right after the frame

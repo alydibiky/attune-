@@ -35,6 +35,8 @@ ok(/150/.test((A("Q: this month, how much did I spend on the barber? thanks") ||
 ok(/Nothing spent on Food|720/.test(A("how much did I spend on food this month? thanks").en) && !/Thanks/.test(A("how much did I spend on food this month? thanks").en), "\"…food this month? thanks\" — the thing stops at the question mark");
 ok(W.frontOf("this month, how much did I spend on uber?") === "how much did I spend on uber this month?", "frontOf: a span said first goes to the end");
 ok(!M.catAsked("how much did we spend") && M.catAsked("we internet bill 300") === "bills", "logtext: \"we\" alone is not the company WE");
+{ const s2 = { ledger: { currency: "EGP", accounts: [{ id: "a1", currency: "EGP" }], txns: [{ id: "x1", type: "expense", amount: 500, cat: "other", note: "لأحمد السباك", date: "2026-11-10", account: "a1" }, { id: "x2", type: "expense", amount: 25000, cat: "shopping", note: "winter clothes", date: "2026-11-12", account: "a1" }, { id: "x3", type: "expense", amount: 300, cat: "food", note: "lunch with Ahmed", date: "2026-11-15", account: "a1" }] }, life: { items: [] } };
+  const a = L.chatAsk("دفعت كام لأحمد الشهر ده؟", s2, { now }); ok(a && /800/.test(a.ar) && !/«لاحمد»|25,000/.test(a.ar), "«دفعت كام لأحمد» = paid TO Ahmed (800), never a thing called «لاحمد» (the full run found it): " + (a && a.ar)); }
 // the generator: 2,500 held-out (seed 9, never used while fixing)
 { const cs = G.gen(9, 2500); let g = 0; const bad = []; for (const c of cs) { const b = G.check(c); if (!b.length) g++; else if (bad.length < 3) bad.push(c.q + " → " + b[0]); }
   ok(g / cs.length >= 0.995, `D3, 2,500 HARD composed held-out questions: ${(g / cs.length * 100).toFixed(2)} % ${bad.join(" ‖ ")}`); }

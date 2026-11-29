@@ -40,7 +40,7 @@ with sync_playwright() as p:
     check(items.count() == 2, "two findings (v6.32: subscriptions moved to the Overpaying check): %s" % [t.split("\n")[0] for t in texts])
     check("Ahmed is 12 days late" in texts[0], "the late debt comes first")
     check(any("Charged twice at Carrefour" in t for t in texts), "the double charge at Carrefour")
-    page.locator("[data-testid=overpay-all]").click()
+    if page.locator("[data-testid=overpay-sub]").count() == 0: page.locator("[data-testid=overpay-all]").click()   # (v10.9.13 D6A: the one list is open by default)
     check(any("Shahid" in t and "120" in t for t in page.locator("[data-testid=overpay-sub]").all_inner_texts()), "Shahid: 120 EGP a month, in the Overpaying check")
     msg = page.locator("[data-testid=guardian-message]").inner_text()
     check("Ahmed" in msg and "1,000 EGP" in msg, "a polite reminder is written: %s" % msg[:80])

@@ -27,7 +27,7 @@ ledger = {"currency": "EGP", "accounts": [{"id": "a1", "name": "Cash"}], "txns":
 SEED = "if(window===window.top&&!sessionStorage.getItem('seeded')){sessionStorage.setItem('seeded','1');localStorage.setItem('ledger.v3', %s);}" % json.dumps(json.dumps(ledger))
 COUNT = (";try{const s0=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){try{if(k==='ledger.v3'&&window.top.__count)window.top.__writes=(window.top.__writes||0)+1;}catch(e){}return s0.apply(this,arguments);};}catch(e){}"
          ";try{if(window!==window.top&&window.top.__count&&window.frameElement&&window.frameElement.getAttribute('data-testid')==='money-yusr')window.top.__frames=(window.top.__frames||0)+1;}catch(e){}")
-SIDE = ["money", "lists", "timeline", "agents", "shelf", "care", "travel", "tools", "home"]
+SIDE = ["money", "lists", "timeline", "radar", "life", "memory", "passwords", "early", "home"]   # (v10.9.13 D2A: the 9 core pages + More (early))
 OPEN_MENU = """() => new Promise((r) => { const b = [...document.querySelectorAll('[data-testid=home-menu], [data-testid=header-menu]')].find((e) => e.offsetParent);
   const t = performance.now(); b.click(); requestAnimationFrame(() => requestAnimationFrame(() => r(performance.now() - t))); })"""
 TAP = """(it) => new Promise((r) => { const t = performance.now(); document.querySelector('[data-testid=side-go-' + it + ']').click();

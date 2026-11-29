@@ -25,6 +25,7 @@ import { parsePayment } from "./yusr/paytext.js";
 
 const DAY = 86400000;
 const r2 = (n) => Math.round(n * 100) / 100;
+const NOT_SUB_CAT = /^(?:rent|housing|groceries|grocery|food|dining|restaurants?|transport|fuel|car|taxi|shopping|إيجار|بقالة|أكل|مواصلات|بنزين)$/i;
 const titleCase = (s) => String(s || "").replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
 
 // ---- what a service is ----------------------------------------------------------------------------------------------------------
@@ -229,7 +230,7 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
     const name = serviceOf(t.note) || (SUBS.test(t.note || "") ? titleCase(merchantOf(t.note)) : "");
     const acct = accountOf({ acct: t.evidence && t.evidence.acct });
     ev.push({ type: "charge", service: name, merchant: titleCase(merchantOf(t.note)), acct, amount: t.amount, currency: txnCurrency(t, ledger, cur0), cadence: "", date: t.date,
-      src: { id: t.id, kind: "payment", at: Date.parse(t.date + "T12:00:00"), title: t.note || "", text: t.note || "" } });
+      cat: t.cat || "", src: { id: t.id, kind: "payment", at: Date.parse(t.date + "T12:00:00"), title: t.note || "", text: t.note || "" } });
   }
   // charges by service (a merchant that is not a known service counts only when paid 3+ months with steady amounts)
   const by = new Map();
@@ -254,6 +255,8 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
     const known = list.some((e) => e.service), last = list[list.length - 1], dates = list.map((e) => e.date);
     let cad = cadenceOf(dates) || last.cadence || list.find((e) => e.cadence)?.cadence || (known ? "month" : "");
     if (!known) {   // the same amount (±10%) every month — the last one may have gone up (a price rise)
+      // (v10.9.13: rent, groceries, fuel, food, transport paid the same each month are bills and shopping, never a subscription — "Rent For", "Carrefour")
+      if (list.some((e) => NOT_SUB_CAT.test(e.cat || "") || /\brent\b|\begar\b|إيجار|ايجار/i.test((e.src && e.src.text) || ""))) continue;   // (rent is filed under Bills too)
       const before = list.slice(0, -1), base = before[0] ? before[0].amount : 0;
       const steady = list.length >= 3 && before.every((e) => Math.abs(e.amount - base) <= base * 0.1) && last.amount >= base * 0.9 && last.amount <= base * 1.5;
       if (!steady || cadenceOf(dates) !== "month") continue;

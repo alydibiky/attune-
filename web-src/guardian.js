@@ -22,7 +22,7 @@ const money = (n) => (Math.round(n * 100) / 100).toLocaleString("en-US", { maxim
 /** "CARREFOUR · CIB" / "Carrefour Maadi" → "carrefour" — the merchant a payment was made to. */
 // v6.27 global: legal forms, branch words and store numbers are dropped ("STARBUCKS #1234 LONDON GB" → "starbucks")
 const NOT_MERCHANT = /\b(egypt|eg|maadi|cairo|branch|store|market|s\.?a\.?e|inc|llc|ltd|limited|plc|gmbh|ag|sarl|sas|srl|spa|bv|nv|pty|pvt|co|corp|company|sa|sl|ltda|tbk|bhd|sdn|kk|online|pos|purchase|card|visa|mastercard|debit|credit|www|com|us|uk|gb|de|fr|es|it|in|ae|sa|london|paris|new york|dubai|riyadh)\b|#\s*\d+|\b\d{3,}\b/g;
-export const merchantOf = (note) => String(note || "").split(/ · | - |—|\*/)[0].toLowerCase().replace(/[^\p{L}\p{N}# ]/gu, " ").replace(NOT_MERCHANT, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 2).join(" ");
+export const merchantOf = (note) => String(note || "").split(/ · | - |—|\*/)[0].toLowerCase().replace(/(\p{L})['’](?=\p{L})/gu, "$1\u02bc").replace(/[^\p{L}\p{N}#\u02bc ]/gu, " ").replace(/\u02bc(?!\p{L})/gu, "").replace(/\u02bc/g, "'").replace(NOT_MERCHANT, " ").replace(/\s+/g, " ").trim().split(" ").slice(0, 2).join(" ");
 export const SUBS = /netflix|shahid|spotify|osn|watch ?it|youtube|icloud|google one|google storage|apple\.com\/bill|apple music|apple tv|apple one|anghami|disney|hulu|hbo|paramount|peacock|prime video|amazon prime|crunchyroll|deezer|tidal|audible|kindle unlimited|xbox|game ?pass|playstation|ps plus|nintendo|microsoft 365|office 365|onedrive|dropbox|chatgpt|openai|claude\.ai|claude pro|claude max|anthropic|perplexity|midjourney|gemini|copilot|canva|adobe|figma|notion|evernote|grammarly|duolingo|babbel|headspace|calm\b|strava|peloton|linkedin|patreon|onlyfans|twitch|tinder|bumble|hinge|nordvpn|expressvpn|surfshark|1password|lastpass|gym|fitness|نتفليكس|شاهد\s?(?:vip|في ?اي ?بي|بلس)|اشتراك شاهد|انغامي|أنغامي|اشتراك|(?<![\p{L}])(abonnement|suscripción|suscripcion|assinatura|abbonamento|abonelik|langganan|abo|mitgliedschaft|membresía|adhésion)(?![\p{L}])/iu;
 const FEES = /\b(fee|fees|commission|charges?|service charge|maintenance fee|annual fee|stamp|overdraft|late fee|atm fee|foreign transaction|fx fee)\b|عمولة|عموله|رسوم|مصاريف إدارية|دمغة|(?<![\p{L}])(frais|commission|cotisation|agios|comisión|comision|cargo por|tarifa|taxa|tarifa bancária|gebühr|gebühren|entgelt|kontoführung|commissione|canone|spese|ücret|masraf|komisyon|biaya|biaya admin|kosten|provisie|комиссия|手续费|수수료|手数料)(?![\p{L}])/iu;
 
@@ -137,7 +137,7 @@ export function removeTxn(ledger, id) {
   if (!ledger || !Array.isArray(ledger.txns) || !id || !ledger.txns.some((t) => t && t.id === id)) return null;
   return { ...ledger, txns: ledger.txns.filter((t) => !(t && t.id === id)) };
 }
-const titleCase = (s) => String(s || "").replace(/\b\p{L}/gu, (c) => c.toUpperCase());
+const titleCase = (s) => String(s || "").replace(/(?<![\p{L}\p{N}'])\p{L}/gu, (c) => c.toUpperCase());
 
 /** A polite reminder in the person's language (Egyptian Arabic for an Arabic name, else English) — written by code. */
 // v6.27 global: Arabic (neutral, every Arab country) when the name or the app is in Arabic, else English; the person

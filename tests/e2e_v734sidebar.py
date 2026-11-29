@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from harness import Env, new_page, check, real_errors, finish
 env = Env(); errors = []
 SHOTS = os.environ.get("SHOTS")
-PLACES = ["home", "lists", "money", "timeline", "care", "agents", "passwords", "shelf", "travel", "tools"]   # v9.9.16: the "Work" row is gone (it opened Projects, which has its own row under Workspaces)
+PLACES = ["home", "money", "timeline", "lists", "radar", "life", "memory", "passwords", "early"]   # v10.9.13 D2A (Ali OK-D2): the 9 core pages (Chat is New chat at the top) + More (early)
 OLD_PLACES = ["home", "money", "timeline", "health", "agents", "coach", "learn", "shelf", "travel", "business", "tools"]   # v8.7 (Ali picked P2-E option 1): every place, in 3 groups
 def shot(page, name):
     if SHOTS: page.screenshot(path=os.path.join(SHOTS, name + ".png"))
@@ -33,7 +33,7 @@ with sync_playwright() as p:
     page.evaluate("window.dispatchEvent(new CustomEvent('attune-open',{detail:{mode:'timeline'}}))"); page.wait_for_selector("[data-testid=timeline-page]", timeout=5000)   # (its sidebar row is checked above)
     check(page.locator("[data-testid=hub-parts]").count() == 0 and page.locator("[data-testid=fu-pages]").count() == 1, "Follow-ups (v8.5, E2; v9.8 FU1): its own place, one feed and no switch")
     page.wait_for_selector("[data-testid=fu-pages]")   # v9.8 FU1: the parts' pages are the Manage row
-    page.click("[data-testid=fu-open-radar]"); page.wait_for_selector("text=Deadline Radar", timeout=5000)
+    page.click("[data-testid=fu-open-radar]"); page.wait_for_selector("text=Dates & papers", timeout=5000)   # (v10.9.13 D2A: the page has the menu's name)
     check(page.locator("[data-testid=part-back]").count() == 1, "Dates opens from Follow-ups, with a way back to the list")
     page.click("[data-testid=part-back]"); page.wait_for_selector("[data-testid=timeline-page]", timeout=5000)
     page.wait_for_selector("[data-testid=fu-pages]")

@@ -524,6 +524,13 @@ const SPAN_WORDS = /\b(?:in|over|during|for)\s+the\s+(?:last|past)\s+\d+\s+(?:da
 const AR_CAT = /^(?:ال)?(?:أكل|اكل|إكل|طعام|بقالة|بقاله|مواصلات|فواتير|تسوق|صحة|صحه|قهوة|قهوه|هدايا|خروج|ترفيه)$/;
 /** The thing a money question names ("how much did I spend on the dentist this month?" → "dentist"), or "" when it names none (a
  *  span, a category's own name, "everything"). */
+/** The thing asked about is a person's first name ("Ahmed", «لأحمد» = to Ahmed) → that name, else "". */
+export function personIn(thing) {
+  const w0 = String(thing || "").split(" ")[0]; if (!w0) return "";
+  if (isFirstName(w0)) return w0;
+  const w1 = /^لـ?[\u0621-\u064a]{2,}/.test(w0) ? w0.replace(/^لـ?/, "").replace(/^ا(?=[\u0621-\u064a]{2})/, "أ") : "";
+  return w1 && isFirstName(w1) ? w1 : "";
+}
 export function askedThing(q) {
   const t = latinQ(q).replace(/[\u200e\u200f\u061c]/g, "").replace(/["“”«»‘’]|(?<![a-z])'|'(?![a-z])/gi, " ").replace(/\s+/g, " ").trim();
   const m = /\bhow much (?:did|has|have|does) (?:the |my |our )?([A-Za-z][\w' -]{1,28}?) cost (?:me|us)\b/i.exec(t) || /(?:كلفني|كلفتني|كلفنا)\s+(\S+)\s+(?:كام|قد ايه|اد ايه)/.exec(t)
@@ -548,10 +555,13 @@ export function nothingAbout(x) {
 
 export function askLife(question, stores = {}, { now = Date.now(), prev = "" } = {}) {
   const q = clean(question); if (!q) return null;
-  const k = kindOf(q, stores);
-  if (k === "money" || k === "paid-for") { const x = moneyExtra(q, stores, now); if (x) return x; }
+  let k = kindOf(q, stores);
+  const toPerson = (k === "paid-for" || k === "money") && personIn(askedThing(q));
+  if (toPerson) k = "money";   // («دفعت كام لأحمد» is what was paid TO Ahmed, never a thing called «لاحمد»)
+  if (!toPerson && (k === "money" || k === "paid-for")) { const x = moneyExtra(q, stores, now); if (x) return x; }
   if (k === "money") {
-    const thing = askedThing(q), who = payee(q) || (thing && isFirstName(thing.split(" ")[0]) ? thing.split(" ")[0] : "");
+    // (a first name is a person, not a thing — also with «ل» in front: «دفعت كام لأحمد» → "on لاحمد" after the Egyptian frame)
+    const thing = askedThing(q), who = payee(q) || personIn(thing);
     // (D3A: a named thing that no entry mentions → say so — before the by-month chart, which counts a whole category; a person →
     // answerMyMoney's own "paid to {who}", with the same two buttons)
     if (thing && !who) return paidFor(q, stores, now, thing) || nothingAbout(thing);
