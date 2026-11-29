@@ -45,7 +45,7 @@ with sync_playwright() as p:
     t0 = rows.first.inner_text()
     check("Claude" in t0 and "3 days" in t0 and "$20" in t0, "the trial: %s" % t0.replace("\n", " · "))
     h = rows.nth(1).inner_text()
-    check("Google One went up 30%" in h and "1,800" in h, "the price rise: %s" % h.replace("\n", " · "))
+    check(("Google One went up 30%" in h or "Google Gemini went up 30%" in h) and "1,800" in h, "the price rise: %s" % h.replace("\n", " · "))   # (REPAIR P1: a Google One plan is «Google Gemini» — one line, services.js)
     if SHOTS: page.screenshot(path=os.path.join(SHOTS, "overpay-pro.png"), full_page=True)
     rows.first.locator("button").first.click()
     page.locator("[data-testid=overpay-source]").click(); page.wait_for_timeout(200)

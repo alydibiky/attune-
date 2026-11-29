@@ -50,7 +50,7 @@ with sync_playwright() as p:
         check(chk.count() == 1 and "Enzu" in chk.inner_text() and "Dash Networks" in chk.inner_text(), "%d: Check this one — the Enzu invoice and the PayPal Dash Networks payment: same plan?" % w)
         check(page.locator("[data-testid=fm-ok]").is_disabled(), "%d: nothing is saved before the question is answered" % w)
         subs = page.inner_text("[data-testid=fm-subs]")
-        check("Claude" in subs and "Google One" in subs and "Gmail" in subs and "SMS" in subs, "%d: subscriptions with where each came from: %s" % (w, subs.replace("\n", " · ")[:200]))
+        check("Claude" in subs and ("Google One" in subs or "Google Gemini" in subs) and "Gmail" in subs and "SMS" in subs, "%d: subscriptions with where each came from: %s" % (w, subs.replace("\n", " · ")[:200]))
         chk.locator("[data-testid=fm-check-answer]").first.click(); page.wait_for_timeout(300)   # Yes, same
         subs = page.inner_text("[data-testid=fm-subs]")
         check("68,525.52" in subs and "Dash Networks" in subs, "%d: Yes, same → Enzu is a monthly plan: 5,710.46 a month = 68,525.52 a year: %s" % (w, subs.replace("\n", " · ")[:140]))

@@ -48,6 +48,9 @@ ok(P.parsePayment("2nd payment 300").amount === 300 && P.parsePayment("3k for re
 ok(did("gave Hana 1000 tonight").some((x) => x.kind === "money") && !did("he gave me a call at 5").some((x) => x.kind === "money"), "\"gave Hana 1000 tonight\" is money; \"he gave me a call at 5\" never is");
 ok(!F.readMealText("gave Nour 940 egp").items.some((x) => x.kcal != null), "\"egp\" is never an egg");
 ok(LI.splitOf("Ahmed owes me 450") === null && LI.splitOf("lunch with the team 600, split it") === null, "splitOf: a plain debt / \"the team\" are not a split with one person");
+{ const L3 = { v: 1, items: [{ id: "cw", kind: "regular", title: "Car wash", dir: "out", amount: 700, every: "month", start: "2026-12-01", currency: "EGP", paid: [] }] };
+  const a = D.understand("car wash is 800 now", { now, stores: { life: L3, ledger: null } }).actions;
+  ok(a.length === 1 && a[0].kind === "lifeEdit" && a[0].amount === 800, "\"car wash is 800 now\" is still a change of the plan — the shared clean-up never takes \"now\" off (the full run found it)"); }
 // the generator: 2,500 held-out (seed 9)
 { const cs = G.gen(9, 2500); let g = 0; const bad = []; for (const c of cs) { const b = G.check(c); if (!b.length) g++; else if (bad.length < 3) bad.push(c.q + " → " + b[0]); }
   ok(g / cs.length >= 0.995, `P2, 2,500 HARD composed held-out sentences: ${(g / cs.length * 100).toFixed(2)} % ${bad.join(" ‖ ")}`); }

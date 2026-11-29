@@ -197,9 +197,11 @@ export function RadarPage({ pro, openPlan, flash, N, readText, ask, remind, unre
     let t0 = ""; try { t0 = localStorage.getItem("attune:radar:ask") || ""; localStorage.removeItem("attune:radar:ask"); } catch (e) {}
     if (t0) { setText(t0); read(t0); }
     // (v10.9.13: the page is kept built after start — a "Watch it" from Chat comes while it is already open, so it is heard here too)
-    const h = (e) => { const tx = String((e.detail && e.detail.text) || ""); if (!tx) return; try { localStorage.removeItem("attune:radar:ask"); } catch (x) {} setText(tx); read(tx); };
+    // (…a moment later, and only if no fresh copy of the page took it first — the app may build the page again when it opens)
+    let alive = true;
+    const h = () => setTimeout(() => { if (!alive) return; let tx = ""; try { tx = localStorage.getItem("attune:radar:ask") || ""; if (tx) localStorage.removeItem("attune:radar:ask"); } catch (x) {} if (tx) { setText(tx); read(tx); } }, 350);
     window.addEventListener("attune-radar", h);
-    const f = () => scan(); document.addEventListener("visibilitychange", f); return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("attune-radar", h); };
+    const f = () => scan(); document.addEventListener("visibilitychange", f); return () => { alive = false; document.removeEventListener("visibilitychange", f); window.removeEventListener("attune-radar", h); };
   }, []);
 
   const saveOne = (d0, ph) => {

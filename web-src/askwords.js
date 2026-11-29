@@ -25,9 +25,10 @@ export function frontOf(q0) {
 /** REPAIR P2 — ONE clean-up for an order typed in Chat / Home / voice (tests/bank10k/gen.mjs): the words people put around it are not part of it —
  *  a greeting / "quick one —" / «بقولك» in front; "thanks", «شكرا», "xx", ":)", "!!" at the end; emoji, ✅, direction marks, line breaks.
  *  Used by actions.cancelAsk, life.splitOf and doit.understand (never changes the words in the middle). */
+// ("now" is never taken off: "car wash is 800 now" is a change of the plan, not "car wash 800")
 export function tidyOrder(s0) {
   let t = String(s0 || "").replace(/[‎‏‪-‮⁦-⁩؜]/g, "").replace(/\p{Extended_Pictographic}|️|[✅✔]/gu, " ").replace(/\s+/g, " ").trim();
   for (let k = 0; k < 5; k++) t = t.replace(/^(?:(?:yo|um+|uh+|ok(?:ay)?|so|ok so|pls|plz|please|hey|hi|btw|attune|quick one|يا\s*(?:اتيون|أتيون|إتيون)|طيب|طب|بص|بقولك|معلش|هو)(?:[\s,!:.;،؛—–-]+|$))/i, "").trim();
-  for (let k = 0; k < 6; k++) t = t.replace(/(?:[\s,]+|^)(?:please|pls|plz|thanks|thank you|thx|ok|okay|now|xx+|:\)|:-\)|;\)|<3|شكرا|شكراً|لو سمحت|تمام|بقى|!+|\.+)$/i, "").trim().replace(/[.!,]+$/, "").trim();
+  for (let k = 0; k < 6; k++) t = t.replace(/(?:[\s,]+|^)(?:please|pls|plz|thanks|thank you|thx|ok|okay|xx+|:\)|:-\)|;\)|<3|شكرا|شكراً|لو سمحت|تمام|بقى|!+|\.+)$/i, "").trim().replace(/[.!,]+$/, "").trim();
   return t;
 }

@@ -31,12 +31,12 @@ with sync_playwright() as p:
         check("Arrived at Home" in body and "I don't know where the wife" not in body, name + ": “where is my wife right now” → Nada's newest Life360 note")
         page.keyboard.press("Escape")
         # edit a reminder on Home's To do card
-        if page.locator("[data-testid=todo-edit-open]").count():
-            page.locator("[data-testid=todo-edit-open]").first.click(); page.wait_for_timeout(200)
+        if page.locator("[data-testid=todo-edit-open]:visible").count():   # (the visible one — pages built in the background hold a hidden copy)
+            page.locator("[data-testid=todo-edit-open]:visible").first.click(); page.wait_for_timeout(200)
             page.fill("[data-testid=todo-edit-input]", "Ask about the maid in the east group"); page.click("[data-testid=todo-edit-save]"); page.wait_for_timeout(300)
             rem = json.loads(page.evaluate("localStorage.getItem('attune:reminders:v1')"))
             check(rem[0]["title"] == "Ask about the maid in the east group", name + ": ✎ → the to-do's words changed")
-            page.locator("[data-testid=todo-edit-open]").first.click(); page.click("[data-testid=todo-edit-delete]"); page.wait_for_timeout(300)
+            page.locator("[data-testid=todo-edit-open]:visible").first.click(); page.click("[data-testid=todo-edit-delete]"); page.wait_for_timeout(300)
             check(json.loads(page.evaluate("localStorage.getItem('attune:reminders:v1')")) == [], name + ": ✎ → Delete removes it")
         else:
             check(size[1] == "desk", name + ": Home's To do card has ✎ on each row")
