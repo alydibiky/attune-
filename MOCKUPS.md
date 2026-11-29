@@ -123,3 +123,4 @@ redesign, a new card or flow, colours, layout, or the order of things. Objective
   askedThing / nothingAbout, nothing-ui.js, tests/e2e_v10913nothing.py), D6 one subscriptions list (subslist.js, tests/e2e_v10913subs.py).
   Differences from the mock-ups: D2 — the radar page is now titled "Dates & papers" too (the menu and the page say the same); D6 — a
   subscription you cancelled comes back, marked "charged again after you cancelled", if a new charge arrives.
+- 29 Nov 2026 (later): Ali said **OK-D1 OK-D5** ("3. ok"). D1A = the schedule (the Play closed test when P6 is green, launch ~mid-January) — nothing to build. D5A = keep Glass; card shadows on phones go only if the health line shows stutters → the daily health line now counts the page's stutters (P5), the phone's data decides.

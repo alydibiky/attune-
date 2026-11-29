@@ -1,0 +1,163 @@
+# Lessons waiting for Ali's "Learn While Building: Code & Security Guide"
+
+The doc (https://claude.ai/artifact/4G5eYQbKKbCV8ZXmRbzx9T) could not be reached from the 29 Nov session (not shared with this account), so
+these lessons wait here. Next session: copy each into the doc, then empty this file. Built in v10.9.14 (29 Nov 2026).
+
+---
+
+## Lesson 1 — One decider for one question ("one shared module" / موديول مشترك)
+
+**What we built and why.** Imagine a family where three people each keep their own list of who owes money: they never agree. Attune had
+that: Chat, Home and the month review each counted debts their own way, so "who owes me?" said 2,800 EGP while the truth was 2,000. Now
+ONE small file, `debts.js`, answers "is this debt still open and how much is left?", and every page asks it.
+
+**The key code** (`web-src/debts.js`):
+```js
+// still open = not deleted, not closed, not marked done
+export const stillOpen = (c) => !!c && !c.del && !c.deleted && !c.ended && !c.done;
+// every page asks this one function instead of writing its own filter
+export function openDebts(life, { dir = "", now = Date.now() } = {}) {
+  return (life.items || []).filter((c) => stillOpen(c) && KINDS.test(c.kind))   // only real debts
+    .map((c) => ({ c, left: leftOf(c, now) }))                                  // how much is left
+    .filter((x) => x.left == null || x.left > 0);                               // nothing left = not owed
+}
+```
+- `export` = other files may use this function (تصدير). `filter` = keep only the items that pass (فلترة).
+- `!c.del` = "not deleted". The `!` means NOT.
+
+**Security / safety.** Money numbers are trusted — a wrong total can make you ask a friend for money they already paid. One decider means
+a fix in one place fixes every screen, and a test of that one function protects all of them.
+
+**How it looks.**
+```
+ Chat ─┐
+ Home ─┼──►  debts.js  (stillOpen / leftOf)  ──► the same answer everywhere
+ Guardian ┘
+```
+
+**Practice task.** In `debts.js`, `stillOpen` ignores a debt marked `done`. Find in `web-src/monthreview.js` the line that now calls
+`stillOpen(c)` and explain in one sentence what would happen if it were removed.
+
+Terms: function / دالة · module / موديول · filter / فلترة · shared / مشترك.
+
+---
+
+## Lesson 2 — The same service under one name (`services.js`)
+
+**What we built and why.** Like a phone book where "Mama", "Mom" and "Ommy" are three contacts for one person, Attune had three lists of
+subscription services with different names («Shahid» / «Shahid VIP», «Apple» / «iCloud+»). Now there is one list, and an old name is
+matched to the new one, so a subscription you saved before is never shown twice.
+
+**The key code** (`web-src/services.js`):
+```js
+export const SERVICES = [ ["Netflix", /netflix|نتفليكس/i], ["Shahid", /shahid|شاهد\s?vip/i], /* … */ ];
+export function serviceOf(text) {           // "NETFLIX.COM" → "Netflix"
+  for (const [name, re] of SERVICES) if (re.test(text)) return name;
+  return "";
+}
+export function sameService(a, b) { /* "Shahid VIP" and "Shahid" → true */ }
+```
+- `/netflix|نتفليكس/i` is a *regular expression* (تعبير منتظم): a pattern; `|` means "or", `i` means "capital letters don't matter".
+
+**Security / safety.** A duplicated subscription makes your monthly total wrong and can hide a real double charge. Keeping your existing
+Gemini line's name («Google Gemini») avoided creating a second copy on your phone.
+
+**How it looks.** The Overpaying check, the screenshot reader and Autopilot all point at `services.js`.
+
+**Practice task.** Add a made-up service `["Watchly", /watchly/i]` to the list in your head: what would `serviceOf("WATCHLY*SUB 99")` return?
+
+Terms: regular expression / تعبير منتظم · list / قايمة · duplicate / مكرر.
+
+---
+
+## Lesson 3 — The right account for a bank message (`accounts.js`) and transfers
+
+**What we built and why.** Before, every bank SMS went into the first account, like putting every letter in the first mailbox. Now Attune
+reads the card's last 4 digits or the bank's name in the message and picks the matching account. And money you move from your bank to your
+own Vodafone Cash is one *transfer* (تحويل), not spending plus income.
+
+**The key code** (`web-src/accounts.js`):
+```js
+const l4 = cardOf(text);                         // "ending with 4417" → "4417"
+const by4 = fits.filter((a) => a.last4 === l4);  // accounts that hold those digits
+if (by4.length === 1) return by4[0].id;          // exactly one → that account
+if (by4.length > 1) return "";                   // two → never guess
+```
+
+**Security / safety.** Never guessing is the safety rule: when two accounts fit, Attune keeps the old behaviour instead of putting money in
+the wrong place. It only reads digits the bank already shows (the last 4), never full card numbers.
+
+**How it looks.**
+```
+ "CIB: card ending with 4417 charged EGP 350" ──► cardOf → 4417 ──► account "CIB •• 4417"
+ "تم شحن محفظتك بمبلغ 500 من بنك مصر"        ──► ownMove ──► transfer: Banque Misr → Vodafone Cash
+```
+
+**Practice task.** If you had two accounts named "CIB" and "CIB savings" and a message said "CIB: EGP 100 debited" with no digits, which
+account would Attune pick, and why?
+
+Terms: account / حساب · transfer / تحويل · last 4 digits / آخر ٤ أرقام.
+
+---
+
+## Lesson 4 — Work off the main thread (`PayListener.kt`)
+
+**What we built and why.** A phone app has one "main thread" (الخيط الرئيسي) that draws the screen — like one cashier. Every notification was
+making that cashier also do the paperwork (Recall, chats, money), so the screen stuttered. Now a second worker does the paperwork.
+
+**The key code** (Kotlin, Android):
+```kotlin
+private val worker by lazy { android.os.HandlerThread("attune-notifs").apply { start() } }
+private val work by lazy { android.os.Handler(worker.looper) }
+override fun onNotificationPosted(sbn: StatusBarNotification?) {
+    if (sbn == null) return
+    work.post { handle(sbn, true) }      // hand the job to the worker, return at once
+}
+```
+- `by lazy` = made the first time it is needed (كسول = وقت الحاجة). `post { … }` = "do this on that worker".
+
+**Security / safety.** One worker handles notifications in the order they came, so a payment is never processed twice or out of order.
+
+**Practice task.** Why is it better to have ONE worker thread here rather than a new thread for every notification? (Hint: order.)
+
+Terms: thread / خيط · main thread / الخيط الرئيسي · background / الخلفية.
+
+---
+
+## Lesson 5 — A small cleaner can break meaning ("now")
+
+**What we built and why.** We wrote one shared "cleaner" that removes extra words around an order ("thanks", "pls", emoji). It also removed
+"now" — but "car wash is 800 now" means *change my car wash plan*, and without "now" it became a new expense. The full test run caught it.
+
+**The key code** (`web-src/askwords.js`, after the fix):
+```js
+// "now" is never taken off: "car wash is 800 now" is a change of the plan
+t = t.replace(/(?:please|pls|thanks|thank you|ok|xx+|:\))$/i, "");
+```
+
+**Security / safety.** Every cleaner must keep words that change meaning. The lesson: test the whole app after a shared change (we run
+`bash tests/run_all.sh` — about 2 hours — before every release).
+
+**Practice task.** Name one other word that looks like filler but changes meaning in an order (for example in "remind me tomorrow").
+
+Terms: test / اختبار · regression (a fixed thing breaking again) / رجوع غلطة.
+
+---
+
+## Lesson 6 — Load a page only when it opens (lazy loading)
+
+**What we built and why.** Like not carrying every book to school every day, the app no longer loads the Agents and WhatsApp-groups pages at
+start; they load the first time you open them. The first file went from 2.22 MB to 1.97 MB.
+
+**The key code** (`web-src/attune.jsx`):
+```js
+// before: import { AgentsPage } from "./agents-ui.jsx";     (always loaded)
+const AgentsPage = lazyPage(() => import("./agents-ui.jsx"), "AgentsPage");   // loaded when opened
+```
+- `import()` with brackets = load this file later, when asked (تحميل وقت الطلب).
+
+**Security / safety.** Nothing changes for your data; a smaller start means less memory, so Android is less likely to close the app.
+
+**Practice task.** Which page would you make "lazy" next, and why? (Think: which pages do you open least?)
+
+Terms: lazy loading / تحميل وقت الحاجة · bundle / الملف المجمّع · memory / الذاكرة.
