@@ -7881,7 +7881,10 @@ try { const S = Storage.prototype, s0 = S.setItem, r0 = S.removeItem;
   S.removeItem = function (k) { try { if (this === window.localStorage && !NOT_DATA.test(String(k)) && this.getItem(k) != null) note(k); } catch (e) {} return r0.apply(this, arguments); };
   window.addEventListener("storage", (e) => { if (!e || !e.key || !NOT_DATA.test(e.key)) note("(other window) " + ((e && e.key) || "")); });
 } catch (e) {}
-const dataStamp = () => { let n = 0; try { n = (localStorage.getItem("ledger.v3") || "").length; } catch (e) {} return DATA_VER + ":" + n; };
+// REPAIR P5 (per page): only the pages that READ Money's book are built again when it changed — adding one expense rebuilt To-dos,
+// Mind, Passwords and More (early) too, which never show it
+const NOT_MONEY_PAGES = new Set(["lists", "memory", "passwords", "early", "agents", "care", "travel", "tools", "shelf", "booklib", "projects"]);
+const dataStamp = (m = "") => { if (NOT_MONEY_PAGES.has(m)) return DATA_VER; let n = 0; try { n = (localStorage.getItem("ledger.v3") || "").length; } catch (e) {} return DATA_VER + ":" + n; };
 const FrozenPage = React.memo(function FrozenPage({ children }) { return children; }, (a, b) => b.freeze && a.k === b.k);
 
 /** v10.2: "· 66 s" while a model loads — ticks by itself, so the rest of the app is not re-drawn every second. */
@@ -8133,7 +8136,7 @@ export default function App() {
   const keptStamp = useRef({}), lastMode = useRef(mode), [pageGen, setPageGen] = useState({});
   // v10.9.5: a kept page whose data changed while you were away is built again AT ONCE (not shown old, then rebuilt 80 ms later —
   // what you typed or opened in that moment was lost, and the old numbers flashed). Unchanged → shown at once, exactly as it was.
-  const genRef = useRef({}), staleShown = !!justShown && keptStamp.current[justShown] !== dataStamp();
+  const genRef = useRef({}), staleShown = !!justShown && keptStamp.current[justShown] !== dataStamp(justShown);
   if (staleShown) genRef.current[justShown] = (genRef.current[justShown] || 0) + 1;
   useEffect(() => {
     const left = lastMode.current; lastMode.current = mode;
@@ -8493,7 +8496,9 @@ export default function App() {
   };
   // Candidates only. Words the user types often that a general model is
   // unlikely to render their way — proposed, never adopted on their own.
-  const mined = useMemo(() => mineTerms(memory, lexicon, { min: 3, limit: 10 }), [memory, lexicon]);
+  // REPAIR P5: worked out only when its panel is drawn (it ran on every change of Mind, on every screen)
+  const minedRef = useRef(null);
+  const getMined = () => { const c = minedRef.current; if (c && c.m === memory && c.l === lexicon) return c.v; const v = mineTerms(memory, lexicon, { min: 3, limit: 10 }); minedRef.current = { m: memory, l: lexicon, v }; return v; };
   const appliedNow = useMemo(() => lexMatches(inText || "", lexicon), [inText, lexicon]);
   const [morningSeen, setMorningSeen] = useState(() => {
     try { return localStorage.getItem("attune:morning") === new Date().toDateString(); } catch (e) { return false; }
@@ -8528,11 +8533,12 @@ export default function App() {
 
   // The index is derived, so a bad index is never data loss — it rebuilds.
   const memIxRef = useRef(null);
-  const memIndex = useMemo(() => { const p = memIxRef.current; const ix = p ? memIndexUpdate(p.ix, p.recs, memory) : memBuildIndex(memory); memIxRef.current = { ix, recs: memory }; return ix; }, [memory]);
+  // REPAIR P5: built the first time something searches (a Mind search, a question about your notes) — never on the first screen
+  const getMemIndex = () => { const p = memIxRef.current; if (p && p.recs === memory) return p.ix; const ix = p ? memIndexUpdate(p.ix, p.recs, memory) : memBuildIndex(memory); memIxRef.current = { ix, recs: memory }; return ix; };
   const memoryLive = useMemo(() => memory.filter((r) => !(r.meta && r.meta.trashed)), [memory]);   // v6.11: notes in the Shelf trash are not shown in Mind
   const memHits = useMemo(
-    () => (memQ.trim() ? memSearch(memory, memIndex, memQ, { now: Date.now(), limit: 40 }) : []),
-    [memQ, memory, memIndex]);
+    () => (memQ.trim() ? memSearch(memory, getMemIndex(), memQ, { now: Date.now(), limit: 40 }) : []),
+    [memQ, memory]);   // eslint-disable-line
 
   // Persist on change. A full quota is a real event on a phone, so it is
   // handled rather than thrown: drop the oldest, tell the user, keep working.
@@ -9591,7 +9597,7 @@ export default function App() {
     if (!question || askBusy || !canUseAI()) return;
     setAskBusy(true);
     const mine = isPersonalAsk(question);
-    const found = mine ? memSearch(memory, memIndex, question, { now: Date.now(), limit: 4 }) : [];
+    const found = mine ? memSearch(memory, getMemIndex(), question, { now: Date.now(), limit: 4 }) : [];
     // The answer streams into a placeholder turn as it is written, so a long
     // answer (or a long think) shows progress instead of a frozen screen.
     const liveId = "live-" + Date.now();
@@ -10083,12 +10089,12 @@ export default function App() {
     isPersonal: (q) => isPersonalAsk(q),
     // v10.9.9 (Ali's screenshot: "From your Mind: Tell me about my barber · Who won the last champions league final"): Chat answers
     // only from what YOU wrote or kept — never from your own past questions or Attune's saved chat answers
-    memSearch: (q) => memSearch(memory, memIndex, q, { now: Date.now(), limit: 12 }).filter((f) => ownRec(f.rec) && !looksAsked(f.rec)).slice(0, 4),
+    memSearch: (q) => memSearch(memory, getMemIndex(), q, { now: Date.now(), limit: 12 }).filter((f) => ownRec(f.rec) && !looksAsked(f.rec)).slice(0, 4),
     // v9.9.2 S1 (Ali picked: "Chat always checks your own things first"): a note in Shelf / Mind that clearly fits ANY question
     // (most of its words in one record) — not only "my…" questions
     memStrong: (q) => { const qt = [...new Set(memTokens(q))]; if (qt.length < 2) return [];
       // (only what YOU wrote or kept — notes, Shelf, to-dos, places, photos you saved — never Attune's own saved chat answers)
-      return memSearch(memory, memIndex, q, { now: Date.now(), limit: 8 }).filter((f) => ownRec(f.rec) && !looksAsked(f.rec)).filter((f) => { const rt = new Set(memTokens([f.rec.title, f.rec.text, f.rec.output, f.rec.note].filter(Boolean).join(" "))); const hit = qt.filter((t) => rt.has(t)).length; return hit >= 2 && hit / qt.length >= 0.6; }).slice(0, 3); },
+      return memSearch(memory, getMemIndex(), q, { now: Date.now(), limit: 8 }).filter((f) => ownRec(f.rec) && !looksAsked(f.rec)).filter((f) => { const rt = new Set(memTokens([f.rec.title, f.rec.text, f.rec.output, f.rec.note].filter(Boolean).join(" "))); const hit = qt.filter((t) => rt.has(t)).length; return hit >= 2 && hit / qt.length >= 0.6; }).slice(0, 3); },
     // v9.9.8 M2 the relay: the meaning model (small, 0.57 B) finds your records that MEAN the question; the chat model answers
     // from them. Reuses the numbers Recall stored; up to 24 newest records without numbers get theirs in the same call; the
     // phone lets the meaning model go right after when memory is tight (release). Nothing when the model isn't on the phone.
@@ -11068,7 +11074,7 @@ export default function App() {
         ) : mode === "memory" ? (
           // v6.8: Memory → Mind (mind-ui.jsx). Promises and Your words are its other two tabs.
           <MindPage openRecall={() => navTo("recall")} records={memoryLive} remember={remember} update={updateRec} forget={forget} togglePin={togglePin}
-            search={(q, n) => memSearch(memory, memIndex, q, { now: Date.now(), limit: n || 30 })}
+            search={(q, n) => memSearch(memory, getMemIndex(), q, { now: Date.now(), limit: n || 30 })}
             llm={(messages, image, o) => callChat(messages, image, { maxTokens: o.maxTokens, temperature: o.temperature ?? 0.2, think: false, json: !!o.json })}
             modelReady={modelUsable}
             ask={(question, found) => aiAsk(question, found, [], lang, { think: false })}
@@ -11180,11 +11186,11 @@ export default function App() {
                 </div>
               ) : null}
 
-              {mined.length ? (
+              {getMined().length ? (
                 <div className="mb-3">
                   <p className="text-[12px] uppercase tracking-wider text-slate-500 mb-1.5">{tr("You keep using these — should it know them?")}</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {mined.map((m) => (
+                    {getMined().map((m) => (
                       <button key={m.term} onClick={() => setLexDraft({ term: m.term, mine: "", note: "" })}
                         className="text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-teal-600">
                         {m.term} <span className="text-slate-600">×{m.count}</span>
@@ -11916,7 +11922,7 @@ export default function App() {
         )}</Guard>);
           // v10.9.2: the kept pages, hidden and frozen, and the one on the screen
           return keptOrder(mode).map((m) => { const on = m === mode, frozen = !on || pageFrozen || ((pageThaw === m || justShown === m) && !(on && staleShown)), mounted = keptMounted.current.has(m);
-            if (!frozen || !mounted) { keptMounted.current.add(m); keptStamp.current[m] = dataStamp(); }
+            if (!frozen || !mounted) { keptMounted.current.add(m); keptStamp.current[m] = dataStamp(m); }
             return <div key={m} style={on ? KEEP_ON : KEEP_OFF} data-kept={on ? undefined : m} aria-hidden={on ? undefined : "true"} inert={on ? undefined : ""}>
               <FrozenPage freeze={frozen && mounted} k={m + "|" + (wide ? 1 : 0)}>{frozen && mounted ? null : pageFor(m)}</FrozenPage></div>; }); })()}
 

@@ -326,6 +326,10 @@ class NativeBridge(private val ctx: Context, private val web: WebView) {
     @JavascriptInterface
     fun logLine(text: String) {
         try { java.io.File(ctx.filesDir, "engine.log").appendText("\n${java.util.Date()}: ${text.take(500)}\n") } catch (e: Exception) {}
+        // REPAIR P5 / D5A: the screen's freezes (≥ 0.4 s) are counted for the daily health line — the phone's own data decides
+        // whether the Glass look keeps its card shadows on phones
+        if (text.startsWith("Slow screen")) try { val n = Regex("\\((\\d+) freezes").find(text)?.groupValues?.get(1)?.toIntOrNull() ?: 1
+            val p = ctx.getSharedPreferences("attune", android.content.Context.MODE_PRIVATE); p.edit().putInt("stutters", p.getInt("stutters", 0) + n).apply() } catch (e: Exception) {}
     }
 
     /** Studio's Stop: the only way a picture is stopped. (v5.19) */

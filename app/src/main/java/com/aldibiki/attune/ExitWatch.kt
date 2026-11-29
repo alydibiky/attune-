@@ -64,7 +64,8 @@ object ExitWatch {
             val listener = PayListener.live != null
             val pm = ctx.getSystemService(android.os.PowerManager::class.java)
             val battery = try { if (pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true) "never stopped for battery" else "Android may stop it to save battery" } catch (e: Exception) { "?" }
-            File(ctx.filesDir, "engine.log").appendText("\nHealth $day (last 24 h): crashes $crash · not responding $anr · out of memory $mem · ended in the background $bg · notification reader " + (if (listener) "connected" else "NOT connected") + " · $battery\n")
+            val stutters = prefs.getInt("stutters", 0); prefs.edit().putInt("stutters", 0).apply()   // (REPAIR P5 / D5A: since the last health line)
+            File(ctx.filesDir, "engine.log").appendText("\nHealth $day (last 24 h): crashes $crash · not responding $anr · out of memory $mem · ended in the background $bg · screen froze $stutters times (≥ 0.4 s) · notification reader " + (if (listener) "connected" else "NOT connected") + " · $battery\n")
         } catch (e: Exception) {}
     }
 
