@@ -1,6 +1,8 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
-> ## START HERE (29 Nov 2026, later — v10.9.14: REPAIR P2 part 1, P1 rest, P3, P4, P5 part 1, P6 checklist — waiting for Ali's phone test)
+> ## START HERE (29 Nov 2026, evening — v10.9.15: P2 one router (Chat / Home box / voice ask the same readers; the bank 46/46 through Chat and Home at 390 + 1366; tests/unit/v10914router), P5 part 2 (per-page rebuild, lazy Mind index + suggestions, memoized serviceOf / merchantOf / subscriptions list — Follow-ups ~2× faster on a heavy phone), the health line counts freezes for D5A; OK-D1 OK-D5 logged; Ali's Learn While Building doc could not be reached → LESSONS_PENDING.md (8 lessons) to copy in next session)
+
+> ## (before) START HERE (29 Nov 2026, later — v10.9.14: REPAIR P2 part 1, P1 rest, P3, P4, P5 part 1, P6 checklist — waiting for Ali's phone test)
 > Ali: "do everything and wait for my manual testing — do the things that don't need me now". Done, each in ONE shared module:
 > - **P2** the sentence bank through the REAL Chat 46 / 46 at 390 + 1366 (tests/e2e_v10913bank.py, tests/chatbank/): balance (myledger HAVE),
 >   next salary (NEXT_PAY), debts (no subscription, «in» / "Right" / "Pls" / "people" never names, «مديون», «ليا فلوس عند مين»), a shared
