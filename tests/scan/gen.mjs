@@ -7,6 +7,7 @@
 //   The answer must be exact: service, amount, currency, period, next date — and SURE. Plus screens that must NEVER be saved as yours:
 //   a news post about a price rise, an advert, a plans page with several prices → not sure (Attune asks, never guesses).
 //     node tests/scan/gen.mjs   (10,000; HARD=0 easy)   SEED_SHIFT=1 → another 10,000 (held-out)
+import { sameService } from "../../web-src/services.js";   // (REPAIR P1: one name per service — «Shahid VIP» is Shahid, the old «Apple» is Apple Music / TV+ / One / iCloud+)
 import { readSubscription, SERVICES } from "../../web-src/subread.js";
 import { harden, shapeOf, shapeReport, SHAPE_BAR } from "../lib/hard.mjs";
 
@@ -85,8 +86,8 @@ export function run(total = 10000, shift = 0, { quiet = false } = {}) {
     const r = readSubscription(text, { now: NOW, order: "dmy" });
     let good;
     if (neg) good = !r || !r.sure;
-    else if (!exp.sure) good = !r || !r.sure || (r.service === exp.service && Math.abs(r.amount - exp.amount) < 0.005 && r.currency === exp.currency);   // asking is right; saving is OK only when every field is right
-    else good = !!r && r.sure && r.service === exp.service && Math.abs(r.amount - exp.amount) < 0.005 && r.currency === exp.currency && r.cycle === exp.cycle && (!exp.next || r.next === exp.next);
+    else if (!exp.sure) good = !r || !r.sure || (sameService(r.service, exp.service) && Math.abs(r.amount - exp.amount) < 0.005 && r.currency === exp.currency);   // asking is right; saving is OK only when every field is right
+    else good = !!r && r.sure && sameService(r.service, exp.service) && Math.abs(r.amount - exp.amount) < 0.005 && r.currency === exp.currency && r.cycle === exp.cycle && (!exp.next || r.next === exp.next);
     if (good) ok++; else if (wrong.length < 60) wrong.push({ exp, got: r && { s: r.service, a: r.amount, c: r.currency, cy: r.cycle, n: r.next, sure: r.sure, why: r.why, p: r.prices }, text });
     shapes.push(shapeOf(text));
   }

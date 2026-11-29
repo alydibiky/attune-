@@ -4,6 +4,7 @@
    unreadable texts are dropped; the same payment notified twice (an update, or the bank AND InstaPay) is kept once.
    The entries are listed in Money to confirm; confirmed ones go to Money (Yusr) through the bridge ("add-txns").
    Pure logic; tests: tests/unit/v727paylog.test.mjs.                                                                         */
+import { accountFor, ownMove } from "./accounts.js";   // REPAIR P1
 import { isAdvert, DONE, plain } from "./adverts.js";
 import { samePayment } from "./dedupe.js";
 import { catFor, loadCatRules } from "./catlearn.js";
@@ -122,9 +123,13 @@ export function inbox(queue, done = [], opts) {
 }
 
 /** The entries to hand Money: { type: expense|income, amount, currency, note, date (YYYY-MM-DD) } — note says where it came from. */
-export function toTxns(entries) {
+export function toTxns(entries, ledger = null) {
   const iso = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
-  return (entries || []).filter((e) => e.amount > 0).slice(0, 50).map((e) => ({
+  // REPAIR P1 (accounts.js): each one goes to the account its message names (the card's digits, the bank / wallet) — Money's own
+  // "add-txns" only knows "the first account of its currency"
+  let L = ledger; if (!L) { try { L = JSON.parse((typeof localStorage !== "undefined" && localStorage.getItem("ledger.v3")) || "null"); } catch (x) { L = null; } }
+  const acct = (e) => { try { return accountFor(L, { text: String(e.full || e.text || ""), app: e.app || "", from: e.from || "", currency: e.currency || "" }); } catch (x) { return ""; } };
+  return (entries || []).filter((e) => e.amount > 0).slice(0, 50).map((e) => ({ ...(acct(e) ? { account: acct(e) } : {}),
     type: e.direction === "in" ? "income" : "expense", amount: Math.round(e.amount * 100) / 100, currency: e.currency || "", cat: categorise([e.party, e.text].join(" "), e.direction),
     note: [e.party, e.app].filter(Boolean).join(" · ").slice(0, 80) || "Payment", date: iso(e.ts), source: "notification", ts: e.ts || undefined,
     evidence: evidenceOf(e) }));
@@ -211,7 +216,16 @@ export function appendToLedger(ledger, txns, now = Date.now()) {
   for (const t of (txns || []).slice(0, 50)) {
     const a = parseFloat(t.amount);
     if (!(a > 0 && a < 1e9) || (t.type !== "expense" && t.type !== "income")) continue;
-    let acc = (t.account && L.accounts.find((x) => x.id === t.account)) || L.accounts.find((x) => t.currency && x.currency === t.currency);   // v9.9.14: the account chosen for it first
+    // REPAIR P1 (accounts.js): money moved between two of the person's own accounts (a wallet topped up from the bank) is ONE transfer —
+    // never spending on one side and income on the other; the bank's SMS and the wallet's SMS of the same move are written once
+    { const ev0 = t.evidence || {}, mv = ownMove(L, { text: [ev0.text, t.src].filter(Boolean).join(" "), app: ev0.app || t.app || "", from: ev0.from || "", dir: t.type === "income" ? "in" : "out" });
+      if (mv) { const day = String(t.date || "").slice(0, 10), amt0 = Math.round(a * 100) / 100;
+        const twin = L.txns.find((x) => x.type === "transfer" && x.account === mv.from && x.toAccount === mv.to && Math.abs(+x.amount - amt0) < 0.01 && Math.abs(Date.parse(x.date || day) - Date.parse(day || x.date)) <= 864e5);
+        if (!twin) { const id = "n" + now.toString(36) + Math.random().toString(36).slice(2, 6) + ids.length; L.txns.push({ id, type: "transfer", amount: amt0, account: mv.from, toAccount: mv.to, note: t.note || "", date: day || new Date(now).toISOString().slice(0, 10), source: t.source || "notification", ...(t.evidence ? { evidence: t.evidence } : {}) }); ids.push(id); }
+        continue; } }
+    // REPAIR P1 (accounts.js): the account the message itself names — the card's digits, else the bank / wallet — before "the first of its currency"
+    const ev = t.evidence || {}, named = !t.account ? accountFor(L, { text: [ev.text, t.src, t.note].filter(Boolean).join(" "), app: ev.app || t.app || "", from: ev.from || "", currency: t.currency || "" }) : "";
+    let acc = (t.account && L.accounts.find((x) => x.id === t.account)) || (named && L.accounts.find((x) => x.id === named)) || L.accounts.find((x) => t.currency && x.currency === t.currency);   // v9.9.14: the account chosen for it first
     // v10.9.8 (new-user walk-through: a 9.99 USD Netflix charge landed as 9.99 EGP): a currency no account holds gets its own account —
     // never dollars written into a pound account. (No currency given = the first account, as before.)
     if (!acc && t.currency && /^[A-Z]{3}$/.test(t.currency) && t.currency !== (L.accounts[0].currency || L.currency)) {

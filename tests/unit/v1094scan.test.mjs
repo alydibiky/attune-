@@ -9,7 +9,7 @@ const now = Date.parse("2026-11-23T12:00:00"), rd = (t) => S.readSubscription(t,
 let x = rd("NETFLIX\nYour membership · Standard\nEGP 240.00 · next billing 4 Dec 2026\nVisa •••• 4417");
 ok(x.sure && x.service === "Netflix" && x.amount === 240 && x.currency === "EGP" && x.next === "2026-12-04" && x.last4 === "4417" && x.cycle === "month", "Netflix screenshot → Netflix 240 EGP monthly, next 4 Dec, Visa 4417");
 x = rd("Shahid VIP\nاشتراك شهري\n٩٩ ج.م / شهر\nيتجدد في ٤ ديسمبر ٢٠٢٦");
-ok(x.sure && x.service === "Shahid VIP" && x.amount === 99 && x.currency === "EGP" && x.next === "2026-12-04", "Arabic Shahid VIP (Arabic digits) → 99 EGP, next 4 Dec");
+ok(x.sure && x.service === "Shahid" && x.amount === 99 && x.currency === "EGP" && x.next === "2026-12-04", "Arabic Shahid VIP (Arabic digits) → Shahid (one name everywhere, services.js), 99 EGP, next 4 Dec");
 x = rd("Spotify Premium Individual\nWas EGP 99.99 now EGP 59.99/month\nRenews on 18 Dec 2026");
 ok(x.sure && x.amount === 59.99, "the crossed-out old price is never the price (59.99, not 99.99)");
 x = rd("Your receipt from Apple\niCloud+ 200 GB\nSubtotal 36.84 SAR\nVAT 5.53 SAR\nTotal 42.37 SAR\nRenews 4 December 2026");
@@ -23,13 +23,14 @@ ok(rd("Hello Ahmed, see you tomorrow at 5") === null, "a chat screenshot is not 
 
 // Ali's own screenshots (23 Nov 2026) — tests/scan/real/ali-2026-11-23.mjs: each must read exactly right
 const R = await import("../../web-src/scanread.js");
+const SV = await import("../../web-src/services.js");
 const { REAL } = await import("../scan/real/ali-2026-11-23.mjs");
 for (const c of REAL) {
   const r = R.readScan(c.text, { now: Date.parse("2026-11-23T19:30:00"), home: "EGP", order: "dmy" }), d = r.data || {}, w = c.want;
   const bad = [];
   if (r.kind !== w.kind) bad.push("kind " + r.kind);
   if (!r.sure) bad.push("not sure (" + r.why + ")");
-  for (const k of ["service", "amount", "currency", "cycle", "next", "last4"]) if (w[k] != null && d[k] !== w[k]) bad.push(k + " " + d[k]);
+  for (const k of ["service", "amount", "currency", "cycle", "next", "last4"]) if (w[k] != null && d[k] !== w[k] && !(k === "service" && SV.sameService(d[k], w[k]))) bad.push(k + " " + d[k]);   // (REPAIR P1: one name per service)
   if (w.due && d.due !== w.due) bad.push("due " + d.due);
   if (w.original && !(d.original && d.original.amount === w.original.amount && d.original.currency === w.original.currency)) bad.push("original price");
   ok(!bad.length, `Ali's screenshot "${c.id}" → ${w.kind} ${w.service || ""} ${w.amount} ${w.currency}${bad.length ? " — WRONG: " + bad.join(", ") : ""}`);

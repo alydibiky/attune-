@@ -69,18 +69,10 @@ export function isGroupChat(n) {
 // v9.9 (Ali, 9 Nov: "there was a Google one which told me the payment of Gemini, and it wasn't recorded in subscriptions automatically —
 // I want users to make low effort and the app makes the most effort"): a payment to a service that only comes as a subscription →
 // added to Subscriptions (People & plans, every month) and the expense to Money, BY ITSELF (listed as "done for you" with Undo)
-export const SUBS = [
-  // (kept as Ali's 9 Nov case: Google bills the Gemini plan as "Google One" — "a Google One which told me the payment of Gemini"; the money
-  // audit of 28 Nov called it a bug, but splitting it would make his existing Gemini subscription two lines)
-  [/gemini|google one|google ai (?:pro|premium|ultra|plus)|جيميني|جوجل ون/i, "Google Gemini"], [/youtube premium|youtube music|يوتيوب بريميوم/i, "YouTube Premium"],
-  [/netflix|نتفليكس/i, "Netflix"], [/spotify|سبوتيفاي/i, "Spotify"], [/shahid|شاهد vip|شاهد في اي بي/i, "Shahid"], [/\bosn\+?|osn plus/i, "OSN+"],
-  [/watch ?it|واتش ات/i, "WATCH IT"], [/anghami|انغامي|أنغامي/i, "Anghami"], [/icloud|apple music|apple tv|apple one/i, "Apple"],
-  [/chatgpt|openai/i, "ChatGPT"], [/claude\.ai|anthropic|claude pro/i, "Claude"], [/disney\+|disney plus/i, "Disney+"],
-  [/amazon prime|prime video/i, "Amazon Prime"], [/canva/i, "Canva"], [/adobe|creative cloud/i, "Adobe"], [/microsoft 365|office 365|xbox game pass|game pass/i, "Microsoft"],
-  [/playstation plus|ps plus/i, "PlayStation Plus"], [/duolingo/i, "Duolingo"], [/linkedin premium/i, "LinkedIn Premium"], [/google play pass/i, "Google Play Pass"],
-  [/starzplay|starz play/i, "STARZPLAY"], [/notion/i, "Notion"], [/capcut/i, "CapCut"], [/tinder|bumble/i, "Dating app"],
-];
-export const subOf = (t) => (SUBS.find(([re]) => re.test(String(t || ""))) || [null, ""])[1];
+// (REPAIR P1: the one list of services — services.js; Google One = Gemini stays ONE line there, Ali's 9 Nov case)
+import { SERVICES as ONE_LIST, serviceOf as oneService } from "./services.js";
+export const SUBS = ONE_LIST.map(([name, re]) => [re, name]);
+export const subOf = (t) => oneService(t);
 const PAID_W = /\b(paid|payment|charged|renew(?:ed|al)|receipt|billed|purchase|subscription|subscribed|membership|order|invoice|debited|successful)\b|تم الدفع|دفعت|تم خصم|اتخصم|خصم مبلغ|اشتراك|تجديد|تم تجديد|فاتورة|عملية شراء|ايصال|إيصال/i;
 const DUE_W = /\b(?:is |are )?(?:now )?(?:due|overdue|payable)\b|pay (?:it |now )?before|\bdue (?:on|by|date|in)\b|مستحق|آخر ميعاد|اخر ميعاد|السداد قبل|سدد قبل/i;
 const BILL_W = /\b(bill|invoice|installment|instalment|fees?|fine|tax|rent|premium|payment)\b|فاتور|قسط|مخالف|مصاريف|رسوم|ضريب|ايجار|إيجار/i;

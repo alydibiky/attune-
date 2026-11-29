@@ -17,7 +17,7 @@ let r = F.firstMonth({ sms, emails, now, home: "EGP" });
 ok(Math.abs(r.total - 7135.46) < 0.01, "Ali's month: 7,135.46 EGP (" + r.total + ")");
 ok(r.counts.joined === 1 && r.subs.some((s) => /Claude/.test(s.name) && s.src.includes("sms") && s.src.includes("gmail")), "the ANTHROPIC card SMS and the Claude receipt are one payment");
 ok(Math.abs(r.rate.USD - 3531.67 / 65) < 1e-9, "his own rate, from his PayPal line (3,531.67 EGP = 65 USD) — never an invented one");
-ok(r.subs.some((s) => /Google One/.test(s.name) && s.amount === 939.99), "Google One 939.99 a month is a subscription (not 'cancelled')");
+ok(r.subs.some((s) => /Google One|Google Gemini/.test(s.name) && s.amount === 939.99), "Google One 939.99 a month is a subscription (not 'cancelled') — shown as «Google Gemini», one line (REPAIR P1)");
 ok(r.check.length === 1 && r.check[0].q === "same" && /Enzu/i.test(r.check[0].line.name), "Check this one: the Enzu invoice — same plan as the PayPal Dash Networks payment?");
 ok(r.spend.some((s) => s.name === "Dash Networks"), "the PayPal receipt names the shop (Dash Networks), not PayPal");
 // "Yes, same" → the Dash Networks payment is a monthly plan

@@ -29,27 +29,17 @@ const NOT_SUB_CAT = /^(?:rent|housing|groceries|grocery|food|dining|restaurants?
 const titleCase = (s) => String(s || "").replace(/(^|\s)\p{L}/gu, (c) => c.toUpperCase());
 
 // ---- what a service is ----------------------------------------------------------------------------------------------------------
-/** Services by name (the longest first, so "YouTube Music" is not "YouTube"). The name shown is the first spelling. */
-const SERVICES = [
-  ["Google AI Pro", /google ai (?:pro|ultra|premium)|gemini(?: advanced)?|ai premium|جيميني/i], ["Google One", /google one|google storage/i],
-  ["ChatGPT", /chatgpt|openai/i], ["Claude", /claude\.ai|claude (?:pro|max|team)|anthropic/i], ["Copilot", /copilot/i], ["Perplexity", /perplexity/i], ["Midjourney", /midjourney/i],
-  ["YouTube Music", /youtube music/i], ["YouTube Premium", /youtube premium/i], ["Netflix", /netflix|نتفليكس/i], ["Shahid", /shahid|شاهد\s?(?:vip|في ?اي ?بي|بلس|plus)|اشتراك شاهد|باقة شاهد/i],
-  ["OSN+", /osn/i], ["Watch It", /watch ?it/i], ["Disney+", /disney/i], ["HBO Max", /hbo/i], ["Prime Video", /prime video/i], ["Amazon Prime", /amazon prime/i],
-  ["StarzPlay", /starz ?play/i], ["Apple TV+", /apple tv/i], ["Apple Music", /apple music/i], ["Apple One", /apple one/i], ["iCloud+", /icloud/i],
-  ["Spotify", /spotify/i], ["Anghami", /anghami|انغامي|أنغامي/i], ["Deezer", /deezer/i], ["Microsoft 365", /microsoft\s*\*?\s*365|office 365|m365|email essentials/i],
-  ["Dropbox", /dropbox/i], ["OneDrive", /onedrive/i], ["Canva", /canva/i], ["Adobe", /adobe/i], ["Notion", /notion/i], ["Duolingo", /duolingo/i],
-  ["LinkedIn Premium", /linkedin/i], ["NordVPN", /nordvpn/i], ["ExpressVPN", /expressvpn/i], ["Surfshark", /surfshark/i],
-  ["Talabat Pro", /talabat pro/i], ["Uber One", /uber one/i], ["Careem Plus", /careem plus/i], ["Xbox Game Pass", /game ?pass|xbox/i], ["PlayStation Plus", /ps plus|playstation plus/i],
-  ["GoDaddy", /godaddy/i], ["Namecheap", /namecheap/i],
-];
-export function serviceOf(text) { const t = String(text || ""); for (const [name, re] of SERVICES) if (re.test(t)) return name; return ""; }
+// (REPAIR P1: the one list of services — services.js; this file's serviceOf is that one)
+import { SERVICES, serviceOf } from "./services.js";
+export { serviceOf };
 
 /** Services that do the same job. A service can be in two groups (Google AI Pro is AI and cloud storage). */
+// (REPAIR P1: «Google Gemini» — the one line of a Google One / Gemini plan — is cloud storage only: a storage plan is never "an AI overlap")
 export const GROUPS = [
   ["ai", "AI assistants", /chatgpt|claude|copilot|perplexity|google ai pro|midjourney/i],
   ["video", "Video streaming", /netflix|shahid|osn|watch it|disney|hbo|prime video|starzplay|apple tv|youtube premium/i],
   ["music", "Music", /spotify|anghami|deezer|apple music|youtube music|youtube premium/i],
-  ["cloud", "Cloud storage", /google one|google ai pro|icloud|dropbox|onedrive|microsoft 365|apple one/i],
+  ["cloud", "Cloud storage", /google one|google ai pro|google gemini|icloud|dropbox|onedrive|microsoft 365|apple one/i],
   ["vpn", "VPN", /vpn|surfshark/i],
   ["delivery", "Delivery passes", /talabat pro|uber one|careem plus|amazon prime/i],
 ];

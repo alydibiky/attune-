@@ -15,7 +15,7 @@ export const NOW = Date.parse("2026-11-28T10:00:00");
 const D = 864e5, iso = (t) => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
 const SERVICES = [["Netflix", "Netflix", 240, "EGP"], ["Spotify", "Spotify", 70, "EGP"], ["Claude", "Anthropic", 20, "USD"], ["ChatGPT", "OpenAI", 20, "USD"], ["Shahid", "Shahid", 99, "EGP"],
   ["YouTube Premium", "YouTube Premium", 85, "EGP"], ["Anghami", "Anghami", 50, "EGP"], ["iCloud+", "iCloud", 30, "EGP"], ["Canva", "Canva", 12.99, "USD"], ["Duolingo", "Duolingo", 7.99, "USD"],
-  ["Watch It", "WATCH IT", 75, "EGP"], ["Google One", "Google One", 50, "EGP"], ["Microsoft 365", "Microsoft 365", 6.99, "USD"], ["NordVPN", "NordVPN", 4.99, "USD"]];
+  ["Watch It", "WATCH IT", 75, "EGP"], ["Google Gemini", "Google One", 50, "EGP"], ["Microsoft 365", "Microsoft 365", 6.99, "USD"], ["NordVPN", "NordVPN", 4.99, "USD"]];   // (REPAIR P1: a Google One charge is shown as «Google Gemini» — one line, the name Autopilot saved; services.js)
 const BRANDS = ["Talabat", "Breadfast", "Noon", "Enzu", "Rabbit", "Instashop", "Elmenus", "Meta", "Alex Forte", "Supplexon", "Your Dessert", "Mrsool", "Jumia", "Amazon.eg", "B.TECH", "Koshary El Tahrir", "Cook Door", "Carrefour", "Seoudi", "Gourmet", "طلبات", "نون", "بريدفاست"];
 const LOCAL = ["Kids Academy", "Nour Water Delivery", "Sporting Club Fees", "Hany Tutor", "Fiber Home Net", "Sameh Driving School"];
 const MAILS = ["ali.work@gmail.com", "ali.home@gmail.com", "a.dibiky@outlook.com", "me@attune.app", "ali2@gmail.com"];

@@ -10,6 +10,7 @@
    values for Undo, and does what code can't do alone: schedule a reminder, file a note in Mind, log a period).
    Tests: tests/unit/v731doit.test.mjs, tests/e2e_v731doit.py.                                                                    */
 import { tidyOrder } from "./askwords.js";   // REPAIR P2
+import { sameService } from "./services.js";   // REPAIR P1
 import { ungroup } from "./numfmt.js";
 import { fitItem, catNamed, saidAsCategory, SPENT, francoSafe } from "./moneycat.js";   // v10.8: his own categories named in the sentence + a clean note   // v10.8: "12.000" / "12 000" = twelve thousand
 import { numWords, notSpent, splitOrders, tidy } from "./sense.js";   // v9.9.17
@@ -432,7 +433,8 @@ function understandAllRaw(text, { now = Date.now(), stores = {} } = {}) {
   // A subscription that is already there is paid this month: the money goes out, the plan's payment is ticked.
   if (life && life.kind === "subscription") {
     const nm = (c) => fold(String(c.person || c.title || c.name || "")).trim();
-    const same = ((stores.life && stores.life.items) || []).find((c) => c.kind === "subscription" && nm(c) && nm(c) === nm(life));
+    // (REPAIR P1: one name per service — a line saved under an old name, «Apple» / «Shahid VIP», is the same subscription)
+    const same = ((stores.life && stores.life.items) || []).find((c) => c.kind === "subscription" && nm(c) && (nm(c) === nm(life) || sameService(c.person || c.title || c.name, life.person || life.title || life.name)));
     if (same) { const amt = life.amount || same.amount || 0, who = same.person || same.title || same.name;
       return { actions: [{ kind: "repay", id: same.id, who, amount: amt, plan: true }, ...(amt ? [{ kind: "money", items: [{ type: "expense", amount: amt, cat: "bills", note: who, date: isoDay(now) }] }] : [])] }; }
   }

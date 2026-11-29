@@ -125,8 +125,8 @@ ok(C.filter(([w]) => w.startsWith("ask")).every(([, n]) => L.asksFrom([n], { rul
 const adsN = C.filter(([w]) => w === "ads").map(([, n]) => n);
 ok(adsN.every((n) => !readNotification(n, { teach: { rules: [] } }) || /cashback|bonus/i.test(n.text) === false), "no offer becomes a payment in Money");
 ok(adsN.every((n) => { const x = AP.suggestFrom(n); return !x || x.kind !== "subscription"; }), "no offer becomes a subscription (the Netflix ad “plans from EGP 120/month” included)");
-// real subscriptions become subscriptions by themselves
-for (const [t, name] of [["Google Play", "Google Gemini"], ["Apple", "Apple"], ["Netflix", "Netflix"], ["Spotify", "Spotify"], ["OpenAI", "ChatGPT"], ["Anghami", "Anghami"]]) {
+// real subscriptions become subscriptions by themselves (REPAIR P1: one name per service — the iCloud+ receipt is «iCloud+», no longer «Apple»)
+for (const [t, name] of [["Google Play", "Google Gemini"], ["Apple", "iCloud+"], ["Netflix", "Netflix"], ["Spotify", "Spotify"], ["OpenAI", "ChatGPT"], ["Anghami", "Anghami"]]) {
   const n = C.find(([w, x]) => w === "paid" && x.title === t)[1], x = AP.suggestFrom(n, { now });
   ok(x && x.kind === "subscription" && x.title === name && x.amount > 0, `${t} receipt → subscription “${name}” ${x ? x.amount : ""}`);
 }

@@ -15,6 +15,7 @@
 //   summary  Gmail's card "Claude Pro / Anthropic, PBC / Ordered from / Items" with NO price → never saved as a subscription (it asks)
 //     node tests/scan/reallike.mjs   (10,000)   SEED_SHIFT=1 → another 10,000 (held-out, written after the fixes)
 import { readScan } from "../../web-src/scanread.js";
+import { sameService } from "../../web-src/services.js";
 import { shapeOf, shapeReport, SHAPE_BAR } from "../lib/hard.mjs";
 
 export function run(total = 10000, shift = 0, { quiet = false } = {}) {
@@ -107,7 +108,7 @@ export function run(total = 10000, shift = 0, { quiet = false } = {}) {
       if (r.kind !== exp.kind) bad.push("kind " + r.kind);
       else {
         if (!r.sure) bad.push("not sure (" + r.why + ")");
-        if (exp.service && !(String(d.service || "").toLowerCase().includes(exp.service.toLowerCase()))) bad.push("service " + d.service);
+        if (exp.service && !(String(d.service || "").toLowerCase().includes(exp.service.toLowerCase())) && !sameService(d.service, exp.service)) bad.push("service " + d.service);   // (REPAIR P1: one name per service)
         if (Math.abs((d.amount || 0) - exp.amount) > 0.005) bad.push("amount " + d.amount);
         if (d.currency !== exp.currency) bad.push("currency " + d.currency);
         if (exp.cycle && d.cycle !== exp.cycle) bad.push("cycle " + d.cycle);

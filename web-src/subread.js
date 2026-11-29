@@ -7,23 +7,9 @@
 import { isAdvert } from "./adverts.js";
 import { datesIn } from "./deadlines.js";
 
-/** The services people pay for every month or year, in Attune's 30 countries (name → the words that find it). Add freely. */
-export const SERVICES = [
-  ["Netflix", /netflix|نتفليكس|نتفلكس|نيتفليكس/i], ["Shahid VIP", /shahid|شاهد\s?(?:vip|في ?اي ?بي|بلس|plus)|اشتراك شاهد|باقة شاهد/i], ["OSN+", /\bosn\s?\+|osn plus|\bosn\b/i], ["WATCH IT", /watch ?it\b|واتش ?ات/i],
-  ["Anghami", /anghami|[أإا]نغامي/i], ["Spotify", /spotify|سبوتيفاي/i], ["YouTube Premium", /youtube (?:premium|music)|يوتيوب بريميوم/i],
-  ["Apple", /icloud\+?|apple (?:music|tv\+?|one|arcade)/i], ["Google One", /google one|جوجل ون/i], ["Google Gemini", /gemini|google ai (?:pro|premium|ultra|plus)/i],
-  ["Disney+", /disney\s?\+|disney plus/i], ["Amazon Prime", /amazon prime|prime video|برايم/i], ["STARZPLAY", /starz ?play/i], ["TOD", /\btod\b(?= |\.|$)|tod tv/i],
-  ["beIN", /bein (?:connect|sports)/i], ["Yango Play", /yango play/i], ["Deezer", /deezer/i], ["Crunchyroll", /crunchyroll/i], ["Max", /\bhbo max\b|\bmax\b (?:standard|basic|ultimate)/i],
-  ["Hulu", /\bhulu\b/i], ["Paramount+", /paramount\s?\+/i], ["Peacock", /\bpeacock\b/i], ["Audible", /audible/i], ["Kindle Unlimited", /kindle unlimited/i],
-  ["Xbox Game Pass", /game pass|xbox/i], ["PlayStation Plus", /playstation plus|ps plus/i], ["Nintendo Switch Online", /nintendo switch online/i],
-  ["Microsoft 365", /microsoft 365|office 365/i], ["Dropbox", /dropbox/i], ["ChatGPT", /chatgpt|openai/i], ["Claude", /claude (?:pro|max)|anthropic/i],
-  ["Canva", /canva/i], ["Adobe", /adobe|creative cloud|lightroom|photoshop/i], ["Notion", /\bnotion\b/i], ["Duolingo", /duolingo/i], ["LinkedIn Premium", /linkedin premium/i],
-  ["Telegram Premium", /telegram premium/i], ["Snapchat+", /snapchat\s?\+/i], ["X Premium", /\bx premium\b|twitter blue/i], ["Discord Nitro", /discord nitro|\bnitro\b/i],
-  ["Zoom", /\bzoom (?:pro|workplace|one)\b/i], ["Grammarly", /grammarly/i], ["NordVPN", /nordvpn/i], ["ExpressVPN", /expressvpn/i], ["Strava", /strava/i],
-  ["Calm", /\bcalm (?:premium|subscription)\b/i], ["Headspace", /headspace/i], ["JioHotstar", /hotstar|jiocinema/i], ["ZEE5", /zee5/i], ["SonyLIV", /sony ?liv/i],
-  ["Viu", /\bviu\b/i], ["iQIYI", /iqiyi/i], ["Vidio", /\bvidio\b/i], ["MUBI", /\bmubi\b/i], ["Tinder", /tinder/i], ["Bumble", /bumble/i], ["CapCut", /capcut/i],
-  ["Google Play Pass", /play pass/i], ["Proton", /proton (?:mail|vpn|pass|unlimited)/i], ["1Password", /1password/i], ["Bitwarden", /bitwarden/i],
-];
+/** The services people pay for every month or year — REPAIR P1: the one list (services.js), one name per service everywhere. */
+import { SERVICES as ALL, SOMETIMES_ONCE } from "./services.js";
+export const SERVICES = ALL.filter(([n]) => !SOMETIMES_ONCE.has(n));   // (a domain bought once is no subscription)
 const CUR = [
   ["BRL", /\bbrl\b|R\$/i], ["EGP", /\begp\b|\bEGP\b|(?<![\p{L}])(?:LE|L\.E\.?|Le\.?)(?![\p{L}])|ج\.?\s?م|جنيه|جنية/u], ["SAR", /\bsar\b|ر\.?\s?س|ريال سعودي|﷼/i], ["AED", /\baed\b|د\.?\s?إ|د\.ا(?![\p{L}])|درهم/iu], ["KWD", /\bkwd\b|د\.?\s?ك|دينار كويتي/i],
   ["QAR", /\bqar\b|ر\.?\s?ق|ريال قطري/i], ["BHD", /\bbhd\b|د\.?\s?ب/i], ["OMR", /\bomr\b|ر\.?\s?ع/i], ["JOD", /\bjod\b|د\.?\s?أ|دينار أردني|دينار/i], ["MAD", /\bmad\b|د\.?\s?م|درهم مغربي/i],

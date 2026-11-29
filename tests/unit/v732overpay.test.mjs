@@ -23,10 +23,10 @@ const emails = [
 ];
 const R = O.overpayCheck({ ledger, emails, radar: { items: [] }, now, home: "EGP" });
 const S = (n) => R.subs.find((s) => s.name === n);
-ok(O.serviceOf("GOOGLE *Google One · CIB") === "Google One" && O.serviceOf("Google AI Pro (5 TB)") === "Google AI Pro", "service names");
+ok(O.serviceOf("GOOGLE *Google One · CIB") === "Google Gemini" && O.serviceOf("Google AI Pro (5 TB)") === "Google Gemini", "service names (REPAIR P1: Google One / AI Pro = Gemini, one line — the name Autopilot saved, Ali's 9 Nov case)");
 ok(JSON.stringify(O.moneyIn("from EGP 699.99 to EGP 939.99").map((m) => [m.amount, m.currency])) === '[[699.99,"EGP"],[939.99,"EGP"]]', "two amounts with their currency");
 ok(O.moneyIn("$20.00/month")[0].currency === "USD" && O.moneyIn("1,264.26 ج.م")[0].amount === 1264.26, "dollar and Arabic pound");
-ok(S("Google One") && S("ChatGPT") && S("Netflix") && S("Shahid"), "known services found: " + R.subs.map((s) => s.name).join(", "));
+ok(S("Google Gemini") && S("ChatGPT") && S("Netflix") && S("Shahid"), "known services found: " + R.subs.map((s) => s.name).join(", "));
 ok(!R.subs.some((s) => /carrefour/i.test(s.name)), "groceries are not a subscription");
 ok(R.subs.some((s) => /gym/i.test(s.name)), "a steady monthly payment is");
 ok(!S("Spotify"), "a subscription that stopped in May is not counted");
@@ -37,9 +37,9 @@ function r(n) { return Math.round(n * 100) / 100; }
 const t = R.trials[0];
 ok(t && t.name === "Claude" && t.days === 3 && t.amount === 20 && t.currency === "USD", "trial ends in 3 days, then $20: " + JSON.stringify(t && [t.name, t.days, t.amount, t.currency]));
 ok(t.src.link.endsWith("thread-f:111"), "the trial links to its email");
-const h = R.hikes.find((x) => x.name === "Google One");
+const h = R.hikes.find((x) => x.name === "Google Gemini");   // (REPAIR P1: a Google One plan is «Google Gemini», one line — services.js)
 ok(h && h.from === 500 && h.to === 650 && h.pct === 30 && h.perYear === 1800, "price rise +30%: 1,800 more a year");
-ok(h.src.link.endsWith("thread-f:222") && R.hikes.filter((x) => x.name === "Google One").length === 1, "the rise links to the notice, counted once");
+ok(h.src.link.endsWith("thread-f:222") && R.hikes.filter((x) => x.name === "Google Gemini").length === 1, "the rise links to the notice, counted once");
 const we = R.hikes.find((x) => /internet/i.test(x.name));
 ok(we && we.from === 450 && we.to === 520 && we.perYear === 840 && we.src.kind === "payment", "a rise found in the payments alone: home internet 450 → 520");
 const ai = R.overlaps.find((o) => o.group === "ai");

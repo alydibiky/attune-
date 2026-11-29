@@ -9,6 +9,7 @@
    Pure (the stores are passed in). Tests: tests/unit/v10913subslist.test.mjs, tests/subslist/gen.mjs (10,000 HARD). */
 import { scheduleOf } from "./life.js";
 import { serviceOf, overpayCheck, loadOverpay } from "./overpay.js";
+import { sameService } from "./services.js";
 
 export const CANCEL_KEY = "attune:subs:cancelled:v1";
 const DAY = 864e5, MONTHS = { week: 12 / 52, month: 1, quarter: 3, year: 12 };
@@ -59,7 +60,7 @@ export function subsList({ life = null, R = null, ledger = null, cancelled = {},
   for (const c of (life && life.items) || []) {
     if (!c || c.kind !== "subscription" || c.del || c.ended) continue;
     const name = c.title || c.person || "", brand = brandOf(name); if (!brand) continue;
-    const same = lines.filter((l) => l.brand === brand);
+    const same = lines.filter((l) => l.brand === brand || sameService(l.name, name));   // (REPAIR P1: «Apple» saved before = the iCloud+ charge)
     const cad = c.every === "year" ? "year" : c.every === "week" ? "week" : "month";
     let next = ""; try { const due = scheduleOf(c, now).find((x) => x.date >= today); next = due ? due.date : ""; } catch (e) {}
     if (same.length) {
