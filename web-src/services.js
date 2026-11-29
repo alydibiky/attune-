@@ -37,7 +37,11 @@ export const SERVICES = [
  *  screenshot or a message of one payment is never assumed to be a subscription (tests/scan/reallike.mjs: a Namecheap PayPal payment). */
 export const SOMETIMES_ONCE = new Set(["GoDaddy", "Namecheap"]);
 /** The service a text names ("NETFLIX.COM", «اشتراك شاهد», "OFFICE 365") → its one name, or "". */
-export function serviceOf(text) { const t = String(text || ""); for (const [name, re] of SERVICES) if (re.test(t)) return name; return ""; }
+// REPAIR P5: remembered per text — Follow-ups names every payment of the year each time it opens (4,000 payments × 70 patterns)
+const SVC_MEMO = new Map();
+export function serviceOf(text) { const t = String(text || ""); const hit = SVC_MEMO.get(t); if (hit !== undefined) return hit;
+  let out = ""; for (const [name, re] of SERVICES) if (re.test(t)) { out = name; break; }
+  if (SVC_MEMO.size > 20000) SVC_MEMO.clear(); SVC_MEMO.set(t, out); return out; }
 /** Any known service in the text? */
 export const isService = (text) => !!serviceOf(text);
 

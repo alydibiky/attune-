@@ -7885,6 +7885,8 @@ try { const S = Storage.prototype, s0 = S.setItem, r0 = S.removeItem;
 // Mind, Passwords and More (early) too, which never show it
 const NOT_MONEY_PAGES = new Set(["lists", "memory", "passwords", "early", "agents", "care", "travel", "tools", "shelf", "booklib", "projects"]);
 const dataStamp = (m = "") => { if (NOT_MONEY_PAGES.has(m)) return DATA_VER; let n = 0; try { n = (localStorage.getItem("ledger.v3") || "").length; } catch (e) {} return DATA_VER + ":" + n; };
+/** REPAIR P5: renders its content only when React really draws it (a tab's content built in advance stays unbuilt). */
+function Deferred({ render }) { return render(); }
 const FrozenPage = React.memo(function FrozenPage({ children }) { return children; }, (a, b) => b.freeze && a.k === b.k);
 
 /** v10.2: "· 66 s" while a model loads — ticks by itself, so the rest of the app is not re-drawn every second. */
@@ -11186,11 +11188,12 @@ export default function App() {
                 </div>
               ) : null}
 
-              {getMined().length ? (
+              {/* REPAIR P5: a component, so the suggestions are worked out only when this tab is really drawn */}
+              <Deferred render={() => { const mined = getMined(); return mined.length ? (
                 <div className="mb-3">
                   <p className="text-[12px] uppercase tracking-wider text-slate-500 mb-1.5">{tr("You keep using these — should it know them?")}</p>
                   <div className="flex flex-wrap gap-1.5">
-                    {getMined().map((m) => (
+                    {mined.map((m) => (
                       <button key={m.term} onClick={() => setLexDraft({ term: m.term, mine: "", note: "" })}
                         className="text-xs px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-800 text-slate-300 hover:border-teal-600">
                         {m.term} <span className="text-slate-600">×{m.count}</span>
@@ -11199,7 +11202,7 @@ export default function App() {
                   </div>
                   <p className="text-[11px] text-slate-600 mt-1.5">{tr("Tap one to fill it in. Nothing is learned until you say so.")}</p>
                 </div>
-              ) : null}
+              ) : null; }} />
 
               {lexicon.length ? (
                 <div className="space-y-1 max-h-56 overflow-auto">

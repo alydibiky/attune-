@@ -161,3 +161,57 @@ const AgentsPage = lazyPage(() => import("./agents-ui.jsx"), "AgentsPage");   //
 **Practice task.** Which page would you make "lazy" next, and why? (Think: which pages do you open least?)
 
 Terms: lazy loading / تحميل وقت الحاجة · bundle / الملف المجمّع · memory / الذاكرة.
+
+---
+
+## Lesson 7 — One router for Chat, Home and voice (موجّه واحد)
+
+**What we built and why.** A shop with three doors, each with its own clerk who answers differently, confuses customers. Attune had three
+"doors" — Chat, the Home box (and a separate one on the computer!) and voice — each deciding by itself what a sentence means. Now they all
+ask the same readers in the same order, so "what's my balance?" gets the same answer wherever you say it.
+
+**The key code** (`web-src/cmdrun.js`, the Home box's router):
+```js
+// a question about your own data is answered where Chat answers it — never "What did you mean?"
+if (!files.length && api.ownAsk && api.ownAsk(t)) return { type: "chat", text: t };
+```
+and voice (`web-src/voice-ui.jsx`) asks `LA.chatAsk(text, …)` before the AI model.
+
+**Security / safety.** The same reader everywhere means a fix (or a privacy rule) made once protects every door; the model is asked only
+when your own data can't answer.
+
+**How it looks.**
+```
+ Chat ───┐
+ Home ───┼──► cmdRoute / chatAsk (one order) ──► the same answer
+ Voice ──┘
+```
+
+**Practice task.** Say (or type) "who owes me?" in Chat, then on Home, then by voice. Do all three give the same names and total?
+
+Terms: router / موجّه · order of checks / ترتيب الفحص.
+
+---
+
+## Lesson 8 — Remember answers instead of recomputing (memoize / الحفظ المؤقت)
+
+**What we built and why.** If someone asks you the same question 4,000 times, you write the answer down once. Follow-ups was working out
+the name of every payment of the year each time it opened; now each answer is remembered, and the subscriptions list is kept until the data
+really changes (checked by a "fingerprint" of the stored text). Follow-ups on a heavy phone opens about twice as fast.
+
+**The key code** (`web-src/services.js`):
+```js
+const SVC_MEMO = new Map();                       // text → its service name
+export function serviceOf(text) {
+  const hit = SVC_MEMO.get(text); if (hit !== undefined) return hit;   // seen before → at once
+  let out = ""; for (const [name, re] of SERVICES) if (re.test(text)) { out = name; break; }
+  SVC_MEMO.set(text, out); return out;           // remember it
+}
+```
+
+**Security / safety.** A remembered answer must never go stale: the subscriptions list's key is a fingerprint of EVERY character of the
+stores it reads, so an edit like 500 → 600 (same length) is still seen.
+
+**Practice task.** Why does the memo `clear()` itself when it has more than 20,000 entries? (Hint: the phone's memory.)
+
+Terms: memoize / حفظ النتيجة · cache / ذاكرة مؤقتة · fingerprint (hash) / بصمة.

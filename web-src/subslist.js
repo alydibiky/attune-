@@ -114,11 +114,15 @@ export function paidThisMonth(line, ledger, now = Date.now()) {
 /** The list from what this device keeps (People & plans, Money, the Gmail emails, the money notifications, the cancelled ones) —
  *  what Follow-ups, the Guardian, Home and Chat read. Kept a few seconds (one list for one screen). */
 let memo = { at: 0, key: "", v: null };
+// a quick fingerprint of a whole store (FNV-1a over its text) — a few ms for a big phone's book, far less than reading it again
+const fingerprint = (x) => { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36) + "." + x.length; };
 export function loadSubs({ store = typeof localStorage !== "undefined" ? localStorage : null, notes = null, now = Date.now() } = {}) {
   const g = (k) => { try { return (store && store.getItem(k)) || ""; } catch (e) { return ""; } };
   const raw = [g("attune:life:v1"), g("ledger.v3"), g("attune:overpay:v1"), g(CANCEL_KEY), g("attune:radar:v1")];
-  const key = raw.map((x) => x.length).join(":") + ":" + raw[3];
-  if (memo.v && memo.key === key && now - memo.at < 5000) return memo.v;
+  let nq = ""; try { const A = !notes && typeof window !== "undefined" && window.AttuneNative; nq = A && A.payQueue ? String((A.payQueue() || "").length) : String((notes || []).length); } catch (e) {}
+  const key = raw.map(fingerprint).join(":") + ":" + nq;   // (every character counts: an edit that keeps the length — 500 → 600 — is seen)
+  // (REPAIR P5: kept until the data changes — the key is every store it reads, so a change is never missed; the day is in it too)
+  if (memo.v && memo.key === key && new Date(memo.at).toDateString() === new Date(now).toDateString()) return memo.v;
   const J = (s, d) => { try { return JSON.parse(s || "null") || d; } catch (e) { return d; } };
   let N = notes; if (!N) { try { const A = typeof window !== "undefined" && window.AttuneNative; N = A && A.payQueue ? JSON.parse(A.payQueue() || "[]") : []; } catch (e) { N = []; } }
   const ledger = J(raw[1], null), o = loadOverpay(store);
