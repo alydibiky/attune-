@@ -207,6 +207,9 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
   React.useEffect(() => {
     let t0 = ""; try { t0 = localStorage.getItem("attune:life:ask") || ""; localStorage.removeItem("attune:life:ask"); } catch (e) {}
     if (t0) { setText(t0); const c = parseLife(t0); if (c) setDraft({ ...c, source: t0 }); }
+    // (v10.9.13: the page is kept built after start — a "Save it" from Chat comes while it is already open, so it is heard here too)
+    const h = (e) => { const tx = String((e.detail && e.detail.text) || ""); if (!tx) return; try { localStorage.removeItem("attune:life:ask"); } catch (x) {} setText(tx); const c = parseLife(tx); if (c) setDraft({ ...c, source: tx }); };
+    window.addEventListener("attune-life", h); return () => window.removeEventListener("attune-life", h);
   }, []);
   const read = async () => {
     const t = text.trim(); if (!t) return;

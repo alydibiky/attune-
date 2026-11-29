@@ -221,6 +221,10 @@ function payAmount(text, home) {
     const at = m.index + m[0].indexOf(raw);
     const before = t.slice(Math.max(0, at - 28), at);
     const after = t.slice(at + raw.length, at + raw.length + 28);
+    if (/^(?:st|nd|rd|th)\b/i.test(after)) continue;   // (an ordinal — "2nd payment 300", "the 1st" — is never the amount)
+    // REPAIR P2 (the sentence bank: "3atet Sara 1500" was read as 3): a single 2 / 3 / 5 / 6 / 7 / 8 / 9 glued to the letters of a word
+    // is a Franco letter (3atet = عطيت, 7aga, 2abadt), never an amount — a unit glued on ("3k", "5pm", "2nd", "3kg", "9egp") stays a number
+    if (/^[235-9]$/.test(raw) && !/[\p{L}\d]$/u.test(before) && /^[a-z]{2,}/i.test(after) && !/^(?:k|m|bn|mn|st|nd|rd|th|am|pm|kg|gm?|ml|mb|gb|hrs?|mins?|egp|le|usd|eur|gbp|sar|aed|x|pounds?|dollars?)\b/i.test(after)) continue;
     // v9.9.15 (the 10,000-sentence run): "spent 2k on rent", "2 thousand", «٣ الاف», «2 مليون» were read as 2 / 3
     { const mul = /^\s?(k|thousand|grand|الف|ألف|الاف|آلاف|ألاف)(?![\p{L}])/iu.test(after) ? 1e3 : /^\s?(m|mn|million|مليون)(?![\p{L}])/iu.test(after) ? 1e6 : 1;
       if (mul > 1 && val < 1e4) val = Math.round(val * mul * 100) / 100; }

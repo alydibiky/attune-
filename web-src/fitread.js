@@ -246,6 +246,8 @@ const STEW = new Set(["bamia", "fasolia", "peas-carrots-stew", "potato-stew", "z
  */
 export function readMealText(text, cc = getCountry()) {
   const CA = aliasesFor(cc);
+  // (REPAIR P2, tests/bank10k/gen.mjs: "gave Nour 940 egp tonight" was an EGG — a currency is never a food, one letter away or not)
+  text = String(text || "").replace(/\b(?:egp|le|l\.e\.?|usd|eur|gbp|sar|aed|kwd|qar|pounds?|dollars?|euros?)\b/gi, " ");
   let t = " " + normA(text).replace(/([,،.;!?؛])/g, " $1 ") + " ";
   // shops and brands say where, not what: «من عند جاد», "from KFC" → the food is what's left
   t = t.replace(/(^|\s)(kfc|كنتاكي)(?=\s|$)/g, " fried chicken ").replace(/(^|\s)(pizza hut|بيتزا هت)(?=\s|$)/g, " pizza ").replace(/(^|\s)(mcdonalds|mcdonald's|mcdonald|ماكدونالدز|ماك|starbucks|ستاربكس|buffalo|بافلو|domino's|dominos|papa johns|hardees|هارديز|من عند|from)(?=\s|$)/g, " ")

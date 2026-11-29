@@ -15334,4 +15334,12 @@ export const JA = {
   "Open in People & plans": "人と予定で開く",
   "You told me": "あなたが教えてくれた",
   "Gmail receipt": "Gmail の領収書",
+  "**You have {a}** in your accounts now.": "**今、口座に {a} あります。**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**次の給料:{d} ごろ** — 前回は {l} に {a} でした。",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "お金にまだ給料の記録がありません — 1回入れば、次がいつか分かります。",
+  "Reminder removed: {t}": "リマインダーを削除しました:{t}",
+  "{n} reminders fit — which one?": "{n} 件のリマインダーが当てはまります — どれですか?",
+  "No reminder about {t}.": "{t} のリマインダーはありません。",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "どのリマインダー?その言葉を言ってください — 「歯医者のリマインダーを消して」。",
+  "Open Follow-ups": "フォローアップを開く",
 };

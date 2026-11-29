@@ -15335,4 +15335,12 @@ export const SW = {
   "Open in People & plans": "Fungua kwenye Watu na mipango",
   "You told me": "Uliniambia",
   "Gmail receipt": "Risiti ya Gmail",
+  "**You have {a}** in your accounts now.": "**Una {a}** kwenye akaunti zako sasa.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Mshahara wako ujao: karibu {d}** — wa mwisho ulikuwa {a} tarehe {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "Bado hakuna mshahara uliorekodiwa kwenye Pesa — ukiingia mmoja, nitajua ujao ni lini.",
+  "Reminder removed: {t}": "Kikumbusho kimeondolewa: {t}",
+  "{n} reminders fit — which one?": "Vikumbusho {n} vinalingana — kipi?",
+  "No reminder about {t}.": "Hakuna kikumbusho kuhusu {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Kikumbusho kipi? Sema maneno yake — “futa kikumbusho cha daktari wa meno”.",
+  "Open Follow-ups": "Fungua Mambo ya kufuatilia",
 };

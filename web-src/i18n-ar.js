@@ -12556,4 +12556,12 @@ export const AR = {
   "Open in People & plans": "افتحه في الناس والالتزامات",
   "You told me": "إنت قلتلي",
   "Gmail receipt": "إيصال Gmail",
+  "**You have {a}** in your accounts now.": "**معاك {a}** في حساباتك دلوقتي.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**مرتبك الجاي: حوالي {d}** — اللي فات كان {a} يوم {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "مفيش مرتب متسجل في الفلوس لسه — أول ما ينزل هعرف الجاي امتى.",
+  "Reminder removed: {t}": "اتشال التذكير: {t}",
+  "{n} reminders fit — which one?": "فيه {n} تذكيرات مناسبين — أنهي واحد؟",
+  "No reminder about {t}.": "مفيش تذكير عن {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "أنهي تذكير؟ قول كلامه — «الغي تذكير الدكتور».",
+  "Open Follow-ups": "افتح المتابعات",
 };

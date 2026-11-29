@@ -23,6 +23,7 @@ import { isEmailAsk } from "./emaildraft.js";
 import * as W from "./whereis.js";
 import { parseListCommand } from "./lists.js";
 import { pageOf } from "./applinks.js";
+import { cancelAsk } from "./actions.js";   // REPAIR P2
 
 const L = (en, ar, open) => ({ en, ar, ...(open ? { open } : {}) });
 /** The place in "I want to go to Cairo Tower" / «عايز اروح برج القاهرة» / "where is Maadi station?". */
@@ -84,6 +85,7 @@ export function route(text, { files = [], api = {}, prefs = {}, kind = null } = 
   if (!t && !files.length) return null;
   if (kind) return runKind(kind, t, { files, api });
   if (isEmailAsk(t)) return { type: "email", text: t };
+  { const ca = cancelAsk(t); if (ca && !files.length) return { type: "cancelReminder", term: ca.term, text: t }; }   // REPAIR P2: "cancel the dentist reminder"
   // v9.2 (Ali picked 1A): a list — make one, a trip date for it, or show it (lists.js reads it; the page saves it)
   // v9.2 (Ali picked 6): "add buy tiles to the renovation" → a task on that project's board (only when such a project exists)
   { const pt = api.projectTask ? api.projectTask(t) : null; if (pt && !files.length) return { type: "projectTask", projectId: pt.project.id, name: pt.project.name, text: pt.text }; }

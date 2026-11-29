@@ -15334,4 +15334,12 @@ export const DE = {
   "Open in People & plans": "In Personen & Pläne öffnen",
   "You told me": "Hast du mir gesagt",
   "Gmail receipt": "Gmail-Beleg",
+  "**You have {a}** in your accounts now.": "**Du hast jetzt {a}** auf deinen Konten.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Dein nächstes Gehalt: etwa am {d}** — das letzte waren {a} am {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "In Geld ist noch kein Gehalt eingetragen — sobald eins eingeht, weiß ich, wann das nächste fällig ist.",
+  "Reminder removed: {t}": "Erinnerung entfernt: {t}",
+  "{n} reminders fit — which one?": "{n} Erinnerungen passen — welche?",
+  "No reminder about {t}.": "Keine Erinnerung zu {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Welche Erinnerung? Sag ihre Worte — „lösche die Zahnarzt-Erinnerung“.",
+  "Open Follow-ups": "Nachverfolgen öffnen",
 };

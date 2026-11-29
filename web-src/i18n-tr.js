@@ -15335,4 +15335,12 @@ export const TRK = {
   "Open in People & plans": "Kişiler ve planlar'da aç",
   "You told me": "Bana söyledin",
   "Gmail receipt": "Gmail makbuzu",
+  "**You have {a}** in your accounts now.": "**Şu an hesaplarında {a} var.**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Sonraki maaşın: yaklaşık {d}** — sonuncusu {l} tarihinde {a} idi.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "Para'da henüz maaş kaydı yok — bir maaş gelince sonrakinin ne zaman geleceğini bileceğim.",
+  "Reminder removed: {t}": "Hatırlatıcı kaldırıldı: {t}",
+  "{n} reminders fit — which one?": "{n} hatırlatıcı uyuyor — hangisi?",
+  "No reminder about {t}.": "{t} hakkında hatırlatıcı yok.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Hangi hatırlatıcı? Kelimelerini söyle — “dişçi hatırlatıcısını iptal et”.",
+  "Open Follow-ups": "Takipler'i aç",
 };

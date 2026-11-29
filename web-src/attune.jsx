@@ -35,7 +35,7 @@ import * as MAI from "./moneyai.js";
 import * as MCAT from "./moneycat.js";   // v10.8: the model checks money the code wasn't sure of
 import * as UND from "./understand.js";
 import { BackupPanel, backupNudge } from "./backup-ui.jsx";
-import { looksLikeAction, actionMessages, ACTION_GRAMMAR, ACTION_MAX_TOKENS, buildAction, quickAction, loadReminders, saveReminders, newReminderId, syncToPhone } from "./actions.js";
+import { looksLikeAction, actionMessages, ACTION_GRAMMAR, ACTION_MAX_TOKENS, buildAction, quickAction, loadReminders, saveReminders, matchReminders, newReminderId, syncToPhone } from "./actions.js";
 import { RemindersPanel, whenText } from "./actions-ui.jsx";
 import { SpeedPanel, benchMessages } from "./speed-ui.jsx";
 import { NewsPage, syncDaily, lessonAhead, LEARN_NOTIFY } from "./daily-ui.jsx";   // v9.1: the Learn page is archived; the news stays
@@ -10682,6 +10682,12 @@ export default function App() {
       case "autolist": { const before = LISTS.loadLists(), r = AUTOL.applyAuto(before, o.read, { name: (c) => tr(AUTOL.CAT_NAME[c]) }); LISTS.saveLists(r.st);   // v10.9.8 OK-W4
         for (const it of o.read.rest || []) { const t = cleanTodo("buy " + it); remember({ kind: "todo", title: t.slice(0, 90), text: t, tags: ["todo"], meta: { todo: true, done: false } }); }
         return { tone: "emerald", title: r.added.map((a) => tr("Added to {l}: {i}", { l: a.name, i: a.items.join(", ") })).join("\n"), detail: (o.read.rest || []).length ? tr("Added to your to-do list") + ": " + o.read.rest.join(", ") : "", actions: [["Open my lists", "open:lists"]] }; }
+      // REPAIR P2 (the sentence bank): "cancel the dentist reminder" — one that fits is removed (its alarm too); none / several → said, and Follow-ups opens
+      case "cancelReminder": { const all = loadReminders(), m = matchReminders(all, o.term);
+        if (m.length === 1) { const r = m[0]; setReminders(all.filter((x) => x.id !== r.id)); try { NATIVE && NATIVE.unschedule && NATIVE.unschedule(String(r.id)); window.dispatchEvent(new CustomEvent("attune-lists")); } catch (e) {}
+          return { tone: "emerald", title: tr("Reminder removed: {t}", { t: r.title }), detail: "", actions: [["Open Follow-ups", "open:timeline"]] }; }
+        if (m.length > 1) return { tone: "sky", title: tr("{n} reminders fit — which one?", { n: m.length }), detail: m.map((r) => "• " + r.title).join("\n"), actions: [["Open Follow-ups", "open:timeline"]] };
+        return { tone: "sky", title: o.term ? tr("No reminder about {t}.", { t: o.term }) : tr("Which reminder? Say its words — “cancel the dentist reminder”."), detail: "", actions: [["Open Follow-ups", "open:timeline"]] }; }
       case "todoAdd": { const it = cleanTodo(o.item); remember({ kind: "todo", title: it.slice(0, 90), text: it, tags: ["todo"], meta: { todo: true, done: false } });
         return { tone: "emerald", title: tr("Added to your to-do list"), detail: it, actions: [["Open in Mind", "open:memory"]] }; }
       case "todos": return { tone: "emerald", title: tr("Your to-do list") + " · " + o.items.length, detail: o.items.map((x) => "☐ " + (x.title || x.text)).join("\n") || tr("Nothing left — say “add … to my to-do list” to add one."), actions: [["Open in Mind", "open:memory"]] };

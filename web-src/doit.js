@@ -9,19 +9,20 @@
    apply(action, stores, ctx) → { stores: { key: newValue }, done: { en, ar }, open }   (pure; the page writes the keys, keeps the old
    values for Undo, and does what code can't do alone: schedule a reminder, file a note in Mind, log a period).
    Tests: tests/unit/v731doit.test.mjs, tests/e2e_v731doit.py.                                                                    */
+import { tidyOrder } from "./askwords.js";   // REPAIR P2
 import { ungroup } from "./numfmt.js";
 import { fitItem, catNamed, saidAsCategory, SPENT, francoSafe } from "./moneycat.js";   // v10.8: his own categories named in the sentence + a clean note   // v10.8: "12.000" / "12 000" = twelve thousand
 import { numWords, notSpent, splitOrders, tidy } from "./sense.js";   // v9.9.17
 import { tr } from "./i18n.js";
 import { readMealText } from "./fitread.js";
 import { makerOf } from "./makers.js";
-import { readLocal, CAT_WORDS, fixTypos, isQuestion } from "./yusr/logtext.js";
+import { readLocal, CAT_WORDS, catOf, fixTypos, isQuestion } from "./yusr/logtext.js";
 import { potIntent, addPot, loadPots, planMonth, POTS_KEY } from "./planner.js";
 import { morningCard } from "./morning.js";
 import { billsIntent, billsAnswer } from "./bills.js";
 import { familyIntent, addItems as famItems, addExpense as famExpense, balances as famBalances, listNow as famList, FAMILY_KEY } from "./family.js";
 import { quickAction, looksLikeAction } from "./actions.js";
-import { chatLifeIntent, addCommitment, scheduleOf, payAmount, togglePaid, progressOf, amountsIn } from "./life.js";
+import { chatLifeIntent, splitOf, addCommitment, scheduleOf, payAmount, togglePaid, progressOf, amountsIn } from "./life.js";
 import { subPay } from "./subpay.js";
 import { chatDeadlineIntent, addDeadline } from "./deadlines.js";
 import { EXERCISES, burned, today as fitToday } from "./fit.js";
@@ -45,7 +46,7 @@ const num = (v) => (Math.round(v * 100) / 100).toLocaleString("en-US", { maximum
 const QUESTION = /[?؟]\s*$|^(how|what|who|when|which|where|why|is|are|did|do|does|can|should|show|list|tell me)\b|^(كام|ايه|إيه|مين|امتى|إمتى|امتي|فين|هل|ليه|ازاي|إزاي)(?![؀-ۿ])/i;
 const EAT = /\b(ate|eat|eaten|had|have|having|breakfast|lunch|dinner|supper|snack|drank|ate for)\b|اكلت|أكلت|كلت|فطرت|اتغديت|اتعشيت|فطار|فطاري|غدا|غدايا|عشا|عشايا|سناك|تصبيره/i;
 const MEAL_OF = [["breakfast", /\bbreakfast\b|فطار|فطرت|الصبح/i], ["lunch", /\blunch\b|غدا|اتغديت|الضهر|الظهر/i], ["dinner", /\b(dinner|supper)\b|عشا|اتعشيت|بالليل/i], ["snacks", /\bsnacks?\b|سناك|تصبيره/i]];
-const MONEY_VERB = /\b(spent|spend|paid|pay|bought|buy|cost|costs|received|got paid|got|earned|salary|refund|sold|transferred|sent|da3et|dafa3t|dafa3et|saraft|sraft|shtaret|eshtaret|2abadt|abadt)\b|صرفت|دفعت|اشتريت|بكام|قبضت|المرتب|مرتبي|استلمت|حولت|بعت فلوس|اخدت فلوس/i;
+const MONEY_VERB = /\b(spent|spend|paid|pay|bought|buy|cost|costs|received|got paid|got|earned|salary|refund|sold|transferred|sent|da3et|dafa3t|dafa3et|saraft|sraft|shtaret|eshtaret|2abadt|abadt|3atet|a3tet|edeet|edet|eddet)\b|صرفت|دفعت|اشتريت|بكام|قبضت|المرتب|مرتبي|استلمت|حولت|بعت فلوس|اخدت فلوس|عطيت|اديت|ادّيت|إديت|إدّيت|أديت|أدّيت|\bgave\s+(?!me\b|him a\b|her a\b|up\b|it\b|a\b)[\p{L}@"“'][\p{L}"”'’-]*\s+(?:(?:egp|le|l\.e\.?)\s*)?[\d٠-٩][\d٠-٩,.]*[\d٠-٩]/iu;   // (REPAIR P2: "gave Hana 1000 tonight" — never "gave me a call at 5")
 const CURRENCY = /\b(egp|le|l\.e|pounds?|usd|dollars?|eur|euros?|sar|riyals?|aed|dirhams?|kd|qr)\b|\$|€|£|جنيه|جنية|ج\.م|ريال|درهم|دولار|يورو/i;
 const WATER = /(\d+(?:\.\d+)?|a|an|one|two|three|four|five|half|كوبايه|كوبايتين|كوب|كاسه|ازازه|نص|واحد|اتنين|تلاته|اربعه|خمسه)?\s*(glass(?:es)?|cups?|bottles?|litres?|liters?|l|ml|كوب|كوبايه|كوبايات|كوبايتين|كاسات|كاسه|ازازه|ازايز|لتر|مل)?\s*(?:of\s+)?(water|(?<![ء-ي])(?:و|ال|بال|وال)?(?:مي[هة]|مياه|ماء)(?![ء-ي]))/i;   // («طعمية» is not water — persona 9)
 const WEIGHT = /\b(weigh|weighs|weighed|weight|scale)\b|وزني|وزنت|الميزان/i;
@@ -105,7 +106,7 @@ const dayWords = (isoDate, loc) => { try { const d = new Date(String(isoDate) + 
 const KIND_AR = { debt: "دين", installment: "قسط", subscription: "اشتراك", circle: "جمعية", savings: "تحويش", regular: "كل فترة", bill: "فاتورة" };
 const GENERAL_Q = /^\s*(?:how (?:do|does|can|could|should|would|to|long|far|tall|old|many (?!.*\b(?:i|my|me|we)\b))|should i\b|can i\b|could i\b|would it\b|is it\b|is \d|are there\b|why\b|who (?:is|was|were|won|invented|made|wrote)\b|what (?:is|are|was|were|does|do) (?:a|an|the)\b(?!.*\b(?:my|mine|our)\b)|what did (?!i\b|we\b|my\b)|which is (?:better|best|cheaper)\b)|ازاي\s*[?؟]?\s*$|إزاي\s*[?؟]?\s*$|^\s*(?:ازاي|إزاي|ليه|يعني (?:ايه|إيه))|^\s*هو\s+[\d٠-٩]|(?:كتير|غالي|كويس)\s+(?:على|علي)\s/i;
 // v9.9.15: what a number in a sentence is when it is NOT money — a time, a distance, a count, a page, a code… (doSure / strictCheck)
-const UNIT_AFTER = "(?:min(?:ute)?s?|hours?|hrs?|km|kms|kilomet(?:er|re)s?|miles?|steps?|pages?|years?(?: old)?|people|persons?|kids?|children|kg|kilos?|%|days?|nights?|weeks?|months?|times|floors?|books?|squared|cubed|to the power(?: of)? \\d+|دقيقه|دقيقة|دقايق|ساعه|ساعة|ساعات|كيلو|خطوه|خطوة|صفحه|صفحة|صفحات|سنه|سنة|سنين|يوم|ايام|أيام|مره|مرة|مرات|عيال|اولاد|أولاد|افراد|أفراد)";
+const UNIT_AFTER = "(?:min(?:ute)?s?|hours?|hrs?|km|kms|kilomet(?:er|re)s?|miles?|steps?|pages?|years?(?: old)?|people|persons?|kids?|children|kg|kilos?|%|days?|nights?|weeks?|months?|times|floors?|books?|squared|cubed|to the power(?: of)? \\d+|دقيقه|دقيقة|دقايق|ساعه|ساعة|ساعات|كيلو|خطوه|خطوة|صفحه|صفحة|صفحات|سنه|سنة|سنين|يوم(?!\\s+(?:ال)?(?:احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربع|اربعاء|خميس|جمعه|جمعة|سبت))|ايام|أيام|مره|مرة|مرات|عيال|اولاد|أولاد|افراد|أفراد)";
 const LEAD_BEFORE = "(?:invoice|receipt|order|order number|order no\\.?|ref|reference|table|platform|ticket|طلب|الطلب|رقم الطلب|فاتوره رقم|فاتورة رقم|ترابيزه|ترابيزة|رصيف|page|room|floor|chapter|code|pin|password|passcode|number|no\\.?|flat|apartment|gate|seat|bus|line|flight|الرحله|الرحلة|رحله|رحلة|version|model|iphone|galaxy|pixel|ps|size|aged?|score|صفحه|صفحة|اوضه|أوضة|الدور|شقه|شقة|الكود|كود|الرقم|رقم|الباسورد|باسورد|باب|مقاس|ايفون|آيفون)";
 const FUTURE_PAY = /\b(?:will|going to|gonna|should|need to|have to|must|want to|plan to|about to)\s+(?:pay|buy|spend|give|send|transfer|get)\b|(?<![ء-ي])(?:هدفع|هشتري|هحول|هبعت)(?![ء-ي])|(?:لازم|عايز|عاوز|محتاج|ناوي)\s+(?:ادفع|اشتري|احول|ابعت)/i;
 const NOT_A_LOG = /\bremind(?:er)?\b|فكرني|ذكرني|نبهني|^\s*(?:watch|track|follow|monitor|compare|search|find|look up|google)\b|^\s*(?:we|he|she|they|i)\s+(?:are|is|am|were|was)\b|^\s*(?:تابع|راقب|دور|قارن)/i;
@@ -186,6 +187,7 @@ export function understandAll(text, opts = {}) { return fitMoney(understandAllRa
 
 function understandRaw(text0, opts = {}) {
   text0 = ungroup(text0);
+  { const td = tidyOrder(text0); if (td && td.length >= 2) text0 = td; }   // REPAIR P2: "gave Hana 4860 xx", "attune …  🔔 ok" — the words around it (askwords.js)
   // v9.9.17 (the 10,000 hard sentences): number words are read as numbers («دفعت ميتين جنيه تاكسي», "spent three hundred on lunch");
   // two orders in one sentence are both done ("paid 300 for lunch and remind me to call Ahmed at 5" was ONE reminder titled "paid
   // 300 for lunch and call Ahmed"); and a sentence that says nothing was paid ("I didn't pay the 300 yet", "the driver wanted 200
@@ -246,7 +248,7 @@ function understand1(text, opts = {}) {
   // at least one thing is a known kind of spending is money (anything unsure in it is asked, never guessed — doSure)
   if (!actions.length && !u.ask) {
     const t0 = fixTypos(String(text || "").trim()), parts = t0.split(/\s*(?:,|،|;|\band\b|\s+و\s*)\s*/i).filter(Boolean);
-    const PART = /^\s*(?:[\p{L}][\p{L}\s'’-]{1,30}\s+[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج|cash|كاش)?|[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج)?\s+[\p{L}][\p{L}\s'’-]{1,30})\s*$/iu;
+    const PART = /^\s*(?:[\p{L}][\p{L}\s'’-]{1,30}\s+[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج|cash|كاش)?|[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج)?\s+[\p{L}][\p{L}\s'’-]{1,30})(?:\s+(?:with|for|at|from|to|in|on|مع|عند|في|من|يوم)\s+[\p{L}][\p{L}\s'’-]{1,30})?\s*$/iu;   // (REPAIR P2: "lunch 150 with omar" — who it was with / where)
     if (parts.length && parts.length <= 6 && parts.every((x) => PART.test(x)) && !QUESTION.test(t0) && !REQ.test(t0) && !NOT_A_LOG.test(t0) && !/\b(ate|eaten|drank)\b|اكلت|أكلت|كلت|شربت/i.test(t0)) {
       const r = readLocal(t0, { today: isoDay(opts.now || Date.now()) }), items = (r.items || []).filter((x) => x.amount >= 1);
       if (items.length && items.length === (r.items || []).length && !(r.skipped || []).length && items.some((x) => x.cat && x.cat !== "other") && items.every((x) => amountIsMoney(t0, x.amount))) return { actions: [{ kind: "money", items }] };
@@ -421,6 +423,10 @@ function understandAllRaw(text, { now = Date.now(), stores = {} } = {}) {
       if (amt > 0 && day >= 1 && day <= 31) { const c = chatLifeIntent(latin(t).replace(due[0], " ").replace(/\s+/g, " ").trim() + " every month on the " + day + "th", { now }); if (c) return { actions: [{ kind: "life", c: { ...c, amount: amt } }] }; }
     } }
   // a debt / installment / savings circle — and a deadline
+  // REPAIR P3: a shared spending — the whole amount went out of Money, the person owes their share (People & plans)
+  { const sp = splitOf(t); if (sp) { const c = chatLifeIntent(sp.person + " owes me " + sp.share, { now });
+      const r = readLocal(fixTypos(sp.note + " " + sp.total), { today: isoDay(now) }), it = (r.items || [])[0];
+      if (c) return { actions: [{ kind: "money", items: [{ type: "expense", amount: sp.total, cat: (it && it.cat) || "other", note: sp.note, date: (it && it.date) || isoDay(now), account: "", src: t }] }, { kind: "life", c: { ...c, note: sp.note } }] }; } }
   const life = chatLifeIntent(t, { now });   // (v9.9.26: the day it was asked, never the phone clock — a Friday "on Friday" test failed on a real Friday)
   // persona 9 (a year of daily use): "netflix 250" typed every month made 12 Netflix subscriptions (Safe to spend took all 12 off).
   // A subscription that is already there is paid this month: the money goes out, the plan's payment is ticked.
@@ -436,6 +442,7 @@ function understandAllRaw(text, { now = Date.now(), stores = {} } = {}) {
   // v8.6 (the 2-month test: "fuel 500" was logged as FOOD — ful medames — and "maid 400" went to Chat): a spending word or just
   // "something + an amount" is money, unless it was eaten ("ate", «اكلت») — the food reader must not take "fuel" for «فول»
   { const hasNum = /\d/.test(latin(t)), catHit = Object.entries(CAT_WORDS).some(([k, re]) => !["food", "groceries", "coffee", "salary"].includes(k) && re.test(t))
+      || !["other", "food", "groceries", "coffee", "salary", ""].includes(catOf(t) || "")   // (REPAIR P2: «الصيدليه» = «الصيدلية» — logtext.catOf decides, one reader)
       || (PAID_FOR.test(t) && !REQ.test(t) && !NOT_A_LOG.test(t) && !FUTURE_PAY.test(t));   // v9.9.18: «المغسلة 18000 والميكانيكي 2500»
     const short = /^\s*[\p{L}][\p{L}\s'’-]{1,30}\s+[\d٠-٩][\d٠-٩,.]*\s*(?:egp|le|pounds?|جنيه|ج)?\s*$|^\s*[\d٠-٩][\d٠-٩,.]*\s*(?:egp|le|pounds?|جنيه|ج)?\s+[\p{L}][\p{L}\s'’-]{1,30}$/iu.test(t);
     if (hasNum && !EAT.test(t) && !ml && !WEIGHT.test(t) && !/شربت|drank/.test(t) && (catHit || (short && !readMealText(t).items.some((x) => x.kcal != null && !/^(ful|ful-sandwich)$/.test(x.id) || false)) || (short && numLost(t)))) {

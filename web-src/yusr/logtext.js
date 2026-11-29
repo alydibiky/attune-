@@ -85,7 +85,11 @@ export function dateIn(text, today) {
   // v8.6 (the 2-month test: "last friday paid 500 for the doctor" was dated today): last <weekday> / «الجمعة اللي فاتت»
   { const W = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, "الحد": 0, "الأحد": 0, "الاحد": 0, "الاتنين": 1, "الإثنين": 1, "التلات": 2, "الثلاثاء": 2, "الاربع": 3, "الأربعاء": 3, "الخميس": 4, "الجمعه": 5, "الجمعة": 5, "السبت": 6 };
     const lm = /\blast\s+(sun|mon|tue|wed|thu|fri|sat)[a-z]*\b/i.exec(t) || /(الحد|الأحد|الاحد|الاتنين|الإثنين|التلات|الثلاثاء|الاربع|الأربعاء|الخميس|الجمعه|الجمعة|السبت)\s+(?:اللي\s+)?(?:فات|فاتت|الماضي|الماضية)/.exec(t);
-    if (lm) { const w = W[lm[1].toLowerCase()]; let n = (d0.getDay() - w + 7) % 7; if (n === 0) n = 7; return back(n); } }
+    if (lm) { const w = W[lm[1].toLowerCase()]; let n = (d0.getDay() - w + 7) % 7; if (n === 0) n = 7; return back(n); }
+    // REPAIR P3 (the sentence bank: "car wash 700 on Tuesday" was dated today): a spending said "on <weekday>" / «يوم التلات» is the
+    // last such day — today when today is that day (something paid is in the past)
+    const om = /\bon\s+(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b(?!s)/i.exec(t) || /^\s*(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\s*[:,\-—]/i.exec(t) || /(?:^|\s)يوم\s+(الحد|الأحد|الاحد|الاتنين|الإثنين|التلات|الثلاثاء|الاربع|الأربعاء|الخميس|الجمعه|الجمعة|السبت)(?=$|[\s,،.!؟?\p{Extended_Pictographic}])/u.exec(t);   // ("on Saturday", "Saturday: car wash 700", «يوم السبت»)
+    if (om && !/كل\s|\bevery\b/i.test(t)) { const w = W[om[1].toLowerCase()]; if (w != null) return back((d0.getDay() - w + 7) % 7); } }
   if (/\btoday\b|النهارده|انهارده|اليوم/i.test(t)) return today;
   m = /\b(?:on|يوم)\s+(\d{1,2})[/.-](\d{1,2})(?:[/.-](\d{2,4}))?\b/i.exec(t);
   if (m) {
@@ -100,6 +104,10 @@ const NOT_TYPO = new Set(["charged", "charges", "charge", "debited", "credited",
 /** The category id for a piece of text (one of `ids`, else "other"). */
 export function catOf(text, ids = Object.keys(CAT_WORDS).concat("other")) {
   for (const [id, re] of Object.entries(CAT_WORDS)) if (ids.includes(id) && re.test(text)) return id;
+  // REPAIR P2 (tests/p2/gen.mjs: «الصيدليه» was Other, «الصيدلية» Health): ه / ة at a word's end and the alef forms are the same word —
+  // the way people really type them
+  { const v = String(text || "").replace(/ه(?=$|[\s,،.!؟?\d])/g, "ة").replace(/[أإآ]/g, "ا"), v2 = String(text || "").replace(/ة(?=$|[\s,،.!؟?\d])/g, "ه");
+    for (const x of [v, v2]) if (x !== text) for (const [id, re] of Object.entries(CAT_WORDS)) if (ids.includes(id) && re.test(x)) return id; }
   // persona 1 ("spnt 200 on lunh"): a word one letter away from a category word ("lunh" → lunch, "texi" → taxi)
   const words = String(text || "").toLowerCase().match(/[a-z]{4,}/g) || [];
   // (v10.9.12 the money audit: "Your card was charged … at ZYXSHOP" was Shopping — "charged" is one letter from "charger". A bank's own

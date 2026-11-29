@@ -15335,4 +15335,12 @@ export const IDN = {
   "Open in People & plans": "Buka di Orang & rencana",
   "You told me": "Kamu bilang padaku",
   "Gmail receipt": "Tanda terima Gmail",
+  "**You have {a}** in your accounts now.": "**Kamu punya {a}** di rekeningmu sekarang.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Gaji berikutnya: sekitar {d}** — yang terakhir {a} pada {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "Belum ada gaji tercatat di Uang — begitu ada yang masuk, aku tahu kapan gaji berikutnya.",
+  "Reminder removed: {t}": "Pengingat dihapus: {t}",
+  "{n} reminders fit — which one?": "Ada {n} pengingat yang cocok — yang mana?",
+  "No reminder about {t}.": "Tidak ada pengingat tentang {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Pengingat yang mana? Sebut kata-katanya — “batalkan pengingat dokter gigi”.",
+  "Open Follow-ups": "Buka Tindak lanjut",
 };

@@ -20,8 +20,8 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
 ## Phases (no new features until the scoreboard is green; fix the shared module, never the screen)
 - [~] P0 freeze + real data: Ali's test pack (D4) — BUILT v10.9.13: Settings › Make a test pack (testpack.js: names → Person N, digits → ••••,
   emails → a1@x, codes left out, on the device, shared once), tests/pack/run.mjs checks every message against tests/pack/expect.json
-  (Ali's marks) — WAITING for Ali's first pack. SENTENCE BANK BUILT 29 Nov: tests/e2e_v10913bank.py types tests/bank/sentences.mjs (46) into
-  the REAL Chat at 390 + 1366 (orders: taps the card's button as a person would) → tests/bank/out-<w>.md. First honest result: 35 / 46 at
+  (Ali's marks) — WAITING for Ali's first pack. SENTENCE BANK BUILT 29 Nov: tests/e2e_v10913bank.py types tests/chatbank/sentences.mjs (46) into
+  the REAL Chat at 390 + 1366 (orders: taps the card's button as a person would) → tests/chatbank/out-<w>.md. First honest result: 35 / 46 at
   both sizes. Wrong in the app (→ P2/P3): "how much money do I have left" (month spending, not the balance) · "when is my next salary"
   (what came in) · "how much do I owe in total" ("You owe in nothing") · "do I owe anyone" (lists Netflix) · "lunch 150 with omar", "add
   milk", "3atet Sara 1500", "cancel the dentist reminder" (go to the model — nothing done) · "lunch with Ahmed 450, he owes me half" (owes 450,
@@ -40,7 +40,17 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
   a transfer between your accounts (needs a transfer entry — P3); lifeask's money sums per currency (merged into myledger in P2);
   accounts.js (a bank SMS / card last4 → its Money account).
 - [ ] P1 (rest): services.js (one list), accounts.js, moneyread.js (one record per message for the remaining readers: notifmind amountIn, gmail isPaymentEmail, firstmin SMS part), the old copies deleted.
-- [ ] P2 one router for Chat / Home / voice (priority table), one "my data" parser, ("nothing about X" answers — D3 BUILT v10.9.13: lifeask.askedThing + nothingAbout, askwords.frontOf, tests/nothing/gen.mjs 10,000 HARD 100 %), one vocabulary per language, model picks kept only after confirmation; balance / next salary / cancel a reminder / "with Omar".
+- [~] P2 — PART 1 DONE (29 Nov, v10.9.14): the sentence bank through the REAL Chat 46 / 46 at 390 + 1366 (tests/e2e_v10913bank.py,
+  tests/chatbank/). Fixed in the shared readers, never on a screen: balance (myledger HAVE → the accounts' balance), next salary (NEXT_PAY),
+  what I owe (lifeask owedOut: no subscription, «in» / "Right" / "Pls" no names, «مديون»), a shared spending (life.splitOf → Money + the share
+  owed; Chat uses Home's doer), "on Tuesday" once + dated / "every Tuesday" a repeat for any thing (life.js, logtext.dateIn), cancel a
+  reminder (actions.cancelAsk + matchReminders, cmdrun → Chat's cmdLocal), "add milk" / «ضيف» / "deef" (autolist), Franco letters / ordinals
+  never the amount (paytext), "egp" never an egg (fitread), «الصيدليه» = «الصيدلية» (logtext.catOf, doit asks it), ONE clean-up of the words
+  around an order (askwords.tidyOrder: cancel, split, doit) and around a question (frontOf: emoji, "Question:", «بسرعه»), the kept pages
+  (Dates & papers, People & plans) hear Chat's "Watch it / Save it" while open. tests/bank10k/gen.mjs 10,000 HARD 100 % (seeds 1 4 7),
+  62 % shapes, 2,500 held-out 100 % (tests/unit/v10914p2.test.mjs). Generator mistakes said openly: "?" on orders, punctuation inside
+  words, stacked cash notes, English time words in Arabic sentences, a repeated extra.
+- [ ] P2 (rest) one router for Chat / Home / voice (priority table), one "my data" parser, ("nothing about X" answers — D3 BUILT v10.9.13: lifeask.askedThing + nothingAbout, askwords.frontOf, tests/nothing/gen.mjs 10,000 HARD 100 %), one vocabulary per language, model picks kept only after confirmation; balance / next salary / cancel a reminder / "with Omar".
 - [ ] P3 one fact one place: debts / repeats read by every page (subscriptions — D6 BUILT v10.9.13: subslist.js, read by the Guardian, Follow-ups / week, Chat; tests/subslist/gen.mjs 10,000 HARD 100 %); "paid me back" lowers the debt; "half"; "on Tuesday" = once.
 - [ ] P4 phone reliability: Engine lease (one owner, background AI only charging + idle, one job at a time); PayListener off the main thread; RecallLog pruned; FGS rules (START_NOT_STICKY, onTimeout); onRenderProcessGone everywhere; a daily on-phone health line.
 - [ ] P5 speed: per-page stale keys (no re-mount on unrelated writes), Mind index / mineTerms / brainFacts out of the first render and split, long lists windowed, attune.jsx split, Arabic file only in Arabic, look tuned (D5).

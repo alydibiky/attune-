@@ -15334,4 +15334,12 @@ export const ZH = {
   "Open in People & plans": "在人员与计划中打开",
   "You told me": "你告诉我的",
   "Gmail receipt": "Gmail 收据",
+  "**You have {a}** in your accounts now.": "**你的账户里现在有 {a}。**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**下次发薪:大约 {d}** — 上次是 {l} 的 {a}。",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "“钱”里还没有工资记录 — 等第一笔到账,我就知道下一笔什么时候来。",
+  "Reminder removed: {t}": "已删除提醒:{t}",
+  "{n} reminders fit — which one?": "有 {n} 个提醒符合 — 哪一个?",
+  "No reminder about {t}.": "没有关于 {t} 的提醒。",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "哪个提醒?说出它的内容 — “取消牙医的提醒”。",
+  "Open Follow-ups": "打开待跟进",
 };

@@ -15335,4 +15335,12 @@ export const UR = {
   "Open in People & plans": "لوگ اور منصوبے میں کھولیں",
   "You told me": "آپ نے مجھے بتایا",
   "Gmail receipt": "Gmail رسید",
+  "**You have {a}** in your accounts now.": "**ابھی آپ کے اکاؤنٹس میں {a} ہیں۔**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**آپ کی اگلی تنخواہ: تقریباً {d}** — پچھلی {l} کو {a} تھی۔",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "پیسے میں ابھی کوئی تنخواہ درج نہیں — ایک آتے ہی مجھے پتا چل جائے گا کہ اگلی کب آئے گی۔",
+  "Reminder removed: {t}": "یاد دہانی ہٹا دی گئی: {t}",
+  "{n} reminders fit — which one?": "{n} یاد دہانیاں ملتی ہیں — کون سی؟",
+  "No reminder about {t}.": "{t} کے بارے میں کوئی یاد دہانی نہیں۔",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "کون سی یاد دہانی؟ اس کے الفاظ کہیں — «ڈینٹسٹ والی یاد دہانی ختم کرو»۔",
+  "Open Follow-ups": "فالو اپس کھولیں",
 };

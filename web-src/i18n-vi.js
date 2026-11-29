@@ -15334,4 +15334,12 @@ export const VI = {
   "Open in People & plans": "Mở trong Người & kế hoạch",
   "You told me": "Bạn đã nói với tôi",
   "Gmail receipt": "Biên lai Gmail",
+  "**You have {a}** in your accounts now.": "**Bạn đang có {a}** trong các tài khoản.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Lương kỳ tới: khoảng {d}** — kỳ trước là {a} vào {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "Chưa có khoản lương nào trong Tiền — khi có một khoản, mình sẽ biết kỳ tới là khi nào.",
+  "Reminder removed: {t}": "Đã xoá lời nhắc: {t}",
+  "{n} reminders fit — which one?": "Có {n} lời nhắc khớp — cái nào?",
+  "No reminder about {t}.": "Không có lời nhắc nào về {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Lời nhắc nào? Hãy nói chữ của nó — “huỷ lời nhắc nha sĩ”.",
+  "Open Follow-ups": "Mở Việc cần theo dõi",
 };

@@ -15334,4 +15334,12 @@ export const BN = {
   "Open in People & plans": "মানুষ ও পরিকল্পনায় খুলুন",
   "You told me": "আপনি আমাকে বলেছেন",
   "Gmail receipt": "Gmail রসিদ",
+  "**You have {a}** in your accounts now.": "**এখন আপনার অ্যাকাউন্টে {a} আছে।**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**আপনার পরের বেতন: আনুমানিক {d}** — আগেরটা ছিল {l} তারিখে {a}।",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "টাকায় এখনো কোনো বেতন লেখা নেই — একটা এলেই বুঝব পরেরটা কবে।",
+  "Reminder removed: {t}": "রিমাইন্ডার সরানো হয়েছে: {t}",
+  "{n} reminders fit — which one?": "{n}টি রিমাইন্ডার মিলছে — কোনটা?",
+  "No reminder about {t}.": "{t} নিয়ে কোনো রিমাইন্ডার নেই।",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "কোন রিমাইন্ডার? তার কথাগুলো বলুন — “ডেন্টিস্টের রিমাইন্ডার বাতিল করো”।",
+  "Open Follow-ups": "ফলো-আপ খুলুন",
 };

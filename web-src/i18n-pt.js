@@ -15335,4 +15335,12 @@ export const PT = {
   "Open in People & plans": "Abrir em Pessoas e planos",
   "You told me": "Você me disse",
   "Gmail receipt": "Recibo do Gmail",
+  "**You have {a}** in your accounts now.": "**Você tem {a}** nas suas contas agora.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Seu próximo salário: por volta de {d}** — o último foi {a} em {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "Ainda não há salário registrado em Dinheiro — quando chegar um, saberei quando vem o próximo.",
+  "Reminder removed: {t}": "Lembrete removido: {t}",
+  "{n} reminders fit — which one?": "{n} lembretes combinam — qual deles?",
+  "No reminder about {t}.": "Nenhum lembrete sobre {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Qual lembrete? Diga as palavras dele — “cancela o lembrete do dentista”.",
+  "Open Follow-ups": "Abrir Pendências",
 };

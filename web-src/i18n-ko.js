@@ -15334,4 +15334,12 @@ export const KO = {
   "Open in People & plans": "사람과 계획에서 열기",
   "You told me": "직접 알려 주셨어요",
   "Gmail receipt": "Gmail 영수증",
+  "**You have {a}** in your accounts now.": "**지금 계좌에 {a}이(가) 있어요.**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**다음 월급: {d}쯤** — 지난번은 {l}에 {a}였어요.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "돈에 아직 월급 기록이 없어요 — 한 번 들어오면 다음이 언제인지 알 수 있어요.",
+  "Reminder removed: {t}": "알림을 지웠어요: {t}",
+  "{n} reminders fit — which one?": "알림 {n}개가 맞아요 — 어느 거예요?",
+  "No reminder about {t}.": "{t} 관련 알림이 없어요.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "어떤 알림이요? 그 내용을 말해 주세요 — “치과 알림 취소해 줘”.",
+  "Open Follow-ups": "후속 조치 열기",
 };

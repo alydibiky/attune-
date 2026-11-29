@@ -15326,4 +15326,12 @@ export const ARB = {
   "Open in People & plans": "افتحه في الأشخاص والالتزامات",
   "You told me": "أخبرتني بذلك",
   "Gmail receipt": "إيصال Gmail",
+  "**You have {a}** in your accounts now.": "**لديك {a}** في حساباتك الآن.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**راتبك القادم: نحو {d}** — كان الأخير {a} في {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "لا يوجد راتب مسجّل في المال بعد — حين يصل أول راتب سأعرف موعد التالي.",
+  "Reminder removed: {t}": "حُذف التذكير: {t}",
+  "{n} reminders fit — which one?": "هناك {n} تذكيرات مطابقة — أيّها؟",
+  "No reminder about {t}.": "لا يوجد تذكير عن {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "أيّ تذكير؟ اذكر كلماته — «ألغِ تذكير طبيب الأسنان».",
+  "Open Follow-ups": "افتح المتابعات",
 };

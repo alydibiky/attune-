@@ -33,7 +33,7 @@ const TEACH_ME = /\b(teach|learn|train)\b.{0,25}\b(notifications?|notifs?|alerts
 const DO_HERE = ["teach", "lifeEdit", "money", "food", "water", "weight", "workout", "dose", "sugar", "bp", "sleep", "repay", "pot", "family"];
 import { chatMapIntent } from "./mapintent.js";
 import { metroAsk, route as metroRoute, routeText as metroText, FARES as METRO_FARES } from "./metro.js";   // v6.41 (D5)
-import { chatLifeIntent, scheduleOf } from "./life.js";
+import { chatLifeIntent, splitOf, scheduleOf } from "./life.js";
 import { describe as lifeDescribe, heading as lifeHeading } from "./life-ui.jsx";
 import { missingAmounts } from "./numguard.js";
 import { chatAsk, loadStores as lifeStores, sayAnswer as LA_say } from "./lifeask.js";
@@ -1336,6 +1336,15 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
       return;
     }
 
+    // REPAIR P3 (the sentence bank: "lunch with Ahmed 450, he owes me half" showed a 450-debt card): a shared spending is done by the
+    // same doer as Home's box — the whole amount in Money, the share owed in People & plans (with Undo)
+    if (route && !img && ok("life") && api.doIt && splitOf(typed)) {
+      const r = api.doIt(typed);
+      if (r && r.lines && r.lines.length) { const cid = ensureChat(typed);
+        patchChat(cid, (c) => ({ ...c, updated: Date.now(), messages: [...c.messages, { id: newId(), role: "user", text: said },
+          { id: newId(), role: "assistant", card: { tone: "emerald", title: "Done", detail: r.lines.map((x) => x.text).join("\n"), actions: [] } }] }));
+        setText(""); return; }
+    }
     // v6.27: «Ahmed owes me 12,000, 1,000 a month for a year» — a commitment: saved in People & plans (checkboxes, Money)
     const lifeC = route && !img && ok("life") ? chatLifeIntent(typed) : null;
     if (lifeC) {

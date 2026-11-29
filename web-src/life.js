@@ -10,6 +10,7 @@
      every "month" | "week" | "year" | null (once)
    Pure logic; stored in localStorage "attune:life:v1" by the UI. Tests: tests/unit/v727life.test.mjs.                          */
 
+import { tidyOrder } from "./askwords.js";   // REPAIR P2
 import { ungroup } from "./numfmt.js";   // v10.8: "12.000" / "12 000" = twelve thousand
 import { easeDebt } from "./sense.js";
 import { tr } from "./i18n.js";
@@ -322,7 +323,11 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
   }
   // v9.0 (the bank: "the driver comes every day, 200 a day"): every day = all seven days of the week
   const DAILY = /\b(every ?day|daily|each day|a day)\b|كل يوم|يوميا|يومياً|في اليوم/i;
-  if ((HELP.test(raw) || HELP.test(t)) && (DAY_EVERY.test(t) || every || DAILY.test(t))) {
+  // REPAIR P3 (the sentence bank: "car wash 700 on Tuesday" became every Tuesday): ONE weekday with "on" / «يوم» is that day, once —
+  // "every Tuesday", "on Tuesdays", «كل تلات» repeat; so does a habit ("the maid comes on Saturday", «بتيجي يوم السبت»)
+  const onceDay = (/\bon\s+(?:sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b(?!s)/i.test(t) || /(?:^|\s)يوم\s+(?:ال)?(?:احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربع|اربعاء|خميس|جمعه|جمعة|سبت)/.test(t))
+    && !/\b(?:every|each|weekly|always|usually)\b|كل\s/i.test(t) && !/\b(?:comes?|works?|cleans?|visits?)\b|بيجي|بييجي|بتيجي|بيشتغل|بتشتغل|بينضف|بتنضف/i.test(raw + " " + t);
+  if (!onceDay && (HELP.test(raw) || HELP.test(t)) && (DAY_EVERY.test(t) || every || DAILY.test(t))) {
     const m = HELP.exec(raw) || HELP.exec(t);
     // v9.8: "the man who washes the car" is the car washer (a name, not "washes car")
     const name = /wash|غسيل|يغسل|غسال/i.test(m[0]) ? (/[\u0600-\u06FF]/.test(m[0]) ? "غسيل العربية" : "Car wash") : m[0].replace(/^ال/, "");
@@ -337,6 +342,18 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
     const dirR = dirIn || /\b(pays me|gives me|sends me|will (?:give|pay|send) me)\b/i.test(raw) ? "in" : "out";
     return { ...base, ...(days.length > 1 && (every || "week") === "week" ? { days } : {}), kind: "regular", dir: dirR, amount: amts[0], count: 0, total: 0, every: every || "week", start: st || iso(new Date(now)), title: /^[a-z]/i.test(name) ? name[0].toUpperCase() + name.slice(1) : name, auto: true };
   }
+  // REPAIR P3 (tests/bank10k/gen.mjs: "parking 1880 every Sunday", «الصيدلية 2690 كل سبت» were saved as ONE spend today): one amount paid on a
+  // weekday again and again — "every <day>", "on <day>s", «كل <يوم>» — is a regular payment, like the maid's (one box on each day)
+  { const ew = /\b(?:every|each)\s+(sun|mon|tue|wed|thu|fri|sat)[a-z]*day\b|\bon\s+(sun|mon|tue|wed|thu|fri|sat)[a-z]*days\b|(?:^|\s)كل\s+(?:يوم\s+)?(?:ال)?(احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربعاء|اربع|خميس|جمعه|جمعة|سبت)(?=$|[\s,،.!؟?])/i.exec(t);
+    if (ew && amts.length === 1 && !person && !/\b(?:owe|owes|borrow|lent|remind\w*)\b|فكرني|عليه|عليها|سلف/i.test(raw)) {
+      const W = { sun: 0, mon: 1, tue: 2, wed: 3, thu: 4, fri: 5, sat: 6, "حد": 0, "احد": 0, "اتنين": 1, "اثنين": 1, "تلات": 2, "ثلاثاء": 2, "اربع": 3, "اربعاء": 3, "خميس": 4, "جمعه": 5, "جمعة": 5, "سبت": 6 };
+      const w = W[String(ew[1] || ew[2] || ew[3]).toLowerCase()];
+      const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ((w - d.getDay() + 7) % 7));
+      const isAr = /[\u0600-\u06FF]/.test(raw);
+      const title = raw.replace(/[\u200e\u200f]/g, "").replace(new RegExp(ew[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), " ").replace(/(?<![\p{L}\d])[\d٠-٩][\d٠-٩,.]*(?![\d])\s*(?:egp|le|pounds?|جنيه|ج)?/giu, " ")
+        .replace(/\b(?:paid|pay|i|for|the|my|a|btw|hey|ok|so|pls|please|attune|quick one|thanks|on)\b|بقولك|طب|يا\s*[اأ]تيون|بص|شكرا|دفعت|كل/gi, " ").replace(/\p{Extended_Pictographic}/gu, " ").replace(/[,،.!?؟]+/g, " ").replace(/\s+/g, " ").trim();
+      if (title && title.length <= 30) return { ...base, kind: "regular", dir: "out", amount: amts[0], count: 0, total: 0, every: "week", days: [w], start: iso(d), title: /^[a-z]/i.test(title) ? title[0].toUpperCase() + title.slice(1) : title, isAr };
+    } }
   if (RENT.test(raw) || RENT.test(t)) return { ...base, kind: "rent", dir: dirIn && /tenant|المستاجر|بيدفعلي|inquilino|locataire|mieter|affittuario|kiracı|penyewa/.test(t) ? "in" : "out", amount: amts[0], count: count || 0, total: 0, every: every || "month", title: "Rent" };
   if (SUBS.test(raw) || SUBS.test(t)) { const m = SUBS.exec(raw) || SUBS.exec(t); return { ...base, kind: "subscription", dir: "out", amount: amts[0], count: 0, total: 0, every: every || "month", title: nameBefore(raw, m[0][0].toUpperCase() + m[0].slice(1)) }; }
   if (BILL.test(raw) || BILL.test(t)) { const m = BILL.exec(raw) || BILL.exec(t); return { ...base, kind: "bill", dir: "out", amount: amts[0], count: every ? 0 : 1, total: every ? 0 : amts[0], every, title: nameBefore(raw, m[0]) }; }
@@ -532,6 +549,29 @@ export function readLifeModel(text, currency = homeCurrency()) {
 
 /** v6.27: a statement typed in Chat that is a commitment («Ahmed owes me 12,000, 1,000 a month for a year») → it, else null.
  *  Questions («how much does Ahmed owe me?», «كام عليه؟») and advice requests stay in Chat. */
+/** REPAIR P3 (the sentence bank: "lunch with Ahmed 450, he owes me half" saved only a 450 debt; "lunch 300 with Ahmed, he owes me 150"
+ *  became installments): a shared spending → { total, share, person, note } — the whole amount was spent, the person owes their share.
+ *  "… with NAME AMOUNT, he owes me half / 150" · "… with NAME, split it" · «غدا مع أحمد 450 وعليه النص» · «… قسمناها» · "… 3aleh el nos" */
+export function splitOf(text) {
+  let t = tidyOrder(String(text || "").replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d))).replace(/[?؟]+$/, "").trim();   // (askwords.js, one clean-up)
+  // (when and where, said after it — "tonight", "earlier", "at 3pm", "at Zooba", «النهارده» — are not the share)
+  for (let k = 0; k < 4; k++) t = tidyOrder(t.replace(/[\s,.]+(?:tonight|today|earlier|yesterday|just now|at\s+\d{1,2}(?::\d\d)?\s*(?:am|pm)?|at\s+[A-Z][\p{L}'’-]+|at\s+[a-z]+|النهارده|انهارده|امبارح|بالليل|الصبح)\s*$/iu, ""));
+  t = t.replace(/["“”«»'@]/g, "");   // ("with “Nour”", "with @Sara")
+  const owe = /,?\s*(?:and\s+)?(?:(?:he|she|they)\s+owes?|(?:he|she|they)'?ll\s+pay(?:\s+me)?(?:\s+back)?|(?:he|she|they)\s+(?:pays?|will pay)(?:\s+me)?(?:\s+back)?)\s+(?:me\s+)?(half|a half|50\s*%|\d[\d,.]*)(?:\s+of it)?\s*[.!]?$|,?\s*(?:we\s+)?split\s+(?:it|the bill|that)?(?:\s+(?:in half|50\/50|fifty fifty|between us))?\s*[.!]?$|\s*(?:و\s*)?(?:عليه|عليها|هيدفع|هتدفع|هيدفعلي|هتدفعلي)\s+(?:ال)?(نص|النص|نصها|نصه|\d[\d,.]*)\s*[.!]?$|\s*(?:و\s*)?(?:قسمناها|قسمناه|اتقسمت|بالنص|نص\s+بنص)\s*[.!]?$|\s*(?:w\s*)?(?:3aleh|3aleha)\s+(?:el\s+)?(nos|nus|\d[\d,.]*)\s*$/i.exec(t);
+  if (!owe) return null;
+  const head = t.slice(0, owe.index).replace(/[,،]\s*$/, "").trim();
+  const pm = /\b(?:with|w|m3|ma3)\s+([\p{L}][\p{L}'’-]{1,20})\b/iu.exec(head) || /(?:مع|ويا)\s+([\u0621-\u064a]{2,20})/.exec(head);
+  const nums = [...head.matchAll(/(?<![\p{L}\d])(\d[\d,]*(?:\.\d+)?)(?![\d\p{L}])/gu)].map((m) => +m[1].replace(/,/g, "")).filter((n) => n >= 1);   // (a Franco letter — 3asha — is no amount)
+  if (!pm || nums.length !== 1) return null;
+  const person = /^[A-Z'’-]+$/.test(pm[1]) ? pm[1][0] + pm[1].slice(1).toLowerCase() : pm[1].replace(/^./, (c) => c.toUpperCase()), total = nums[0];   // ("WITH OMAR" → Omar)
+  if (/^(?:the|my|a|an|me|him|her|them|us|friends?|family|team|colleagues?|work)$/i.test(person)) return null;
+  const said = owe[1] || owe[2] || owe[3] || "";
+  const share = !said || /^(?:half|a half|50\s*%|نص|النص|نصها|نصه|n[ou]s)$/i.test(said.trim()) ? Math.round(total * 50) / 100 : +said.replace(/,/g, "");   // ("250" is 250, never "50" = half)
+  if (!(share > 0 && share <= total)) return null;
+  const note = head.replace(/(?<![\p{L}\d])\d[\d,]*(?:\.\d+)?(?![\d\p{L}])\s*(?:egp|le|pounds?|جنيه|ج)?/giu, " ").replace(/\s+/g, " ").trim();
+  return { total, share, person, note };
+}
+
 export function chatLifeIntent(text, opts) {
   const t = String(text || "").trim();
   if (!t || t.length > 200 || /[?؟]\s*$/.test(t) || /^[¿]/.test(t) || /^(how|what|why|when|should|can|is|are|do|does|كام|ازاي|إزاي|ليه|امتى|هل|ايه|إيه|cuánto|cuanto|cómo|como|qué|que|por qué|combien|comment|pourquoi|est-ce|quanto|quanta|por que|wie|was|warum|wann|soll|perché|quale|ne kadar|nasıl|neden|berapa|bagaimana|kenapa)(?![\p{L}])/iu.test(t) || /\b(how much|how many|advice|calculate|interest rate)\b/i.test(t)) return null;

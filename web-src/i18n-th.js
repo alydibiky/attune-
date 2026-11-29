@@ -15334,4 +15334,12 @@ export const TH = {
   "Open in People & plans": "เปิดในคนและแผน",
   "You told me": "คุณบอกฉันเอง",
   "Gmail receipt": "ใบเสร็จ Gmail",
+  "**You have {a}** in your accounts now.": "**ตอนนี้คุณมี {a}** ในบัญชีของคุณ",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**เงินเดือนครั้งถัดไป: ประมาณ {d}** — ครั้งล่าสุด {a} เมื่อ {l}",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "ยังไม่มีเงินเดือนบันทึกในเงิน — พอมีเข้ามาครั้งแรก ฉันจะรู้ว่าครั้งถัดไปเมื่อไร",
+  "Reminder removed: {t}": "ลบการเตือนแล้ว: {t}",
+  "{n} reminders fit — which one?": "มีการเตือน {n} รายการที่ตรง — อันไหน?",
+  "No reminder about {t}.": "ไม่มีการเตือนเรื่อง {t}",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "การเตือนอันไหน? พูดคำของมัน — “ยกเลิกการเตือนหมอฟัน”",
+  "Open Follow-ups": "เปิดติดตามผล",
 };

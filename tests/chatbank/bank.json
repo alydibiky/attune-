@@ -56,9 +56,11 @@
   "q": "how much money do I have left?",
   "kind": "mine",
   "say": [
-   "balance|left|13,055|13055"
+   "12,905|12905"
   ],
-  "not": []
+  "not": [
+   "You spent"
+  ]
  },
  {
   "q": "when did I pay the rent?",

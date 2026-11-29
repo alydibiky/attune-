@@ -15334,4 +15334,12 @@ export const FA = {
   "Open in People & plans": "باز کردن در افراد و برنامه‌ها",
   "You told me": "خودتان به من گفتید",
   "Gmail receipt": "رسید Gmail",
+  "**You have {a}** in your accounts now.": "**الان {a} در حساب‌هایت داری.**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**حقوق بعدی‌ات: حدود {d}** — قبلی {a} در {l} بود.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "هنوز هیچ حقوقی در پول ثبت نشده — اولی که بیاید، می‌فهمم بعدی کی است.",
+  "Reminder removed: {t}": "یادآوری حذف شد: {t}",
+  "{n} reminders fit — which one?": "{n} یادآوری جور درمی‌آیند — کدام؟",
+  "No reminder about {t}.": "یادآوری‌ای درباره {t} نیست.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "کدام یادآوری؟ کلماتش را بگو — «یادآوری دندان‌پزشک را لغو کن».",
+  "Open Follow-ups": "باز کردن پیگیری‌ها",
 };

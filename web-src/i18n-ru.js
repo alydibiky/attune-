@@ -15334,4 +15334,12 @@ export const RU = {
   "Open in People & plans": "Открыть в «Люди и планы»",
   "You told me": "Вы сказали мне",
   "Gmail receipt": "Чек в Gmail",
+  "**You have {a}** in your accounts now.": "**Сейчас у вас {a}** на счетах.",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**Следующая зарплата: около {d}** — последняя была {a}, {l}.",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "В «Деньгах» пока нет зарплаты — как только она придёт, я буду знать, когда следующая.",
+  "Reminder removed: {t}": "Напоминание удалено: {t}",
+  "{n} reminders fit — which one?": "Подходят {n} напоминания — какое?",
+  "No reminder about {t}.": "Нет напоминания про {t}.",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "Какое напоминание? Назовите его слова — «отмени напоминание про стоматолога».",
+  "Open Follow-ups": "Открыть «На контроле»",
 };

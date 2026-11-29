@@ -19,6 +19,7 @@
 
 import { easeTime } from "./sense.js";
 import { weekendOf } from "./country.js";   // v9.9.17 "half past 6", "an hour and a half", «فكريني», «اعملي تذكير» → words the reader knows
+import { tidyOrder } from "./askwords.js";
 export const REMINDERS_KEY = "attune:reminders:v1";
 export const KINDS = ["reminder", "alarm", "timer", "calendar", "whatsapp", "call", "none"];
 
@@ -392,6 +393,43 @@ export function buildAction(json, text0, nowIn) {
   if (kind === "none") problems.push("This doesn't look like something to set on the phone.");
   return { kind, title, at: t ? t.at : null, allDay: !!(t && t.allDay), repeat, durationSec, minutes, contact, phone, message,
     place: cleanText(j.place, 60), problems };
+}
+
+/** REPAIR P2 (the sentence bank: "cancel the dentist reminder" went to the AI): which reminder to cancel → { term } or null.
+ *  "cancel the dentist reminder" · "delete my reminder to call the bank" · "remove the alarm for 7" · «الغي تذكير الدكتور» · "elghy el tazkeer bta3 el doctor" */
+export function cancelAsk(text) {
+  let t = tidyOrder(text);   // (the words around it are not part of it — askwords.js, one clean-up)
+  { const t1 = tidyOrder(t.replace(/\s*(?:\((?:the one|on)\b[^)]*\)|\bfor (?:tomorrow|today|tonight)\b|[—–]\s*not needed|,?\s*please,? i did it).*$/i, "")).replace(/[.!؟?]+$/, "").trim(); let m;
+    // (REPAIR P2, tests/bank10k/gen.mjs: the other ways people say it)
+    m = /^(?:i\s+)?(?:don'?t|do not|no longer)\s+need\s+(?:my\s+|the\s+)?(.{2,40}?)\s+(?:reminder|alarm)s?(?:\s+any ?more)?$/i.exec(t1)
+      || /^no need for\s+(?:my\s+|the\s+)?(.{2,40}?)\s+(?:reminder|alarm)s?(?:\s+any ?more)?$/i.exec(t1)
+      || /^(?:get rid of|kill|drop)\s+(?:my\s+|the\s+)?(.{2,40}?)\s+(?:reminder|alarm)s?$/i.exec(t1)
+      || /^(?:remove|delete|take)\s+(?:my\s+|the\s+)?(.{2,40}?)\s+(?:off|from|out of)\s+(?:my\s+|the\s+)?(?:reminders|alarms)$/i.exec(t1)
+      || /^(?:my\s+|the\s+)?(.{2,40}?)\s+(?:reminder|alarm)\s*[-—–:,]?\s*(?:cancel|delete|remove)\s+(?:it|that)$/i.exec(t1);
+    if (m) return { term: m[1].replace(/^(?:my|the)\s+/i, "").trim() };
+    m = /^(?:مش|ماعدتش|مابقتش)\s+(?:عايز|عاوز|محتاج|عايزة|محتاجة)\s+(?:ال)?(?:تذكير|منبه)\s+(?:بتاع\s+)?(.{2,40}?)(?:\s+(?:خلاص|تاني))?$/.exec(t1)
+      || /^(?:ال)?(?:تذكير|منبه)\s+(?:بتاع\s+)?(.{2,40}?)\s*[-—–:،,]?\s*(?:الغيه|امسحه|شيله|الغيها|امسحها)$/.exec(t1);
+    if (m) return { term: m[1].replace(/^ال(?=\S{3})/, "").trim() };
+  }
+  // (what is said after it — "(the one on Friday)", "— not needed", ", please, I did it", ". for tomorrow" — is not its name)
+  t = tidyOrder(t.split(/\s*(?:\(|\[|—|–|\s-\s|[.;!]\s|\n|,|،|:\)|\bfor (?:tomorrow|today|tonight)\b|\b(?:not needed|i did it|already done)\b|خلاص|مش محتاجه|مش محتاجة)/i)[0]);
+  t = t.replace(/\s+(?:please|pls|thanks|thank you|tomorrow|today|tonight|on (?:sun|mon|tue|wed|thu|fri|sat)[a-z]*day|بكرة|بكره|النهارده)\s*$/i, "").trim();
+  t = t.replace(/[.!؟?]+$/, "");
+  let m = /^(?:please\s+)?(?:cancel|delete|remove|stop|turn off|clear)\s+(?:my\s+|the\s+|that\s+)?(?:(.{2,40}?)\s+)?(?:reminder|alarm)s?(?:\s+(?:(?:to|for|about|of|at|on)\s+)?(.{2,60}))?$/i.exec(t);   // ("cancel reminder bank")
+  if (m) return { term: (m[2] || m[1] || "").replace(/^(?:my|the)\s+/i, "").trim() };
+
+  m = /^(?:الغي|ألغي|إلغي|امسح|امسحي|شيل|شيلي|وقف|وقفي|الغى)\s+(?:ال)?(?:تذكير|منبه|المنبه|التذكير)(?:\s+(?:بتاع|بتاعة|عن|ب|بـ|على)?\s*(.{2,60}))?$/.exec(t);
+  if (m) return { term: (m[1] || "").replace(/^ال(?=\S{3})/, "").trim() };
+  m = /^(?:elghy|elghi|el8y|ems7|shil|sheel)\s+(?:el\s+)?(?:tazkeer|tazkir|monabeh|alarm|reminder)(?:\s+(?:bta3|beta3|3an|3la)?\s*(?:el\s+)?(.{2,60}))?$/i.exec(t);
+  if (m) return { term: (m[1] || "").trim() };
+  return null;
+}
+/** The open reminders that fit the words ("dentist" → "dentist appointment"; «الدكتور» → «ميعاد الدكتور»). No words → none (never all). */
+export function matchReminders(list, term) {
+  const fold = (x) => String(x || "").toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\bال(?=\S{2})/g, "").replace(/(^|\s)ال(?=\S{2})/g, "$1");
+  const ws = fold(term).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2 && !/^(the|my|a|to|for|at|on|of|el|bta3)$/.test(w));
+  if (!ws.length) return [];
+  return (list || []).filter((r) => r && !r.done && !r.del && ws.every((w) => fold([r.title, r.body].join(" ")).includes(w)));
 }
 
 /** No model loaded: keywords + the parser, for the common cases. */

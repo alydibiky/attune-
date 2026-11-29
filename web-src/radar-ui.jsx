@@ -196,7 +196,10 @@ export function RadarPage({ pro, openPlan, flash, N, readText, ask, remind, unre
     // from Chat: «my Netflix trial ends on 20 November» → Watch it
     let t0 = ""; try { t0 = localStorage.getItem("attune:radar:ask") || ""; localStorage.removeItem("attune:radar:ask"); } catch (e) {}
     if (t0) { setText(t0); read(t0); }
-    const f = () => scan(); document.addEventListener("visibilitychange", f); return () => document.removeEventListener("visibilitychange", f);
+    // (v10.9.13: the page is kept built after start — a "Watch it" from Chat comes while it is already open, so it is heard here too)
+    const h = (e) => { const tx = String((e.detail && e.detail.text) || ""); if (!tx) return; try { localStorage.removeItem("attune:radar:ask"); } catch (x) {} setText(tx); read(tx); };
+    window.addEventListener("attune-radar", h);
+    const f = () => scan(); document.addEventListener("visibilitychange", f); return () => { document.removeEventListener("visibilitychange", f); window.removeEventListener("attune-radar", h); };
   }, []);
 
   const saveOne = (d0, ph) => {

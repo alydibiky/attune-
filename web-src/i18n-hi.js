@@ -15335,4 +15335,12 @@ export const HI = {
   "Open in People & plans": "लोग और योजनाएँ में खोलें",
   "You told me": "आपने मुझे बताया",
   "Gmail receipt": "Gmail रसीद",
+  "**You have {a}** in your accounts now.": "**अभी आपके खातों में {a} हैं।**",
+  "**Your next salary: about {d}** — the last was {a} on {l}.": "**आपकी अगली सैलरी: लगभग {d}** — पिछली {l} को {a} थी।",
+  "No salary is recorded in Money yet — once one comes in, I'll know when the next is due.": "पैसे में अभी कोई सैलरी दर्ज नहीं है — एक आते ही मुझे पता चल जाएगा कि अगली कब आएगी।",
+  "Reminder removed: {t}": "रिमाइंडर हटाया गया: {t}",
+  "{n} reminders fit — which one?": "{n} रिमाइंडर मेल खाते हैं — कौन-सा?",
+  "No reminder about {t}.": "{t} के बारे में कोई रिमाइंडर नहीं।",
+  "Which reminder? Say its words — “cancel the dentist reminder”.": "कौन-सा रिमाइंडर? उसके शब्द बोलें — “डेंटिस्ट वाला रिमाइंडर हटाओ”।",
+  "Open Follow-ups": "फ़ॉलो-अप खोलें",
 };

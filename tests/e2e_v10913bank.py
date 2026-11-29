@@ -1,14 +1,14 @@
 """REPAIR P0 — the sentence bank through the REAL Chat (not the modules alone): the D3 work showed a sentence the shared reader answered
-right while Chat's old money table answered first on the screen. Every sentence of tests/bank/bank.json is typed into the Chat box of the
+right while Chat's old money table answered first on the screen. Every sentence of tests/chatbank/bank.json (from tests/chatbank/sentences.mjs: node tests/chatbank/dump.mjs > tests/chatbank/bank.json) is typed into the Chat box of the
 app at a phone (390) and a computer (1366) with the standard household below; the answer on the screen (or what changed in the stores, for
-an order) is checked. Prints one line per wrong sentence and writes tests/bank/out-<w>.md.
+an order) is checked. Prints one line per wrong sentence and writes tests/chatbank/out-<w>.md.
   PYTHONPATH=tests/pwshim:tests python3 tests/e2e_v10913bank.py
 """
 import json, os, re, datetime
 from playwright.sync_api import sync_playwright
 from harness import Env, new_page, check, real_errors, finish
 HERE = os.path.dirname(os.path.abspath(__file__))
-BANK = json.load(open(os.path.join(HERE, "bank", "bank.json"), encoding="utf-8"))
+BANK = json.load(open(os.path.join(HERE, "chatbank", "bank.json"), encoding="utf-8"))
 env = Env(); errors = []
 NOW = datetime.datetime(2026, 11, 26, 15, 0, 0)
 NOW_MS = int(NOW.timestamp() * 1000); D = 864e5
@@ -54,7 +54,7 @@ def ask(page, text, wait=1600):
     t = t.split("Attune is AI and can make mistakes")[0]
     return t, page.evaluate("window.__mock.bodies.filter(x => x.max_tokens > 8).length")
 
-CONFIRM = r"^(Set reminder|Save it|Watch it|Save|Add|Add to list|Log it|Yes|Confirm|OK|احفظ|ضيف|أيوه|تمام|سجّل|Remove|Delete|Cancel it|Cancel the reminder)$"
+CONFIRM = r"^(Set reminder|Save it|Watch it|Save and remind me|Save|Add|Add to list|Log it|Yes|Confirm|OK|احفظ|ضيف|أيوه|تمام|سجّل|Remove|Delete|Cancel it|Cancel the reminder)$"
 def confirm(page):
     """An order shows a card that waits for the person's tap (Set reminder / Save it / Watch it …): tap its main button, and when that
     opens a page with the item filled in (People & plans, Dates & papers), tap that page's save too — as a person would."""
@@ -63,7 +63,7 @@ def confirm(page):
         btns = [b for b in page.locator("button:visible").all() if re.match(CONFIRM, (b.inner_text() or "").strip(), re.I) and (b.inner_text() or "").strip().lower() != "cancel"]
         if not btns: break
         b = btns[-1]; done.append(b.inner_text().strip()); b.click(); page.wait_for_timeout(900)
-    if done and not re.match(r"^(Save|Set reminder)$", done[-1], re.I):
+    if done and not re.match(r"^(Save|Set reminder|Save and remind me)$", done[-1], re.I):
         done.append("[then: %s]" % " / ".join((x.inner_text() or "").strip()[:20] for x in page.locator("main button:visible").all()[:14]))
     return " → ".join(done) or "(no main button)"
 
@@ -125,7 +125,7 @@ with sync_playwright() as p:
                 if c["kind"] == "mine" and asked and not why: pass   # (the model may add words; the code's answer is what is checked)
             if why: wrong.append((q, why, text.replace("\n", " ")[:160]))
             page.keyboard.press("Escape"); to_chat(page)
-        out = os.path.join(HERE, "bank", "out-%d.md" % w)
+        out = os.path.join(HERE, "chatbank", "out-%d.md" % w)
         with open(out, "w", encoding="utf-8") as f:
             f.write("# The sentence bank through the real Chat, %d px — %d of %d right\n\n" % (w, len(BANK) - len(wrong), len(BANK)))
             for q, why, t in wrong: f.write("- **%s** — %s\n  - on the screen: %s\n" % (q, "; ".join(why), t))

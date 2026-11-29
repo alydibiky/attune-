@@ -7,7 +7,7 @@
    stores = { ledger, life, care, radar, fit, reminders, memory } — the same objects each tool saves (loadStores() reads them).
    Tests: tests/unit/v731lifeask.test.mjs.                                                                                       */
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
-import { myMoneyIntent, catAsked, answerMyMoney, spanOf, spanWords } from "./myledger.js";
+import { myMoneyIntent, catAsked, answerMyMoney, spanOf, spanWords, NEXT_PAY } from "./myledger.js";
 import { payee } from "./askguard.js";   // v10.9.13 D3A
 import { frontOf } from "./askwords.js";
 import { subsList, SOURCE_LABEL, loadSubs } from "./subslist.js";   // v10.9.13 D6A
@@ -35,7 +35,7 @@ const iso = (t) => isoDay(t);
 
 // ---- what kind of question -------------------------------------------------------------------------------------------------------
 const OWED_IN = /\b(owes? me|owe me|owed to me|am i owed|i'?m owed|what i'?m owed|lent|i lent|who owes|money (?:people|others) owe)\b|(?<![\u0621-\u064a])(?:ليا عند|لي عند)|مين عليه|(?:عليه|عليها|عليهم)[^؟?]{0,20}(?:ليا|لي)(?![\u0621-\u064a])|مديون لي|مديونين لي|(?:^|\s)[ء-ي]{2,}(?:\s+[ء-ي]{2,})?\s+(?:عليه|عليها)\s+(?:لسه\s+)?كام|سلفت|سلّفت|اللي ليا|فلوسي عند|\b(?:3aleh|3aleha|3aleih)\s+(?:lessa\s+)?(?:kam|kaam|felos|flos)\b|\bmeen 3aleh\b|\b(?:leya|liya) (?:3and|3nd)\b/i;   // (v10.9.8 Franco: "Ahmed 3aleh kam?")
-const OWED_OUT = /\b(i owe|do i owe|i still owe|do i still owe|my debts?|installments?|instalments?|i still pay|left to pay)\b|عليا|علي فلوس|ديوني|اقساط|أقساط|القسط|فاضل عليا|باقي عليا|جمعيه|جمعية/i;
+const OWED_OUT = /\b(i owe|do i owe|i still owe|do i still owe|my debts?|installments?|instalments?|i still pay|left to pay)\b|عليا|علي فلوس|ديوني|مديون|مديونة|سلفي|اقساط|أقساط|القسط|فاضل عليا|باقي عليا|جمعيه|جمعية/i;
 // v10.9.8 (new-user walk-through: "what do I have tomorrow?" went to the model): a day asked about with "have / planned / on"
 const DAY_Q = /\b(tomorrow|today|tonight)\b|بكر[هة]|النهارد[هة]|انهارد[هة]|\bbokra\b|\bel ?naharda\b|\bennaharda\b/i;
 const DAY_HAVE = /\b(do i have|have i got|i have|i got|what'?s on|what is on|anything on|planned|plans?|schedule|agenda|due)\b|عندي|ورايا|ورايه|مواعيد|\b3andi\b|\b3ndi\b|\bwaraya\b/i;
@@ -258,6 +258,7 @@ const WHEN_IS = /^(?:when(?:'s| is| was| do i have| am i| are) (?:my|the|our)|wh
 export function kindOf(q, stores = {}) {
   const t = clean(q);
   if (TOP_Q.test(t)) return "money";
+  if (NEXT_PAY.test(t) || /^(?:balance|next-income)$/.test(myMoneyIntent(t))) return "money";   // (REPAIR P2: "when is my next salary?", "balance" are Money's — never the due list / the web)
   if (WHEN_IS.test(t.trim()) && !/\b(last|paid|pay|spend|spent)\b/i.test(t)) return "due";
   const MONTH_SPAN = /\b(?:this|last) (?:week|month|year)\b|\b(?:in|for|during) (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i;
   if (TOTAL_Q.test(t) && !MONTH_SPAN.test(t) && (PAID_FOR.test(t) || /\btotal (?:i|we) (?:paid|spent)\b/i.test(t)) && !CAT_NAME.test(termOf(t).replace(TOTAL_Q, "").trim())) return "paid-for";
@@ -317,14 +318,16 @@ function owedOut(q, s, now) {
   { const ppl = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && c.person);
     const qk = new Set(fold(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2).flatMap((w) => [nKey(w), nKey(w.replace(/^(?:ول|وب|ل|و|ب)(?=[\u0621-\u064a]{3})/, ""))]));
     const who = ppl.map((c) => c.person).find((p) => fold(p).split(/\s+/).every((w) => qk.has(nKey(w))));
-    const named = /\b(?:owe|pay)\s+([\p{L}][\p{L}'’-]{1,24})\b/iu.exec(q), nm = who || (named && !/^(?:anyone|anybody|someone|everyone|them|him|her|the|my|for|back|money|it|this|that)$/i.test(named[1]) ? named[1] : "");
+    const named = /\b(?:owe|pay)\s+([\p{L}][\p{L}'’-]{1,24})\b/iu.exec(q), nm = who || (named && !/^(?:anyone|anybody|someone|everyone|nobody|them|him|her|the|my|for|back|money|it|this|that|in|on|at|to|a|an|all|any|anything|in total|total|you|me|us|so|much|more|less|now|still|today|monthly|each|every|roughly|exactly|currently|approx|approximately|about|around|altogether|overall|now|right|still|pls|please|plz|thanks|thx|ok|okay)$/i.test(named[1]) && (isFirstName(named[1]) || (/^\p{Lu}/u.test(named[1]) && q !== q.toUpperCase())) ? named[1] : "");   // (an ALL-CAPS sentence says nothing about names)   // (REPAIR P2: "how much do I owe in total?" — «in» is never a person)
     if (nm) { const mine = ppl.filter((c) => c.person === who).map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
       const left = mine.reduce((a, x) => a + (x.p.left != null ? x.p.left : +x.c.amount || 0), 0), cur = (mine[0] && mine[0].c.currency) || "";
       if (!mine.length) return { kind: "owed-out", t: "You owe {w} nothing in People & plans.", v: { w: nm }, en: `You owe ${nm} nothing in People & plans.`, ar: `مش عليك حاجة ل${nm} في الناس والالتزامات.`, open: "life", sources: ["life"] };
       return { kind: "owed-out", t: "You still owe {w} {a}.", v: { w: who, a: num(left) + " " + cur }, en: `You still owe ${who} ${num(left)} ${cur}.`, ar: `لسه عليك ل${who} ${num(left)} ${cur}.`,
         refs: mine.map((x) => ({ src: "life", ref: x.c.id, what: x.c.person + " · " + num(x.c.amount) + " " + cur, date: x.c.start || "" })).length ? refsOf(mine.map((x) => ({ src: "life", ref: x.c.id, what: x.c.person + " · " + num(x.c.amount) + " " + cur, date: x.c.start || "" }))) : [],
         rows: mine.map(({ c, p }) => [c.title || c.person, `${num(p.left != null ? p.left : c.amount)} ${c.currency || cur}`]), open: "life", sources: ["life"] }; } }
-  const items = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in").map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
+  // (REPAIR P2: "do I owe anyone?" listed Netflix — a question about owing / debts is about what you owe, never a subscription)
+  const owing = /\b(?:owe|owing|debts?|loans?|borrow\w*)\b|ديون|ديوني|عليا|عليّا|مديون|سلف/i.test(q);
+  const items = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && !c.del && !c.ended && !(owing && c.kind === "subscription")).map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
   if (!items.length) return { kind: "owed-out", t: "You have no installments or debts in People & plans.", en: "You have no installments or debts in People & plans.", ar: "مش عليك أقساط أو ديون في الناس والالتزامات.", open: "life", sources: ["life"] };
   const cur = items[0].c.currency || "", left = items.reduce((a, x) => a + (x.p.left || 0), 0);
   const next = items.map((x) => x.p.next).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];
@@ -622,7 +625,7 @@ export const EXAMPLES = [
 
 // ---- in Chat: only questions about YOUR OWN things ("what is HbA1c?" stays a normal answer; "is my HbA1c better?" is answered here)
 const QUESTION = /\b(?:tell me about my|people who|who still|what do i know about my)\b|^(?:my (?:income|biggest|spending|expenses?|subscriptions?|debts?)|total (?:i|we) (?:paid|spent)|total spending|last time (?:i|we))\b|\?|؟|^(how|what|who|when|where|which|is|are|did|do|does|have|has|show|list|anything|any)\b|^(كام|ايه|إيه|مين|امتى|إمتى|امتي|فين|هل|اعرض)|(?<![\p{L}])(كام|ايه|إيه|مين|امتى|امتي|إمتى|فين)(?![\p{L}])|\b(kam|kaam|emta|imta|meen|mein|fein|fen|eh|eih)\b|\b(how much|how many|when (?:does|do|is|did|will)|what (?:do|does|did|is)|what'?s (?:on|my)|do i have|have i got|(?:does|did) \w+ (?:still )?owe|owes? me how much|expir\w* when|expiry|renewal due|anything (?:planned|on)|what'?s planned)\b|(?<![\p{L}])(?:عندي مواعيد|ورايا|ورايه|(?:عليه|عليها)\s+(?:لسه\s+)?فلوس\s+ليا)(?![\p{L}])/iu;   // («هاني عليه فلوس ليا» with no amount asks)   // (…and after a greeting: "I forgot — when does my visa expire")   // (v10.9.8: \b never matches beside an Arabic letter — «جواز السفر بينتهي امتى» had no question word)   // (v10.9.8: Franco questions too)
-const MINE = /\b(history of|everything about|last time|my|me|mine|i|our|mum'?s?|mom'?s?|mother'?s|dad'?s?|father'?s)\b|بتاعي|بتاعتي|بتاع ماما|بتاع بابا|ليا|عليا|عندي|ماما|بابا|امي|أمي|ابويا|اكلت|أكلت|صرفت|دفعت|باخد|بتاخد|بياخد|(?:عليه|عليها)\s+(?:لسه\s+)?(?:كام|فلوس)|ورايا|ورايه|(?<![\p{L}])(?:روحت|رحت|زرت|حلقت|اتحلقت|كشفت|غسلت)(?![\p{L}])|\b(ro7t|ro7na|7ala2t|3amalt|3mlt|3andi|3ndi|bta3i|bta3y|bta3ty|leya|liya|3alaya|3aleh|3aleha|sraft|dafa3t)\b/iu;   // v10.9.8 «أحمد عليه كام؟» / Franco
+const MINE = /\b(history of|everything about|last time|my|me|mine|i|our|mum'?s?|mom'?s?|mother'?s|dad'?s?|father'?s)\b|ديوني|مديون|مديونة|انا|أنا|بتاعي|بتاعتي|بتاع ماما|بتاع بابا|ليا|عليا|عندي|ماما|بابا|امي|أمي|ابويا|اكلت|أكلت|صرفت|دفعت|باخد|بتاخد|بياخد|(?:عليه|عليها)\s+(?:لسه\s+)?(?:كام|فلوس)|ورايا|ورايه|(?<![\p{L}])(?:روحت|رحت|زرت|حلقت|اتحلقت|كشفت|غسلت)(?![\p{L}])|\b(ro7t|ro7na|7ala2t|3amalt|3mlt|3andi|3ndi|bta3i|bta3y|bta3ty|leya|liya|3alaya|3aleh|3aleha|sraft|dafa3t)\b/iu;   // v10.9.8 «أحمد عليه كام؟» / Franco
 export function chatAsk(q, stores, { now = Date.now(), prev = "", _en = false } = {}) {
   // v10.9.9 A2: an Egyptian / Franco question about your own data is read as the same question in English first
   if (!_en) { let e = ""; try { e = egyToEnglish(frontOf(q)); } catch (x) {} if (e) { const a = chatAsk(e, stores, { now, prev, _en: true });
@@ -632,7 +635,9 @@ export function chatAsk(q, stores, { now = Date.now(), prev = "", _en = false } 
     if (a) return a; } }
   // (v10.9.13 D3A: the words people put in front — "pls", "attune", "quick one," — are not the question)
   const t = clean(frontOf(q));
-  if (!t || t.length > 160 || !QUESTION.test(t)) return null;
+  // (REPAIR P2: "balance pls", «فاضلي كام», "next payday!" — the money you have and the next pay are always yours, said as a question or not)
+  if (t && t.length <= 160 && /^(?:balance|next-income)$/.test(myMoneyIntent(t))) return askLife(t, stores, { now, prev });
+  if (!t || t.length > 160 || (!QUESTION.test(t) && !(OWED_OUT.test(t) && !/[\d٠-٩]/.test(t)))) return null;   // («انا مديون لحد!» — a debt with no amount is a question)
   // v10.9 (the real phone model run: "what should I eat before the gym" was answered "Nothing spent on Health this month"): a request for
   // advice is not a question about your records
   if (/\bwhat (?:should|can|could) (?:i|we) (?:eat|do|wear|buy|cook|say|read|watch|drink|take)\b|\b(?:any )?tips\b|\badvice\b|\bhow (?:do|can|should) i (?:start|stop|get|lose|gain|improve|learn)\b|(?<![\p{L}])(?:آكل|اكل|ألبس|البس|أطبخ|اطبخ|أشرب|اشرب) (?:ايه|إيه)|نصايح|نصيحة|انصحني/iu.test(t)) return null;

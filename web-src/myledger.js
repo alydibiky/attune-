@@ -12,6 +12,7 @@ import { CAT_WORDS } from "./yusr/logtext.js";
 import { LEX } from "./understand.js";
 import { payee } from "./askguard.js";
 import { nameKey, fold } from "./entities.js";
+import { accountsOf } from "./money-report.js";   // (REPAIR P2: "how much money do I have left?" = the accounts' balance, one reader)
 
 /** The category a question is about ("how much on food this week?" → "food"), or "". Salary only for income questions. */
 export function catAsked(q) {
@@ -28,15 +29,22 @@ const latin = (s) => String(s || "").replace(/[٠-٩]/g, (d) => String(AR_D.inde
 const WORDNUM = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, twelve: 12, fourteen: 14, thirty: 30,
   "واحد": 1, "يومين": 2, "اسبوعين": 14, "أسبوعين": 14, "تلات": 3, "ثلاث": 3, "تلاتة": 3, "ثلاثة": 3, "اربع": 4, "أربع": 4, "اربعة": 4, "أربعة": 4, "خمس": 5, "خمسة": 5, "ست": 6, "ستة": 6, "سبع": 7, "سبعة": 7, "عشر": 10, "عشرة": 10 };
 
+/** "how much money do I have left?", "balance", «فاضلي كام» — the money you have now (the accounts' balance). */
+export const HAVE = /\b(?:how much (?:money )?(?:do |have )?i (?:have|got)(?: left)?|how much (?:money )?have i got(?: left)?|how much (?:money )?i'?ve got(?: left)?|money (?:do )?i have left|what'?s my balance|my balance|balance|money left)\b|رصيدي|رصيد|معايا كام|عندي كام فلوس|فاضلي كام|فاضل معايا كام|فاضل معايا|fadly kam|fadely kam|ma3aya kam|raseedy/i;
+/** "when is my next salary?" — when the next pay comes (from the salaries already in Money), never what came in. */
+export const NEXT_PAY = /\b(?:next (?:salary|pay ?(?:day|check|cheque)|paycheck|payday)|when (?:do|will|does) (?:i|my salary|the salary) (?:get paid|come|arrive|land)|when(?: is| does)? (?:my |the )?(?:salary|pay ?day|paycheck) (?:come|due|arrive|land)?)\b|(?:المرتب|مرتبي|الراتب|راتبي|القبض)\s*(?:الجاي|هينزل|ينزل|بينزل|امتى|إمتى|امتي)|(?:امتى|إمتى|امتي)\s*(?:المرتب|مرتبي|الراتب|راتبي|القبض|هقبض)|el (?:morattab|mortab|ratb) (?:emta|hayenzel|el gay)|when is my (?:el )?(?:morattab|mortab|ratb|salary)\b|when is my (?:المرتب|مرتبي|الراتب|راتبي)|emta (?:el )?(?:morattab|mortab|ha2bad)/i;
 /** Is this a question about the person's own money (not money in general)? → "expense" | "income" | "both" | "" */
 export function myMoneyIntent(q) {
   const t = latin(q).toLowerCase();
   const mine = /\b(my|i|me|i've|did i|have i)\b/.test(t) || /\bhow much money came in\b|\btotal spending\b|\bspending (?:this|last|in|for|during)\b/.test(t) || /(مصاريفي|مصروفاتي|صرفت|دفعت|دخلي|قبضت|فلوسي|مصروفي|حساباتي|اتصرف|كسبت|عندي كام|معايا كام|فاضلي|فاضل معايا|ميزانيتي|بصرف|باصرف|بدفع|بادفع)/.test(t) || /^\s*total (?:spent|spending|expenses)\b/.test(t);
-  if (!mine) return "";
   // v9.0 (Ali: "Remind me on the last day of each month to pay interest for mom" was answered with this month's spending): a
   // reminder, an alarm, a to-do or a payment to make is something to SET, never a question about money already spent
   if ((LEX.action.test(q) && !/[?؟]\s*$/.test(String(q).trim())) || /\b(remind(er)?|alarm|alert me|notify me|schedule|don'?t let me forget|wake me)\b/.test(t) || /(فكرني|فكّرني|ذكرني|ذكّرني|نبهني|نبّهني|حطلي تذكير|منبه|متنسانيش)/.test(t)) return "";
   if (/^\s*(please\s+)?(pay|transfer|send)\b/.test(t) || /\b(i need to|i have to|i must|i should|i want to|i'?ll|i will|i'?m going to)\s+pay\b/.test(t) || /(لازم|محتاج|عايز|هدفع|حادفع)\s+(ا|أ)?دفع/.test(t)) return "";
+  // (REPAIR P2, tests/bank10k/gen.mjs: "next payday", "balance pls", «فاضلي كام» — the next pay and the money you have are always your own)
+  if (NEXT_PAY.test(t)) return "next-income";
+  if (HAVE.test(t) && !/\b(?:spen[dt]\w*|spending|paid|budget|this month|left this month|left for the month)\b|صرفت|دفعت|ميزاني/i.test(t)) return "balance";
+  if (!mine) return "";
   const exp = /\b(expens\w*|spen[dt]\w*|spending|paid|pay(ments)?|costs?|purchases?|bought|outgoings?)\b|\bhow much (did|have) i (give|given|gave)\b/.test(t) || /(مصاريف|مصروف|صرفت|دفعت|اتصرف|اشتريت|بصرف|باصرف|بدفع|بادفع)/.test(t);
   const inc = /\b(income|earn\w*|received|got paid|salary|revenue|came in|money in)\b/.test(t) || /(دخل|قبضت|كسبت|استلمت|مرتب|راتب)/.test(t);
   const bal = /\b(balance|how much (money )?(do )?i have|net|left in my budget|budget left|left (?:this|for the) month)\b/.test(t) || /(رصيد|معايا كام|عندي كام|فاضلي كام|فاضل معايا)/.test(t);
@@ -117,7 +125,7 @@ export function answerMyMoney(question, ledger, { now = Date.now(), ar = /[؀-ۿ
   const catName = (id) => { const c = CATS[id] || custom.get(id) || [String(id || "Other"), String(id || "أخرى")]; return ar ? c[1] : tr(c[0]); };
   // v10.9 (Ali's P8 test: «دفعت كام لأحمد الشهر ده؟» was answered with the whole month): money to one person counts only the
   // entries that name them (any spelling: «أحمد», Ahmed, ahmad)
-  const who = who0 || (onlyCat ? "" : payee(question)), whoK = who ? nameKey(who) : "";
+  const who = who0 || (onlyCat || kind === "next-income" || kind === "balance" ? "" : payee(question)), whoK = who ? nameKey(who) : "";   // (the next pay / the balance name no payee — "when will I get paid thanks")
   // («لأحمد السباك», «وأحمد», "to Ahmed": a name glued to ل / و / ب is still the name)
   const names = (x) => fold([x.note, x.person, x.payee, x.to, x.who, x.merchant].filter(Boolean).join(" ").replace(/لـ/g, "ل")).trim().split(" ").flatMap((w) => [w, w.replace(/^(?:ول|وب|ل|و|ب)(?=[\u0621-\u064a]{3})/, "")]).map(nameKey);
   const inSpan = (ledger.txns || []).filter((x) => x && x.date >= span.from && x.date <= span.to && (x.type === "expense" || x.type === "income") && (acct.get(x.account) || {}).unit !== "g"
@@ -129,6 +137,23 @@ export function answerMyMoney(question, ledger, { now = Date.now(), ar = /[؀-ۿ
       : inSpan.length === 1 ? T("**You paid {who} {a}** {p} · 1 entry.", { who, a: amt, p: P }, `**دفعت لـ${who} ${amt}** ${inAr(span.label[1])} · عملية واحدة.`)
       : T("**You paid {who} {a}** {p} · {n} entries.", { who, a: amt, p: P, n: inSpan.length }, `**دفعت لـ${who} ${amt}** ${inAr(span.label[1])} · ${inSpan.length === 2 ? "عمليتين" : inSpan.length + " عمليات"}.`);
     return { text: [head, ...(short || !lines.length ? [] : ["", ...lines])].join("\n").trim(), total: inSpan.reduce((a, x) => a + (+x.amount || 0), 0), count: inSpan.length, empty: !inSpan.length, span, who };
+  }
+  if (kind === "next-income") {
+    // the salaries already in Money: the last one, a month later (the same day of the month) — and how much it was
+    const sal = (ledger.txns || []).filter((x) => x && x.type === "income" && (x.cat === "salary" || /salary|payroll|مرتب|راتب/i.test(x.note || ""))).sort((a, b) => (a.date < b.date ? 1 : -1));
+    if (!sal.length) return { text: T("No salary is recorded in Money yet — once one comes in, I'll know when the next is due.", {}, "مفيش مرتب متسجل في الفلوس لسه — أول ما ينزل هعرف الجاي امتى."), empty: true, span };
+    const last = sal[0], d = new Date(last.date + "T12:00:00"), today = iso(now);
+    let n = new Date(d); do { n = new Date(n.getFullYear(), n.getMonth() + 1, Math.min(d.getDate(), new Date(n.getFullYear(), n.getMonth() + 2, 0).getDate()), 12); } while (iso(n) <= today);
+    const amt = money(+last.amount || 0, cur(last)), next = iso(n);
+    return { text: T("**Your next salary: about {d}** — the last was {a} on {l}.", { d: next, a: amt, l: last.date }, `**مرتبك الجاي: حوالي ${next}** — اللي فات كان ${amt} يوم ${last.date}.`), next, amount: +last.amount || 0, empty: false, span };
+  }
+  if (kind === "balance") {
+    // every money account added up, each currency apart (gold / silver / livestock are not money) — Money's own balances
+    const A = accountsOf(ledger), byCur = {};
+    for (const a of A) byCur[a.currency] = (byCur[a.currency] || 0) + a.balance;
+    const amt = Object.entries(byCur).map(([c, v]) => money(Math.round(v * 100) / 100, c)).join(" + ") || money(0, ledger.currency || homeCurrency());
+    const per = A.length > 1 ? "\n" + A.map((a) => `${a.emoji ? a.emoji + " " : ""}${a.name} ${money(Math.round(a.balance * 100) / 100, a.currency)}`).join(" · ") : "";
+    return { text: T("**You have {a}** in your accounts now.", { a: amt }, `**معاك ${amt}** في حساباتك دلوقتي.`) + per, total: Object.values(byCur).reduce((x, y) => x + y, 0), count: A.length, empty: !A.length, span, balance: byCur };
   }
   const out = [], sums = {};
   // v10.9.8 (new-user walk-through: "how much did I spend on food?" → "No expenses are recorded this month" with bread & cheese under

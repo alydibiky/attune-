@@ -1,5 +1,5 @@
 // REPAIR P0 — the sentence bank. Every sentence the audits, the walk-through and Ali's own reports showed going wrong, plus the everyday
-// ones that must keep working, each with what Attune MUST answer from the standard household below (tests/bank/store.mjs).
+// ones that must keep working, each with what Attune MUST answer from the standard household below (the household in tests/e2e_v10913bank.py).
 // say:  every pattern must be in the answer (amounts written any way: "1,500" / "1500")
 // not:  none of these may be in it (the wrong answers seen on 28 Nov)
 // does: what must change in the stores (Home box / Chat orders)
@@ -11,7 +11,7 @@ export const BANK = [
   { q: "how much did we spend this month?", kind: "mine", say: ["11,945|11945|12,095|12095"], not: ["240 EGP on Bills"] },
   { q: "did Ahmed pay me back?", kind: "mine", say: ["Ahmed", "700"], not: ["12,095|12095"] },
   { q: "how much did Omar cost me?", kind: "mine", say: ["420"], not: ["12,095|12095"] },
-  { q: "how much money do I have left?", kind: "mine", say: ["balance|left|13,055|13055"], not: [] },
+  { q: "how much money do I have left?", kind: "mine", say: ["12,905|12905"], not: ["You spent"] },   // (25,000 in − 12,095 out; the first bank said 13,055 — a bank mistake)
   { q: "when did I pay the rent?", kind: "mine", say: ["2026-11-01|Nov 1|1 Nov|November 1"], not: [] },
   { q: "when is my next salary?", kind: "mine", say: ["salary"], not: ["You received 25,000"] },
   { q: "how much did I pay for electricity", kind: "mine", say: ["electricity"], not: ["240"] },
