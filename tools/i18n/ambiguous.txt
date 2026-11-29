@@ -1065,6 +1065,8 @@ code-ui.jsx: {isHtml ? <button onClick={() => setPreviewOpen(!previewOpen)} data
 convert-ui.jsx: <details><summary className="text-[12px] text-[var(--c-mut)] cursor-pointer flex items-center gap-1"><Eye size={12} />{tr("Preview")}</summa
 cv-ui.jsx: const TABS = [["content", tr("Content")], ["design", tr("Design")], ["preview", tr("Preview")], ["check", tr("Check")], ["job", tr("Job read
 spaces-ui.jsx: <button onClick={() => setView("preview")} className={`min-h-[36px] px-3 rounded-full ${view === "preview" ? "bg-[var(--c-soft)] text-[var(-
+testpack-ui.jsx: <h2 className="flex-1 m-0 text-[18px] font-black">{view ? tr("Preview") : tr("Make a test pack")}</h2>
+testpack-ui.jsx: <button onClick={() => setView(true)} disabled={!c.all} className="min-h-[44px] px-4 rounded-[12px] border border-[var(--c-ln)] bg-[var(--c-
 
 ## New
 code-ui.jsx: {cur ? <button onClick={() => { setCur(null); setRes(null); setSteps([]); setAsks([]); setCurAsk(""); }} data-testid="code-new" className="p
@@ -1591,6 +1593,12 @@ writing-ui.jsx: {tab === "copilot" ? <button disabled={!!busy || !(text.trim() |
 ## Earlier
 slides-ui.jsx: <button onClick={() => move(-1)} disabled={index === 0 || !!busy} className="min-h-[44px] rounded-[12px] border border-[var(--c-ln)] bg-[var
 weekplan-ui.jsx: <div className="flex items-center gap-2"><button className={btnS} disabled={off <= 0} onClick={() => setOff(off - 3)} aria-label={tr("Earlie
+
+## Show more
+testpack-ui.jsx: {shown < c.all ? <button onClick={() => setShown(shown + 100)} className="min-h-[44px] px-4 rounded-[12px] border border-[var(--c-ln)] font-
+wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full"}>{tr("Show more")}</button> : null}</div>;
+wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full"}>{tr("Show more")}</button> : null}</div>;
+wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full mt-3"}>{tr("Show more")}</button> : null}
 
 ## Latest
 tools-hub-ui.jsx: <Recent items={r.recent} navTo={navTo} title={tr("Latest")} />

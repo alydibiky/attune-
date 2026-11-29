@@ -33,10 +33,10 @@ with sync_playwright() as p:
     page.click("[data-testid=home-see-report]"); page.wait_for_timeout(700)
     check(page.locator("[data-testid=home-line]").count() == 1, "My report: Your day")
     check(page.locator("[data-testid=home-hero]").count() == 1, "My report: the Money / Agents cards")
-    # the sidebar: one "More" group, no lonely heading
+    # the sidebar: one group (v10.9.13 D2A, Ali OK'd: "Your life" with the 8 core pages; the rest under the "More (early)" row)
     page.reload(); page.wait_for_selector("[data-testid=home-menu]", timeout=15000); page.click("[data-testid=home-menu]"); page.wait_for_timeout(500)
     heads = page.locator("[data-testid=phone-side] [data-testid=side-group]").all_inner_texts()
-    check(not any("learn" in h.lower() for h in heads) and any(h.strip().lower() == "more" for h in heads), "sidebar groups: %s" % heads)
+    check([h.strip().lower() for h in heads] == ["your life"], "sidebar groups: %s" % heads)
     ctx.close()
     # a brand-new phone: still the hint with examples
     ctx, page = new_page(br, env, errors, legacy_nav=False, extra_init="try{localStorage.setItem('attune:start','home')}catch(e){}")

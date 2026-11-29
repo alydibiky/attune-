@@ -36,7 +36,8 @@ const canon = (w) => CANON.get(w) || w;
 /** v10.9: one key for any spelling of a first name («أحمد», "Ahmed", "ahmad" → "ahmed"). */
 export const nameKey = (w) => canon(fold(w).trim());
 /** Common first names (Egypt / Arab world, both scripts) — a word that is one of these is a name even without a capital. */
-export const isFirstName = (w) => CANON.has(fold(w).trim());
+// (v10.9.13: «على» "on" is never «علي» Ali — the two only look the same once ى is folded to ي; it was read as a name in «اتصل على 010…»)
+export const isFirstName = (w) => !/^\s*على\s*$/.test(String(w || "")) && CANON.has(fold(w).trim());
 
 /** Every way a card can be called, folded and with name spellings made one ("Ahmed the plumber" → "ahmed the plumber", "ahmed"). */
 export function keysOf(p) {

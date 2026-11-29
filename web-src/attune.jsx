@@ -118,7 +118,9 @@ import * as AL from "./applinks.js";
 import * as WT from "./webtask.js";
 import * as RELAY from "./relay.js";
 import { makeMemIndex, pruneMind } from "./memindex.js";   // v10.9.9
-import { TestPages } from "./testpages-ui.jsx";   // v10.9.9 B5
+import { TestPages } from "./testpages-ui.jsx";
+import { TestPackPanel } from "./testpack-ui.jsx";   // v10.9.13 D4A
+import { EarlyPage } from "./early-ui.jsx";   // v10.9.13 D2A   // v10.9.9 B5
 import * as MEAN from "./meaning.js";
 import { recallDocs as RDOCS, warmRecall } from "./lookback.js";
 import { ProblemReportRow, crashState } from "./crash-ui.jsx";   // v10.8 CR3
@@ -139,14 +141,13 @@ const HUB_ICON = { create: Wand2, projects: Folder, home: House, chat: MessageCi
 // v8.7 (Ali picked P2-E option 1, 28 Oct: "but I want the headings of the groups in another colour for easy tracking"): every place
 // back in the list, in 3 short groups — ["@", heading] is a group heading (side-ui.jsx draws it in the accent colour)
 // (v8.7, Ali 29 Oct: "why is there Home and Chat — we agreed only Home"): Home IS the chat (v7.6, he picked A) — no Chat row
-const SIDE_PLACES = [["home", "Home", House],
-  // v9.2 (Ali, 1A: "a part where I add my list … clear and visible"): To-dos & lists first under My life
-  ["@", "My life"], ["lists", "To-dos & lists", ListChecks], ["money", "Money", Wallet], ["timeline", "Follow-ups", Bell], ["care", "Health", Heart], ["agents", "Agents", Radar], ["passwords", "Passwords", KeyRound],   // v10.9.4 OK-PW2   // v9.1: Health = Family health (Fit archived)
-  // v9.9.39 UI-1 (Ali picked it): "Learn & daily" had one row left (My things) — the rest of the places are one "More" group
-  ["@", "More"], ["coach", "Students", GraduationCap], ["learn", "Daily", CalendarDays], ["shelf", "My things", BookOpen],
-  ["travel", "Go", Plane], ["tools", "Tools", Wrench]];   // v9.9.16 (Ali: keep the groups): only "Work" left — it opened Projects, which has its own row under Workspaces   // v9.1: Business archived — Work = Projects
+// v10.9.13 REPAIR D2A (Ali OK'd 28 Nov): the first release is 9 core pages — Chat ("New chat" at the top) + these 8 under "Your life";
+// every other page is one tap away under "More (early)" (early-ui.jsx), still there for anyone who uses it, until it passes the checklist
+const SIDE_PLACES = [["@", "Your life"], ["home", "Home", House], ["money", "Money", Wallet], ["timeline", "Follow-ups", Bell], ["lists", "To-dos & lists", ListChecks],
+  ["radar", "Dates & papers", CalendarDays], ["life", "People & plans", Users], ["memory", "Mind", Brain], ["passwords", "Passwords", KeyRound],
+  ["early", "More (early)", LayoutGrid]];
 /** v9.2 round 3: the places of the side menu (and what they open) — their header shows ☰; every other page shows ‹ back. */
-const TOP_PLACES = new Set(["home", "passwords", "lists", "money", "timeline", "care", "agents", "shelf", "travel", "projects", "tools", "memory", "booklib", "people", "coach", "learn"]);
+const TOP_PLACES = new Set(["early", "radar", "life", "home", "passwords", "lists", "money", "timeline", "care", "agents", "shelf", "travel", "projects", "tools", "memory", "booklib", "people", "coach", "learn"]);
 // v9.1: archived / folded tools leave the sidebar (and a group heading with nothing under it goes too)
 for (let i = SIDE_PLACES.length - 1; i >= 0; i--) if (SIDE_PLACES[i][0] !== "@" && hiddenFromMenus(SIDE_PLACES[i][0])) SIDE_PLACES.splice(i, 1);
 for (let i = SIDE_PLACES.length - 1; i >= 0; i--) if (SIDE_PLACES[i][0] === "@" && (!SIDE_PLACES[i + 1] || SIDE_PLACES[i + 1][0] === "@")) SIDE_PLACES.splice(i, 1);
@@ -7846,7 +7847,7 @@ const OWN_TITLE = new Set(["groups", "planner", "health", "scout", "lifeask", "s
 // persona 2 (Ali: P2-D): the pages that use the AI — only they show the model pill in the top bar
 const AI_MODES = new Set(["chat", "ask", "instant", "write", "improve", "compress", "library", "humanize", "copilot", "code", "studio", "pdfchat", "booklib", "knowledge", "cv", "skills", "assistants", "projects", "artifacts", "slides", "convert", "learn", "news", "recall", "remember", "translate", "coach", "deal", "xray"]);
 // v9.9.16 OK1: the pages that had no name for the top bar (Agents said "Attune")
-const BAR_TITLES = { agents: "Agents", timeline: "Follow-ups", life: "People & plans", radar: "Deadline Radar", guardian: "Money Guardian", family: "Family", reminders: "Reminders", write: "Writing", people: "People", projects: "Projects", missions: "Missions", automations: "Automations", recall: "Recall", donefor: "Done for you", salary: "Salary plan", split: "Split with anyone",
+const BAR_TITLES = { early: "More (early)", agents: "Agents", timeline: "Follow-ups", life: "People & plans", radar: "Dates & papers", guardian: "Money Guardian", family: "Family", reminders: "Reminders", write: "Writing", people: "People", projects: "Projects", missions: "Missions", automations: "Automations", recall: "Recall", donefor: "Done for you", salary: "Salary plan", split: "Split with anyone",
   privacy: "Privacy", guide: "How to use Attune", slides: "Slides & Reports", convert: "File Converter", pdfchat: "Ask a PDF", cv: "CV / Resume", memory: "Mind", care: "Family health", translate: "Translate", travel: "Travel" };
 const MODE_TITLES = { tables: "Tables", timetable: "Timetable", errands: "Errands", lists: "To-dos & lists", booklib: "Documents", privacy: "Privacy", health: "Health", scout: "Scout", lifeask: "Ask your life", guide: "How to use Attune", home: "Home", tools: "Tools", knowledge: "Knowledge", pdfchat: "Ask a PDF", cv: "CV / Resume", skills: "Skills", chat: "Attune", ask: "Ask", instant: "Instant", travel: "Travel", map: "Maps", money: "Money & Zakāt",
   cycle: "Cycle", memory: "Mind", people: "People", improve: "Improve a prompt", compress: "Compress", library: "Prompt lab", write: "Writing", fleet: "Fleet", timeline: "Follow-ups", remember: "Remember", metro: "Cairo Metro", missions: "Missions", recall: "Recall", automations: "Automations",
@@ -8162,7 +8163,8 @@ export default function App() {
   const [moreOpen, setMoreOpen] = useState(false);       // every other tool
   // v6.24: a computer-sized screen gets a sidebar like Claude / ChatGPT instead of the bottom bar
   const wide = useDesktopWide();
-  const [testOpen, setTestOpen] = useState(false);   // v10.9.9 B5: Settings › Test every page
+  const [testOpen, setTestOpen] = useState(false);
+  const [packOpen, setPackOpen] = useState(false);   // v10.9.13 D4A: Settings › Make a test pack   // v10.9.9 B5: Settings › Test every page
   const side = useSide(wide);
   // the computer's own pages don't exist on a phone-sized window: going narrow returns to Chat
   // v6.27: Home exists on a phone too now — only the computer Tools page falls back to Chat on a narrow window
@@ -11376,6 +11378,8 @@ export default function App() {
         ) : mode === "lists" ? (
           <ListsPage records={memory} flash={flash} onTickTodo={(x) => updateRec(x.id, (r) => ({ ...r, meta: { ...(r.meta || {}), done: true, doneAt: Date.now() } }))}
             onAddTodo={(t0) => { const t = cleanTodo(t0); return remember({ kind: "todo", title: t.slice(0, 90), text: t, tags: ["todo"], meta: { todo: true, done: false } }); }} />
+        ) : mode === "early" ? (
+          <EarlyPage navTo={navTo} wide={wide} />
         ) : mode === "passwords" ? (
           <PasswordsPage native={NATIVE} flash={flash} wide={wide} />
         ) : mode === "agents" ? (
@@ -11973,6 +11977,7 @@ export default function App() {
       {testOpen ? <TestPages open={testOpen} onClose={() => setTestOpen(false)} wide={wide} version={PAGE_VERSION} navTo={navTo} native={NATIVE} nativeCall={nativeCall} flash={flash}
         pages={groupsShown.flatMap(([, ids]) => ids).filter((id, i, a) => a.indexOf(id) === i).map((id) => { const t = MORE_TOOLS.find((x) => x[0] === id); return [id, t ? t[1] : (MODE_TITLES[id] || id)]; })}
         stores={loadLifeStores()} /> : null}
+      {packOpen ? <TestPackPanel onClose={() => setPackOpen(false)} native={NATIVE} nativeCall={nativeCall} version={PAGE_VERSION} wide={wide} flash={flash} /> : null}
       {moreOpen && wide ? (
         // v6.27 (Ali: "why does settings have this"): on a computer Settings is a settings window — the tools are in the sidebar
         <div className="fixed inset-0 z-[70] bg-black/60 flex items-center justify-center p-6" onClick={() => setMoreOpen(false)} data-testid="desk-settings-bg">
@@ -11981,6 +11986,8 @@ export default function App() {
               <button onClick={() => setMoreOpen(false)} className="w-11 h-11 grid place-items-center rounded-[12px] text-[var(--c-mut)] hover:text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] transition-colors duration-150" aria-label={tr("Close")} data-testid="desk-settings-close"><X size={18} /></button></div>
             <button onClick={() => { setMoreOpen(false); setTestOpen(true); }} className="w-full min-h-[56px] flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)] px-4 py-3 text-start hover:border-[var(--c-acc)] transition-colors duration-150" data-testid="settings-test-pages">
               <FlaskConical size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1"><span className="block text-[14.5px] font-extrabold text-[var(--c-ink)]">{tr("Test every page")}</span><span className="block text-[12.5px] text-[var(--c-mut)]">{tr("One thing to try on each page — then share the list")}</span></span><span className="text-[var(--c-acc)] text-lg rtl:-scale-x-100">›</span></button>
+            <button onClick={() => { setMoreOpen(false); setPackOpen(true); }} className="w-full min-h-[56px] flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)] px-4 py-3 text-start hover:border-[var(--c-acc)] transition-colors duration-150" data-testid="settings-test-pack">
+              <Package size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1"><span className="block text-[14.5px] font-extrabold text-[var(--c-ink)]">{tr("Make a test pack")}</span><span className="block text-[12.5px] text-[var(--c-mut)]">{tr("Your messages with names and numbers hidden — for Attune's tests")}</span></span><span className="text-[var(--c-acc)] text-lg rtl:-scale-x-100">›</span></button>
             <button onClick={() => { setMoreOpen(false); navTo("guide"); }} className="w-full min-h-[56px] flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-soft)] px-4 py-3 text-start hover:border-[var(--c-acc)] transition-colors duration-150" data-testid="desk-guide">
               <BookOpen size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1"><span className="block text-[14.5px] font-extrabold text-[var(--c-ink)]">{tr("How to use Attune")}</span><span className="block text-[12.5px] text-[var(--c-mut)]">{tr("Every tool in three steps, with pictures")}</span></span><span className="text-[var(--c-acc)] text-lg rtl:-scale-x-100">›</span></button>
             <button onClick={() => { setMoreOpen(false); navTo("setup"); }} data-testid="more-setup" className="w-full min-h-[52px] flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-soft)] px-4 text-start">
@@ -12049,6 +12056,8 @@ export default function App() {
                 <Sparkles size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1 text-[14px] font-extrabold text-[var(--c-ink)]">{tr("Set up your life")}</span><span aria-hidden="true" className="rtl:-scale-x-100 text-[var(--c-mut)]">›</span></button>
               <button onClick={() => { setMoreOpen(false); setTestOpen(true); }} data-testid="settings-test-pages" className="w-full min-h-[52px] mb-3 flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)] px-4 text-start">
                 <FlaskConical size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1"><span className="block text-[14px] font-extrabold text-[var(--c-ink)]">{tr("Test every page")}</span><span className="block text-[12px] text-[var(--c-mut)]">{tr("One thing to try on each page — then share the list")}</span></span><span aria-hidden="true" className="rtl:-scale-x-100 text-[var(--c-mut)]">›</span></button>
+              <button onClick={() => { setMoreOpen(false); setPackOpen(true); }} data-testid="settings-test-pack" className="w-full min-h-[52px] mb-3 flex items-center gap-3 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)] px-4 text-start">
+                <Package size={18} className="text-[var(--c-acc)] shrink-0" /><span className="flex-1"><span className="block text-[14px] font-extrabold text-[var(--c-ink)]">{tr("Make a test pack")}</span><span className="block text-[12px] text-[var(--c-mut)]">{tr("Your messages with names and numbers hidden — for Attune's tests")}</span></span><span aria-hidden="true" className="rtl:-scale-x-100 text-[var(--c-mut)]">›</span></button>
               </>}
               <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-4 mb-2 px-0.5">{tr("Settings")}</p>
               <div className="grid grid-cols-3 gap-2" data-testid="more-settings">
