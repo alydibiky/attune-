@@ -42,7 +42,25 @@ INIT = ("try{localStorage.setItem('attune:start','home');localStorage.setItem('a
 def to_chat(page):
     page.evaluate("window.dispatchEvent(new CustomEvent('attune-open',{detail:{mode:'chat'}}))"); page.wait_for_selector("textarea:visible", timeout=15000); page.wait_for_timeout(250)
 
-def ask(page, text, wait=1600):
+VIA = __import__("os").environ.get("BANK_VIA", "chat,home").split(",")   # REPAIR P2: the same sentences through Chat AND Home's box
+def to_box(page, via):
+    if via == "home":
+        page.evaluate("window.dispatchEvent(new CustomEvent('attune-open',{detail:{mode:'home'}}))"); page.wait_for_timeout(500)
+    else: to_chat(page)
+def ask(page, text, wait=1600, via="chat"):
+    if via == "home":
+        page.evaluate("() => { window.__mock.bodies = []; window.__mock.fakeQueue = ['(the model)']; }")
+        before = __import__("collections").Counter(page.locator("body").inner_text().split("\n"))   # (only what appears after sending is the answer — the computer Home shows its own month numbers beside it)
+        box = page.locator("[data-testid=home-box] textarea:visible, [data-testid=home-ask]:visible, [data-testid=home-ask] textarea:visible").first   # (the computer Home: home-ask)
+        box.fill(text); page.wait_for_timeout(120); page.locator("[data-testid=home-send]:visible").first.click(); page.wait_for_timeout(wait + 600)   # (Enter does not send on a phone)
+        body = page.locator("body").inner_text(); i = body.rfind(text)
+        t = body[i + len(text):] if i >= 0 else body[-1200:]
+        seen = __import__("collections").Counter(); keep = []
+        for l in t.split("\n"):
+            seen[l] += 1
+            if seen[l] > before.get(l, 0): keep.append(l)   # (a line is new when it shows more often than before — "Sara 1,500" on the People card AND in the answer)
+        t = "\n".join(keep)
+        return t.split("Attune is AI and can make mistakes")[0], page.evaluate("window.__mock.bodies.filter(x => x.max_tokens > 8).length")
     page.evaluate("() => { window.__mock.bodies = []; window.__mock.fakeQueue = ['(the model)']; }")
     n0 = page.locator("[data-testid=chat-answer]").count()
     page.locator("textarea:visible").fill(text); page.locator("button[title='Send']:visible, button[title='ابعت']:visible").first.click()
@@ -106,31 +124,31 @@ def did(before, after, does):
 
 with sync_playwright() as p:
     br = p.chromium.launch()
-    for w in (390, 1366):
+    for via, w in [(v, w) for v in VIA for w in (390, 1366)]:
         wrong = []
         ctx, page = new_page(br, env, errors, legacy_nav=False, desktop=(w, 900) if w > 500 else None, extra_init=INIT)
         ctx.clock.set_fixed_time(NOW)
         if w < 500: page.set_viewport_size({"width": w, "height": 844})
-        page.goto(env.url); page.wait_for_timeout(1800); to_chat(page)
+        page.goto(env.url); page.wait_for_timeout(1800); to_box(page, via)
         for c in BANK:
             q = c["q"]
             if c["kind"] == "do":
-                page.reload(); page.wait_for_timeout(1500); to_chat(page)   # (a clean chat: never a button left from an earlier answer)
-                b = stores(page); text, asked = ask(page, q, 2200); tapped = confirm(page); a = stores(page)
+                page.reload(); page.wait_for_timeout(1500); to_box(page, via)   # (a clean page: never a button left from an earlier answer)
+                b = stores(page); text, asked = ask(page, q, 2200, via); tapped = confirm(page); a = stores(page)
                 why = did(b, a, c["does"])
                 if why and tapped: why.append("tapped «%s»" % tapped)
             else:
-                text, asked = ask(page, q)
+                text, asked = ask(page, q, 1600, via)
                 why = ["missing «%s»" % s for s in c.get("say", []) if not has(text, s)] + ["says «%s»" % s for s in c.get("not", []) if has(text, s)]
                 if c["kind"] == "mine" and asked and not why: pass   # (the model may add words; the code's answer is what is checked)
             if why: wrong.append((q, why, text.replace("\n", " ")[:160]))
-            page.keyboard.press("Escape"); to_chat(page)
-        out = os.path.join(HERE, "chatbank", "out-%d.md" % w)
+            page.keyboard.press("Escape"); to_box(page, via)
+        out = os.path.join(HERE, "chatbank", "out-%s-%d.md" % (via, w))
         with open(out, "w", encoding="utf-8") as f:
-            f.write("# The sentence bank through the real Chat, %d px — %d of %d right\n\n" % (w, len(BANK) - len(wrong), len(BANK)))
+            f.write("# The sentence bank through the real %s, %d px — %d of %d right\n\n" % (via, w, len(BANK) - len(wrong), len(BANK)))
             for q, why, t in wrong: f.write("- **%s** — %s\n  - on the screen: %s\n" % (q, "; ".join(why), t))
-        for q, why, t in wrong: print("  WRONG %d: %s — %s | %s" % (w, q, "; ".join(why), t[:110]))
-        check(not wrong, "%d: the sentence bank in the real Chat — %d of %d right (%s)" % (w, len(BANK) - len(wrong), len(BANK), out))
+        for q, why, t in wrong: print("  WRONG %s %d: %s — %s | %s" % (via, w, q, "; ".join(why), t[:110]))
+        check(not wrong, "%s %d: the sentence bank in the real %s — %d of %d right (%s)" % (via, w, via, len(BANK) - len(wrong), len(BANK), out))
         ctx.close()
     check(not real_errors(errors), "no page errors: %s" % real_errors(errors)[:2])
     br.close()

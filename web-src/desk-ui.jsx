@@ -1,6 +1,8 @@
 // v6.25 — the computer's own pages (Ali picked "A + C"): Home (ask box, your day, your tools) and Tools (every tool on one
 // full-width page; ★ pins a tool to the sidebar). Phones keep Chat as home and the More sheet.
 import { enterSends } from "./keys.js";
+import { route as cmdRoute } from "./cmdrun.js";   // REPAIR P2: one router with the phone's box
+import * as K from "./commands.js";
 import { HomeTodo, ListCard, lineText } from "./lists-ui.jsx";
 import * as LISTS from "./lists.js";
 import { isRemoved } from "./removed.js";
@@ -52,7 +54,7 @@ const Card = ({ id, label, sub, Icon, onClick, testid }) => (
     <span className="mt-0.5 text-[12.5px] text-[var(--c-mut)] leading-snug line-clamp-2">{tr(sub)}</span>
   </button>);
 
-export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, records = [], onTickTodo = null, onEditTodo = null, onDeleteTodo = null, toolsN = null }) {
+export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, cmd = null, records = [], onTickTodo = null, onEditTodo = null, onDeleteTodo = null, toolsN = null }) {
   const [text, setText] = useState("");
   const [done, setDone] = useState(null);   // v6.28 "Do it from Home"
   const facts = useMemo(() => todayFacts(), []);
@@ -70,6 +72,11 @@ export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, reco
     if (boxMode === "translate") return onAsk("\u0004" + t, true);
     // v9.2 (Ali picked 1A): a list sentence is done here, like the phone's box
     { const lc = LISTS.parseListCommand(t); if (lc) { const lr = LISTS.applyListCommand(LISTS.loadLists(), lc); if (lr) { if (lr.st) LISTS.saveLists(lr.st); setListAns({ list: lr.list, line: lineText(lr.line) }); return; } } }
+    // REPAIR P2 (one router): the SAME router as the phone's box decides first — a question (about your data or the world) goes to Chat,
+    // never to the doer (which answered "what's the best phone under 15000?" with "You spent 240 EGP on Bills"); an order is done below
+    if (cmd && cmd.api && !t.startsWith("/")) { let o = null; try { o = cmdRoute(t, { api: cmd.api, prefs: K.loadPrefs() }); } catch (e) { o = null; }
+      if (o && o.type === "chat") return onAsk(t);
+      if (o && o.type === "cancelReminder" && cmd.local) { const c = cmd.local(t); if (c) return setDone({ lines: [{ text: c.title + (c.detail ? " — " + c.detail : "") }], id: Date.now() }); } }
     let r = null; try { r = doIt ? doIt(t) : null; } catch (e) { r = null; }
     if (r && r.confirm) return setSure(r.confirm);   // v9.9.4 M1: not sure → Save this? (nothing saved before Save)
     if (r) setDone({ ...r, id: Date.now() }); else onAsk(t);

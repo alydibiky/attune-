@@ -10583,8 +10583,12 @@ export default function App() {
   } }), []);
   const cmd = useMemo(() => ({
     jobs,
+    // REPAIR P2 (one router): what Chat's own router does (cmdLocal) is done for the Home box too — one code, never two copies
+    local: (t) => (cmdLocalRef.current ? cmdLocalRef.current(t) : null),
     api: {
       records: () => cmdRef.current.memory || [],
+      // REPAIR P2: a question about your own data (the shared reader answers it) goes to Chat's answer, never "What did you mean?"
+      ownAsk: (t) => { try { const a = lifeChatAsk(t, loadLifeStores()); return !!(a && a.kind !== "world"); } catch (e) { return false; } },
       whereIs: (q) => { try { return NT.whereIs(q, NATIVE && NATIVE.recallNotes ? JSON.parse(recallRaw(NATIVE) || "[]") : [], loadPeopleDir()); } catch (e) { return null; } },   // v10.6 "where is my wife?" from Home
       projectTask: (t) => { try { return parseProjectTask(t); } catch (e) { return null; } },   // v9.2 (6): a task for a project's board
       write: (messages) => callChat(messages, null, { think: false, maxTokens: 700, temperature: 0.4 }),   // v8.7 the email card
@@ -10853,7 +10857,7 @@ export default function App() {
           <PhoneHome tipSlot={<Guard name="coach"><CoachHost mode="home" hold={showOnboard || showUpgrade} inline /></Guard>} cmd={cmd} trial={{ left: trialLeft, started: (() => { try { return !!localStorage.getItem(FIRST_RUN_KEY); } catch (e) { return false; } })(), first: (() => { try { return +localStorage.getItem(FIRST_RUN_KEY) || 0; } catch (e) { return 0; } })(), bought: isPro(tier), pro: isPro(tier) || testingPro() || bonusUntil() > 0, open: () => setShowUpgrade(true) }} navTo={(m) => navTo(m)} openFitAdd={() => { setFitIn("\u0001add"); navTo("fit"); }} doIt={doFromHome} openAll={() => (LEGACY_NAV ? setMoreOpen(true) : navTo("tools"))} tools={[...MORE_TOOLS, ["money", "Money", "Spending, bills and Zakāt", Wallet], ["health", "Health", "Fit & Food, Family health and Cycle", Heart]]} openSide={() => setPhoneSide(true)} minimal={!LEGACY_NAV} guardian={<GuardianCard pro={proActive} open={() => navTo("guardian")} />} onAsk={(t) => { setChatSeed("\u0002" + t); navTo("chat"); }}
             listen={chatApi.listen} startCall={() => { setChatSeed("\u0003call"); navTo("chat"); }} />
         ) : mode === "home" ? (
-          <DesktopHome doIt={doFromHome} records={memory} onTickTodo={(x) => updateRec(x.id, (r) => ({ ...r, meta: { ...(r.meta || {}), done: true, doneAt: Date.now() } }))}
+          <DesktopHome cmd={cmd} doIt={doFromHome} records={memory} onTickTodo={(x) => updateRec(x.id, (r) => ({ ...r, meta: { ...(r.meta || {}), done: true, doneAt: Date.now() } }))}
             onEditTodo={(x, t) => updateRec(x.id, (r) => ({ ...r, title: t.slice(0, 90), text: t }))} onDeleteTodo={(x) => updateRec(x.id, (r) => ({ ...r, meta: { ...(r.meta || {}), done: true, deleted: true, doneAt: Date.now() } }))} tools={[...MORE_TOOLS, ["money", "Money", "Spending, bills and Zakāt", Wallet]]} navTo={(m) => { if (m === "cycle") enableCycle(true); navTo(m); }} engineReady={modelState === "ready"} toolsN={toolCount(groupsShown)}
             onAsk={(t, raw) => { setChatSeed(raw ? t : "\u0002" + t); navTo("chat"); }} />
         ) : mode === "tools" ? (

@@ -95,6 +95,8 @@ export function route(text, { files = [], api = {}, prefs = {}, kind = null } = 
   // v10.8 (the persona walk: "pro" alone asked "What did you mean? to-do / note / web / Chat") — a page's name alone opens it
   //   ("pro", "upgrade", «الاشتراك», "money", "settings"); "open …" sentences were already understood further on
   if (!files.length && t.split(/\s+/).length <= 3) { let pg = ""; try { pg = pageOf("open " + t.replace(/[.!?؟]+$/, "")); } catch (e) { pg = ""; } if (pg) return { type: "open", mode: pg }; }
+  // REPAIR P2 (one router): a question about your own data is answered where Chat answers it (the shared reader) — never asked about
+  if (!files.length && api.ownAsk && api.ownAsk(t)) return { type: "chat", text: t };
   const det = (api.detect && api.detect(t)) || {};
   const records = (api.records && api.records()) || [];
   // v10.6: "where is my wife / where's Nada / «مراتي فين»" — a person, read from the location notifications (never a thing or a map)

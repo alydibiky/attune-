@@ -116,6 +116,9 @@ export function VoiceScreen({ native: N, nativeCall, onClose, doIt, ask, openToo
       { const job = routeTask(text); if (job && openTool) { const l = ui === "ar" ? (job.tool === "translate-doc" ? "هفتحلك ترجمة المستندات — اختار الملف." : "هفتحلك المستندات — اختار الملف.") : tr(job.tool === "translate-doc" ? "Opening document translation — pick the file." : "Opening Documents — pick the file.");
         setSay(l); setCard({ kind: "done", ok: true }); await speakOut(l, ui); openTool(job.tool, job.lang); return; } }
       try { const res = doIt ? await doIt(text) : null; line = res ? (res.answer ? (typeof res.answer === "string" ? res.answer : (ui === "ar" ? res.answer.ar : tr(res.answer.en)) || "") : res.confirm ? (ui === "ar" ? "مش متأكد، فمحفظتش حاجة: " + res.confirm.q.ar.replace(/^أحفظ ده؟\s*/, "") + " — اكتبها بوضوح أكتر." : tr("I'm not sure, so I saved nothing: {s} — say it more clearly.", { s: res.confirm.q.en.replace(/^Save this\?\s*/, "") })) : (res.lines || []).map((l) => l.text).join(" · ")) : ""; } catch (e) {}
+      // REPAIR P2 (one router): a question about your own data is answered by the SAME reader as Chat and the Home box
+      // (lifeask.chatAsk — balance, next salary, who owes whom, what was paid for …), before the model; read out in your language
+      if (!line) { try { const a = LA.chatAsk(text, LA.loadStores()); if (a && a.kind !== "world") line = LA.sayAnswer(a, ui === "ar").replace(/\*\*/g, "").replace(/\n+/g, ". "); } catch (e) {} }
       // v8.6 (Ali: "fix the voice part for good"): not an action → a real conversation — small talk by code at once, anything
       // else to the AI model on the phone (short spoken answer, the last turns kept), never a dead "I didn't get that"
       // v8.7 (Ali: the voice said "I don't have access to your personal information like your barber" — it was in the app)

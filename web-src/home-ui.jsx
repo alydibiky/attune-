@@ -267,6 +267,8 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
       case "travel": { const name = cmd.travel(o.code); setTrip(cmd.trip()); return lines([{ en: `Your trip to ${name} is pinned on Home until it ends.`, ar: `سفرية ${name} متثبتة في الرئيسية لحد ما تخلص.`, open: "travel" }]); }
       case "need": if (o.what === "file") { if (fileRef.current) { fileRef.current.dataset.after = t; fileRef.current.click(); } return lines([{ en: "Attach the file, then send again.", ar: "ضيف الملف وابعت تاني." }]); }
         setText(t.endsWith(" ") ? t : t + " "); return lines([{ en: "Write what it's about after the command.", ar: "اكتب الكلام بعد الأمر." }]);
+      // REPAIR P2 (one router): an outcome the box has no card of its own for is done by Chat's own code (cancel a reminder …)
+      case "cancelReminder": { const c = cmd && cmd.local ? cmd.local(t) : null; if (c) return lines([{ en: c.title + (c.detail ? " — " + c.detail : ""), ar: c.title + (c.detail ? " — " + c.detail : ""), open: "timeline" }]); return onAsk(t); }
       default: setPanel({ ...o, text: o.text || t });
     }
   };
