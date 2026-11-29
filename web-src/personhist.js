@@ -11,7 +11,7 @@ const said = (text, names) => { const t = " " + fold(text).replace(/[^\p{L}\p{N}
 /** → { name, plans: [{ c, pr }], events: [{ date, kind, amount, cur, text, plan? }], owesYou, youOwe, gotBack, paidBack, cur } */
 export function personHistory(name, { life, ledger } = {}, { aliases = [], now = Date.now() } = {}) {
   const names = [...new Set([name, ...aliases].map(fold).filter(Boolean))];
-  const plans = ((life && life.items) || []).filter((c) => c.person && names.includes(fold(c.person))).map((c) => ({ c, pr: progressOf(c, now) }));
+  const plans = ((life && life.items) || []).filter((c) => c.person && !c.del && !c.deleted && names.includes(fold(c.person))).map((c) => ({ c, pr: progressOf(c, now) }));   // (a deleted one is gone; an ended one stays in the history)
   const events = []; let owesYou = 0, youOwe = 0, gotBack = 0, paidBack = 0, cur = "";
   for (const { c, pr } of plans) {
     cur = cur || c.currency || "";

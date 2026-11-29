@@ -60,11 +60,19 @@ export function gen(seed = 1, n = 10000) {
       const ps = [...PEOPLE].sort(() => rnd() - 0.5).slice(0, int(1, 3));
       for (const p of ps) life.push({ id: "d" + id++, kind: "debt", dir: "out", person: p[0], amount: int(2, 90) * 100, currency: "EGP", start: iso(NOW - int(2, 60) * DAY), created: NOW - int(2, 60) * DAY });
       if (rnd() < 0.3) life.push({ id: "d" + id++, kind: "debt", dir: "out", person: PEOPLE.find((p) => !ps.includes(p))[0], amount: 500, currency: "EGP", start: iso(NOW - 30 * DAY), ended: true });
+      // (REPAIR P3: half the time the question is "who owes ME" — with people who owe, and a closed and a deleted debt that must not count)
+      if (rnd() < 0.5) { life.length = 0; const ins = [...PEOPLE].sort(() => rnd() - 0.5).slice(0, int(1, 3));
+        for (const p of ins) life.push({ id: "i" + id++, kind: "debt", dir: "in", person: p[0], amount: int(2, 90) * 100, currency: "EGP", start: iso(NOW - int(2, 60) * DAY), created: NOW - int(2, 60) * DAY });
+        const rest = PEOPLE.filter((p) => !ins.includes(p)); life.push({ id: "x" + id++, kind: "debt", dir: "in", person: rest[0][0], amount: 700, currency: "EGP", start: iso(NOW - 40 * DAY), ended: true }, { id: "y" + id++, kind: "debt", dir: "in", person: rest[1][0], amount: 300, currency: "EGP", start: iso(NOW - 40 * DAY), del: true });
+        const core2 = lang === "ar" ? pick(["مين عليه فلوس ليا", "مين مديون ليا", "ليا فلوس عند مين"]) : pick(["who owes me money", "who owes me", "how much do people owe me", "does anyone owe me money"]);
+        q = op + core2 + end; const open = life.filter((c) => !c.ended && !c.del);
+        want = { owe: open.reduce((a, c) => a + c.amount, 0), people: open.map((c) => c.person), notSub: rest[0][0] + "|" + rest[1][0] };
+        q = q; } else {
       const sub = pick(["Netflix", "Spotify", "Shahid", "Gym"]); life.push({ id: "x" + id++, kind: "subscription", title: sub, amount: int(5, 60) * 10, currency: "EGP", every: "month", start: "2026-01-10" });
       const core = lang === "ar" ? pick(["عليا فلوس لحد", "عليا كام", "انا مديون لحد", "ديوني كام", "عليا كام لحد"]) :
         pick(["do I owe anyone", "how much do I owe in total", "who do I owe", "how much do I owe", "do I owe money to anyone", "what do I owe", "how much do I still owe", "my debts", "do I have any debts"]);
       q = op + core + end; const open = life.filter((c) => c.kind === "debt" && !c.ended);
-      want = { owe: open.reduce((a, c) => a + c.amount, 0), people: open.map((c) => c.person), notSub: sub };
+      want = { owe: open.reduce((a, c) => a + c.amount, 0), people: open.map((c) => c.person), notSub: sub }; }
     } else if (kind === "split") {
       const p = pick(PEOPLE), m = pick(MEALS), tot = int(6, 300) * 10, mode = pick(["half", "half", "num", "split"]);
       const share = mode === "num" ? int(1, Math.floor(tot / 10) - 1) * 10 : tot / 2;

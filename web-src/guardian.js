@@ -10,6 +10,7 @@
    The SAVED counter only counts what the person did and marked (honest: it is the number Pro is sold on).
    Pure logic; store "attune:guardian:v1" = { saved: [{id, kind, amount, at, what}], dismissed: [ids] }.
    Tests: tests/unit/v727guardian.test.mjs.                                                                              */
+import { stillOpen } from "./debts.js";   // REPAIR P3
 import { tr } from "./i18n.js";
 import { progressOf } from "./life.js";
 import { homeCurrency } from "./locale.js";
@@ -35,7 +36,7 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
 
   // late: People & plans — someone owes you and the date has passed
   for (const c of (life && life.items) || []) {
-    if (c.dir !== "in" || !c.person) continue;
+    if (c.dir !== "in" || !c.person || !stillOpen(c)) continue;   // (REPAIR P3: a closed / deleted debt is never "late")
     const late = progressOf(c, now).schedule.filter((s) => !s.paid && !s.open && s.date < iso(now));
     if (!late.length) continue;
     const amt = late.reduce((a, s) => a + s.amount, 0), days = Math.round((now - Date.parse(late[0].date + "T12:00:00")) / DAY);

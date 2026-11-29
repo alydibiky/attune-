@@ -13,6 +13,7 @@
    Code first (fast, offline, the same answer every time), the model for what code can't place — never the other way round.
    Pure; tests: tests/notifmind/gen.mjs (10,000 notifications, 34 kinds × 11 intents × 9 languages) + heldout.mjs + unit. */
 import { isAdvert } from "./adverts.js";
+import { parsePayment } from "./yusr/paytext.js";   // REPAIR P1 (moneyread)
 import { understandNote as meaningOf } from "./notifmeaning.js";
 import { notAPayment, isScam, CODE_W, isSignInMessage, cleanNote } from "./notifwords.js";
 
@@ -156,6 +157,9 @@ const CURNAME = { "e£": "EGP", le: "EGP", "l.e": "EGP", "l.e.": "EGP", "جني�
 export function amountIn(text) {
   const t = latin(text).replace(/[\u200e\u200f\u061c\u202a-\u202e]/g, ""), m = MONEY_RX.exec(t); if (!m) return null;
   const c = (m[1] || m[4] || "").toLowerCase(), v = parseFloat(String(m[2] || m[3]).replace(/,/g, "")); if (!(v > 0)) return null;
+  // REPAIR P1 (moneyread): the amount is the one Money's own reader finds — "Avl bal EGP 20,000 … Purchase EGP 99" is 99, never the
+  // balance said first (paytext.parsePayment); its own first-currency number only when that reader finds none
+  try { const p = parsePayment(text); if (p && p.amount > 0 && p.currency) return { value: p.amount, cur: p.currency }; } catch (x) {}
   return { value: v, cur: CURNAME[c] || c.toUpperCase().replace(/\.$/, "") };
 }
 const MON = { jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2, apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6, aug: 7, august: 7, sep: 8, sept: 8, september: 8, oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11,

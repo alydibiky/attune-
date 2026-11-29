@@ -6,6 +6,8 @@
      → Recall, so "the email from Amazon about the refund" is found
    Never a one-time code (the phone drops them). Setup Ali does once: docs/GMAIL_SIGNIN.md. Tests: tests/unit/v870gmail.test.mjs. */
 import { loadOverpay, saveOverpay, addEmails } from "./overpay.js";
+import { isAdvert } from "./adverts.js";   // REPAIR P1
+import { parsePayment } from "./yusr/paytext.js";
 
 export const GMAIL_KEY = "attune:gmail:v1";
 export const WAIT_KEY = "attune:sms-old:v1";   // the review list's "waiting" items (old SMS and payment emails)
@@ -20,7 +22,11 @@ export const gmailDue = (g = loadGmail(), now = Date.now()) => !!g.on && now - (
 // a payment (not a newsletter that mentions prices): a money word AND an amount with a currency, near the start
 const PAY = /\b(debited|credited|charged|payment (?:of|received|confirmed)|you paid|you sent|you received|receipt|order (?:total|confirmed)|amount)\b|تم خصم|تم إيداع|تم ايداع|تم تحويل|إيصال|ايصال|إجمالي|اجمالي|المبلغ/i;
 const AMT = /(\d[\d,٬.]*\s*(?:EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|LE|L\.E|جنيه|ج\.م|ريال|درهم|\$|€|£))|((?:EGP|USD|EUR|GBP|SAR|AED|\$|€|£|جنيه)\s*\d)/i;
-export const isPaymentEmail = (e) => { const t = String((e && e.title) || "") + " " + String((e && e.text) || "").slice(0, 700); return PAY.test(t) && AMT.test(t); };
+// REPAIR P1 (moneyread): the shared readers decide — an advert is never a payment (adverts.js), and the amount is the one Money's own
+// reader finds (paytext: never a balance, a %, a promo code), not the first number next to a currency
+export const isPaymentEmail = (e) => { const t = String((e && e.title) || "") + " " + String((e && e.text) || "").slice(0, 700);
+  if (!(PAY.test(t) && AMT.test(t)) || isAdvert(t)) return false;
+  try { const p = parsePayment(t); return !!(p && p.amount > 0); } catch (x) { return true; } };
 
 /** Put read emails where they belong. → { added, payments } */
 export function takeEmails(list, { s = ls(), now = Date.now() } = {}) {

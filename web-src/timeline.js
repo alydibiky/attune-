@@ -2,6 +2,7 @@
    People & plans payments, bills that repeat in Money, debts, and the promises people made in chats (Chat X-Ray) — on one
    list by day, each with "what slips if you skip this". Pure: it only reads the same stores those pages keep.
    Tests: tests/unit/v740timeline.test.mjs.                                                                                  */
+import { stillOpen } from "./debts.js";   // REPAIR P3
 import { dueList, nameOf } from "./errands.js";
 import { tr } from "./i18n.js";
 import { weekendOf } from "./country.js";
@@ -52,7 +53,7 @@ export function timeline({ reminders = [], radar = null, life = null, ledger = n
     add({ id: "d:" + x.id, date: x.date, kind: k, what: x.title || k, amount: num(x.amount), cur: x.currency, page: "radar", slip: SLIP[k](x) });
   }
   for (const c of (life && life.items) || []) {
-    if (c.done || c.ended || c.del) continue;   // (v10.9.13 D6A: "I cancelled it" ends the card — it leaves Coming too)
+    if (!stillOpen(c)) continue;   // (REPAIR P3: debts.js decides; v10.9.13 D6A: "I cancelled it" ends the card — it leaves Coming too)
     const s = scheduleOf(c, c.kind === "regular" ? now + days * DAY : now);
     for (const p of s) {
       if (p.paid || p.open) continue;   // (an open loan, no date: never late — persona 9)

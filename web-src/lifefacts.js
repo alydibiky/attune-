@@ -12,6 +12,7 @@
    Nothing here is invented: every number comes from the data. A fact can be forgotten, or corrected ("Not right" → your words are
    kept as a fact of their own, with you as the source). Pure. Tests: tests/brain/gen.mjs (10,000) + tests/unit/v9937brain.test.mjs. */
 
+import { stillOpen } from "./debts.js";   // REPAIR P3
 import { catName, looksLikeId } from "./money-report.js";
 import { isOffer } from "./chats.js";
 const CHAT_PKG = /^(com\.whatsapp(\.w4b)?|org\.telegram\.messenger|org\.thunderdog\.challegram|com\.facebook\.orca|org\.thoughtcrime\.securesms|com\.viber\.voip|com\.instagram\.android|com\.google\.android\.apps\.messaging|com\.samsung\.android\.messaging|com\.android\.mms|com\.discord|com\.microsoft\.teams|com\.slack|jp\.naver\.line\.android|com\.snapchat\.android|com\.imo\.android\.imoim)/;
@@ -62,7 +63,7 @@ function moneyFacts(L, now) {
 function peopleFacts(life, now, progress) {
   const out = [];
   for (const c of ((life && life.items) || [])) {
-    if (!c || c.done || c.ended || !c.person || !/^(debt|installment|loan|circle)$/.test(c.kind)) continue;
+    if (!stillOpen(c) || !c.person || !/^(debt|installment|loan|circle)$/.test(c.kind)) continue;   // (REPAIR P3: deleted too)
     const p = progress ? progress(c, now) : { paidCount: 0, paidAmount: 0, left: num(c.total || c.amount) };
     const left = p.left != null ? p.left : num(c.total || c.amount) - num(p.paidAmount); if (!(left > 0)) continue;
     const last = (p.schedule || []).filter((x) => x.paid).map((x) => x.date).sort().pop() || "";

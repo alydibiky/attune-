@@ -39,7 +39,14 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
   OPEN in P1: one services.js list (3 lists still, names differ — renaming touches saved subscriptions); a wallet top-up from your own bank is
   a transfer between your accounts (needs a transfer entry — P3); lifeask's money sums per currency (merged into myledger in P2);
   accounts.js (a bank SMS / card last4 → its Money account).
-- [ ] P1 (rest): services.js (one list), accounts.js, moneyread.js (one record per message for the remaining readers: notifmind amountIn, gmail isPaymentEmail, firstmin SMS part), the old copies deleted.
+- [x] P1 (rest) DONE 29 Nov (v10.9.14): services.js — ONE list of services for the Overpaying check, the screenshot reader and Autopilot
+  (one name per service; old names «Shahid VIP» / «Apple» / «Google One» matched by sameService, so a saved line is never duplicated;
+  Google One = Gemini stays one line «Google Gemini», the name Autopilot saved on Ali's phone; domain shops never assumed a subscription) ·
+  accounts.js — the card's digits / the bank / the wallet a message names → its Money account (paylog.appendToLedger and the inbox ask it;
+  another currency's card or two accounts of one bank → no guess) · ownMove — a wallet topped up from your own bank is ONE transfer (the
+  bank's SMS and the wallet's SMS of it once; airtime / a person never) · moneyread — notifmind.amountIn and gmail.isPaymentEmail ask
+  paytext + adverts (firstmin already did). Tests: tests/accounts/gen.mjs + tests/moves/gen.mjs 10,000 HARD 100 % (70 % / 69 % shapes),
+  tests/unit/v10914accounts.test.mjs, v10914services.test.mjs. (The old lists stay as re-exports of services.js, so nothing that imports them breaks.)
 - [~] P2 — PART 1 DONE (29 Nov, v10.9.14): the sentence bank through the REAL Chat 46 / 46 at 390 + 1366 (tests/e2e_v10913bank.py,
   tests/chatbank/). Fixed in the shared readers, never on a screen: balance (myledger HAVE → the accounts' balance), next salary (NEXT_PAY),
   what I owe (lifeask owedOut: no subscription, «in» / "Right" / "Pls" no names, «مديون»), a shared spending (life.splitOf → Money + the share
@@ -51,7 +58,12 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
   62 % shapes, 2,500 held-out 100 % (tests/unit/v10914p2.test.mjs). Generator mistakes said openly: "?" on orders, punctuation inside
   words, stacked cash notes, English time words in Arabic sentences, a repeated extra.
 - [ ] P2 (rest) one router for Chat / Home / voice (priority table), one "my data" parser, ("nothing about X" answers — D3 BUILT v10.9.13: lifeask.askedThing + nothingAbout, askwords.frontOf, tests/nothing/gen.mjs 10,000 HARD 100 %), one vocabulary per language, model picks kept only after confirmation; balance / next salary / cancel a reminder / "with Omar".
-- [ ] P3 one fact one place: debts / repeats read by every page (subscriptions — D6 BUILT v10.9.13: subslist.js, read by the Guardian, Follow-ups / week, Chat; tests/subslist/gen.mjs 10,000 HARD 100 %); "paid me back" lowers the debt; "half"; "on Tuesday" = once.
+- [x] P3 one fact one place — DONE 29 Nov (v10.9.14): debts.js — ONE "is this debt still open, how much is left?" (stillOpen / leftOf /
+  openDebts) for Chat, the month review, the brain, the Guardian and Follow-ups (Chat's "who owes me?" counted a closed and a deleted debt:
+  2,800 instead of 2,000; the Guardian could call a closed debt late) · subscriptions — D6 subslist.js · "paid me back" lowers the debt
+  (doit repay, tested) · "half" / "split it" / «عليه النص» = the whole spent + the share owed (life.splitOf) · "on Tuesday" once, "every
+  Tuesday" / "on Tuesdays" a repeat for any thing. tests/unit/v10914debts.test.mjs; "who owes me" with closed + deleted debts added to
+  tests/bank10k/gen.mjs (100 %, seeds 1 4 7) — it found «ليا فلوس عند مين» and "people" read as a name.
 - [ ] P4 phone reliability: Engine lease (one owner, background AI only charging + idle, one job at a time); PayListener off the main thread; RecallLog pruned; FGS rules (START_NOT_STICKY, onTimeout); onRenderProcessGone everywhere; a daily on-phone health line.
 - [ ] P5 speed: per-page stale keys (no re-mount on unrelated writes), Mind index / mineTerms / brainFacts out of the first render and split, long lists windowed, attune.jsx split, Arabic file only in Arabic, look tuned (D5).
 - [ ] P6 finish every page in the launch scope (D2 BUILT v10.9.13: the menu = the 9 core pages + More (early)) with one checklist at 390 / foldable / 1366, EN + Egyptian.

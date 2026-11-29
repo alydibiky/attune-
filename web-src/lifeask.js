@@ -6,6 +6,7 @@
    askLife(question, stores, { now }) → { kind, en, ar, rows?: [[label, value]], open?: tool id, sources: [tool ids] } | null
    stores = { ledger, life, care, radar, fit, reminders, memory } — the same objects each tool saves (loadStores() reads them).
    Tests: tests/unit/v731lifeask.test.mjs.                                                                                       */
+import { stillOpen } from "./debts.js";   // REPAIR P3: one "is it still open?"
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import { myMoneyIntent, catAsked, answerMyMoney, spanOf, spanWords, NEXT_PAY } from "./myledger.js";
 import { payee } from "./askguard.js";   // v10.9.13 D3A
@@ -34,7 +35,7 @@ const DAY = 86400000;
 const iso = (t) => isoDay(t);
 
 // ---- what kind of question -------------------------------------------------------------------------------------------------------
-const OWED_IN = /\b(owes? me|owe me|owed to me|am i owed|i'?m owed|what i'?m owed|lent|i lent|who owes|money (?:people|others) owe)\b|(?<![\u0621-\u064a])(?:ليا عند|لي عند)|مين عليه|(?:عليه|عليها|عليهم)[^؟?]{0,20}(?:ليا|لي)(?![\u0621-\u064a])|مديون لي|مديونين لي|(?:^|\s)[ء-ي]{2,}(?:\s+[ء-ي]{2,})?\s+(?:عليه|عليها)\s+(?:لسه\s+)?كام|سلفت|سلّفت|اللي ليا|فلوسي عند|\b(?:3aleh|3aleha|3aleih)\s+(?:lessa\s+)?(?:kam|kaam|felos|flos)\b|\bmeen 3aleh\b|\b(?:leya|liya) (?:3and|3nd)\b/i;   // (v10.9.8 Franco: "Ahmed 3aleh kam?")
+const OWED_IN = /\b(owes? me|owe me|owed to me|am i owed|i'?m owed|what i'?m owed|lent|i lent|who owes|money (?:people|others) owe)\b|(?<![\u0621-\u064a])(?:ليا عند|لي عند|ليا فلوس عند|لي فلوس عند|فلوسي عند)|مين عليه|(?:عليه|عليها|عليهم)[^؟?]{0,20}(?:ليا|لي)(?![\u0621-\u064a])|مديون لي|مديونين لي|(?:^|\s)[ء-ي]{2,}(?:\s+[ء-ي]{2,})?\s+(?:عليه|عليها)\s+(?:لسه\s+)?كام|سلفت|سلّفت|اللي ليا|فلوسي عند|\b(?:3aleh|3aleha|3aleih)\s+(?:lessa\s+)?(?:kam|kaam|felos|flos)\b|\bmeen 3aleh\b|\b(?:leya|liya) (?:3and|3nd)\b/i;   // (v10.9.8 Franco: "Ahmed 3aleh kam?")
 const OWED_OUT = /\b(i owe|do i owe|i still owe|do i still owe|my debts?|installments?|instalments?|i still pay|left to pay)\b|عليا|علي فلوس|ديوني|مديون|مديونة|سلفي|اقساط|أقساط|القسط|فاضل عليا|باقي عليا|جمعيه|جمعية/i;
 // v10.9.8 (new-user walk-through: "what do I have tomorrow?" went to the model): a day asked about with "have / planned / on"
 const DAY_Q = /\b(tomorrow|today|tonight)\b|بكر[هة]|النهارد[هة]|انهارد[هة]|\bbokra\b|\bel ?naharda\b|\bennaharda\b/i;
@@ -288,7 +289,7 @@ export function kindOf(q, stores = {}) {
 // total) still owes its amount, less what was paid of it; a plan that repeats (rent, Netflix) has no "left"
 const prog = (c, now) => { const p = progressOf(c, now); if (p.left == null && !c.every && +c.amount > 0) return { ...p, left: Math.max(0, +c.amount - (p.paidAmount || 0)) }; return p; };
 function owedIn(q, s, now) {
-  const items = ((s.life && s.life.items) || []).filter((c) => c.dir === "in");
+  const items = ((s.life && s.life.items) || []).filter((c) => c.dir === "in" && stillOpen(c));   // (REPAIR P3: an ended / deleted debt is no debt)
   let who = items.map((c) => c.person).filter(Boolean).find((p) => fold(q).includes(fold(p)));
   // v10.9.8 (new-user walk-through: «أحمد عليه كام؟» → "أحمد owes you nothing" with "Ahmed" saved): the same name in the other script
   // (v10.9.9 A2: «ليلى» lost its «ل» as if it were «ل» = "to" — a name that starts with ل / و / ب is tried whole too: Laila, Walid, Basma)
@@ -297,7 +298,7 @@ function owedIn(q, s, now) {
   // the question who has nothing in People & plans owes nothing — never the others' total
   if (!who) { const m = /\b(?:does|did|is|has)\s+([\p{L}][\p{L}'’-]{1,24})\s+(?:still\s+)?(?:owe|owes|have to pay|need to pay)\b|\bhow much (?:does|do)\s+([\p{L}][\p{L}'’-]{1,24})\s+owe\b/iu.exec(q)
       || /(?:^|\s)([ء-ي]{2,})\s+(?:عليه|عليها)\s+(?:لسه\s+)?(?:كام|حاجة|فلوس)/u.exec(q);
-    const nm = m && (m[1] || m[2]); if (nm && !/^(?:anyone|anybody|someone|somebody|everyone|he|she|they|it|who|that|this|مين|حد|محدش|اي|أي|كل|هو|هي|هما|الناس)$/i.test(nm)) return { kind: "owed-in", t: "{w} owes you nothing in People & plans.", v: { w: nm }, en: `${nm} owes you nothing in People & plans.`, ar: `مفيش على ${nm} حاجة في الناس والالتزامات.`, open: "life", sources: ["life"] }; }
+    const nm = m && (m[1] || m[2]); if (nm && !/^(?:anyone|anybody|someone|somebody|everyone|people|others|folks|guys|friends|he|she|they|it|who|that|this|مين|حد|محدش|اي|أي|كل|هو|هي|هما|الناس)$/i.test(nm)) return { kind: "owed-in", t: "{w} owes you nothing in People & plans.", v: { w: nm }, en: `${nm} owes you nothing in People & plans.`, ar: `مفيش على ${nm} حاجة في الناس والالتزامات.`, open: "life", sources: ["life"] }; }
   const list = (who ? items.filter((c) => c.person === who) : items).map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
   if (!list.length) return { kind: "owed-in", t: who ? "{w} owes you nothing in People & plans." : "Nobody owes you anything in People & plans.", v: { w: who }, en: who ? `${who} owes you nothing in People & plans.` : "Nobody owes you anything in People & plans.", ar: who ? `مفيش على ${who} حاجة في الناس والالتزامات.` : "محدش عليه فلوس ليك في الناس والالتزامات.", open: "life", sources: ["life"] };
   const cur = list[0].c.currency || "";
@@ -315,7 +316,7 @@ function owedIn(q, s, now) {
 }
 function owedOut(q, s, now) {
   // v10.9.9 A2 ("how much do I owe Sara?" was answered with the total of every commitment, Netflix included): a person named → that person
-  { const ppl = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && c.person);
+  { const ppl = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && c.person && stillOpen(c));
     const qk = new Set(fold(q).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 2).flatMap((w) => [nKey(w), nKey(w.replace(/^(?:ول|وب|ل|و|ب)(?=[\u0621-\u064a]{3})/, ""))]));
     const who = ppl.map((c) => c.person).find((p) => fold(p).split(/\s+/).every((w) => qk.has(nKey(w))));
     const named = /\b(?:owe|pay)\s+([\p{L}][\p{L}'’-]{1,24})\b/iu.exec(q), nm = who || (named && !/^(?:anyone|anybody|someone|everyone|nobody|them|him|her|the|my|for|back|money|it|this|that|in|on|at|to|a|an|all|any|anything|in total|total|you|me|us|so|much|more|less|now|still|today|monthly|each|every|roughly|exactly|currently|approx|approximately|about|around|altogether|overall|now|right|still|pls|please|plz|thanks|thx|ok|okay)$/i.test(named[1]) && (isFirstName(named[1]) || (/^\p{Lu}/u.test(named[1]) && q !== q.toUpperCase())) ? named[1] : "");   // (an ALL-CAPS sentence says nothing about names)   // (REPAIR P2: "how much do I owe in total?" — «in» is never a person)
@@ -327,7 +328,7 @@ function owedOut(q, s, now) {
         rows: mine.map(({ c, p }) => [c.title || c.person, `${num(p.left != null ? p.left : c.amount)} ${c.currency || cur}`]), open: "life", sources: ["life"] }; } }
   // (REPAIR P2: "do I owe anyone?" listed Netflix — a question about owing / debts is about what you owe, never a subscription)
   const owing = /\b(?:owe|owing|debts?|loans?|borrow\w*)\b|ديون|ديوني|عليا|عليّا|مديون|سلف/i.test(q);
-  const items = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && !c.del && !c.ended && !(owing && c.kind === "subscription")).map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
+  const items = ((s.life && s.life.items) || []).filter((c) => c.dir !== "in" && stillOpen(c) && !(owing && c.kind === "subscription")).map((c) => ({ c, p: prog(c, now) })).filter((x) => x.p.left == null || x.p.left > 0);
   if (!items.length) return { kind: "owed-out", t: "You have no installments or debts in People & plans.", en: "You have no installments or debts in People & plans.", ar: "مش عليك أقساط أو ديون في الناس والالتزامات.", open: "life", sources: ["life"] };
   const cur = items[0].c.currency || "", left = items.reduce((a, x) => a + (x.p.left || 0), 0);
   const next = items.map((x) => x.p.next).filter(Boolean).sort((a, b) => a.date.localeCompare(b.date))[0];

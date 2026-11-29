@@ -2,6 +2,7 @@
    On the 1st (and the two days after), Home shows last month in one card, worked out by code from what is on the phone:
    "October: spent 15,350 · earned 32,000 · 52 % kept · food the most (26 %) · Sara still owes you 9,369 · 22 days of meals".
    Pure: stores in, numbers out — the card and the notification only print them.                                               */
+import { stillOpen } from "./debts.js";   // REPAIR P3
 import { progressOf } from "./life.js";
 import { savedIn } from "./guardian.js";
 import { catName, looksLikeId } from "./money-report.js";
@@ -22,7 +23,7 @@ export function monthReview({ ledger, life, fit, guardian } = {}, now = Date.now
   const topCat = Object.entries(byCat).sort((a, b) => b[1] - a[1])[0];
   const people = new Map(); let youOwe = 0;
   for (const c of (life && life.items) || []) {
-    if (!["debt", "installment"].includes(c.kind) || !c.person) continue;
+    if (!["debt", "installment"].includes(c.kind) || !c.person || !stillOpen(c)) continue;   // (REPAIR P3: an ended / deleted debt is no debt)
     const left = progressOf(c, now).left || 0; if (!(left > 0)) continue;
     if (c.dir === "in") { const k = String(c.person).toLowerCase(); people.set(k, { who: c.person, left: (people.has(k) ? people.get(k).left : 0) + left }); } else youOwe += left;
   }
