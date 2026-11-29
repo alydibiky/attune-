@@ -15325,4 +15325,13 @@ export const ZH = {
   "Nothing about {x} in Money yet.": "钱款里还没有关于 {x} 的记录。",
   "+ Add a payment": "+ 添加一笔付款",
   "Search Mind": "在 Mind 中搜索",
+  "Ended — everywhere": "已结束——所有地方",
+  "charged again after you cancelled": "取消后又被扣款",
+  "Where from": "来自",
+  "Paid in Money": "在钱款中已支付",
+  "yes, this month": "是的，本月",
+  "not yet this month": "本月还没有",
+  "Open in People & plans": "在人员与计划中打开",
+  "You told me": "你告诉我的",
+  "Gmail receipt": "Gmail 收据",
 };

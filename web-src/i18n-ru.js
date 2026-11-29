@@ -15325,4 +15325,13 @@ export const RU = {
   "Nothing about {x} in Money yet.": "В «Деньгах» пока ничего о {x}.",
   "+ Add a payment": "+ Добавить платёж",
   "Search Mind": "Искать в Mind",
+  "Ended — everywhere": "Завершено — везде",
+  "charged again after you cancelled": "снова списано после отмены",
+  "Where from": "Откуда",
+  "Paid in Money": "Оплачено в «Деньгах»",
+  "yes, this month": "да, в этом месяце",
+  "not yet this month": "в этом месяце ещё нет",
+  "Open in People & plans": "Открыть в «Люди и планы»",
+  "You told me": "Вы сказали мне",
+  "Gmail receipt": "Чек в Gmail",
 };

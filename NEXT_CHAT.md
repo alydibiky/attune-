@@ -1,5 +1,23 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (29 Nov 2026 — v10.9.13: Ali's OK-D2 OK-D3 OK-D4 OK-D6 built; REPAIR_PLAN.md is the plan)
+> - **D4 Settings › Make a test pack** (testpack.js + testpack-ui.jsx): the last 60 days of money messages, adverts and what was typed,
+>   anonymised ON the device (names → Person N, the same person the same number in both scripts; phone / card / account digits → ••••;
+>   emails → a1@x, two accounts stay two; one-time codes and passwords left out), preview, then the share sheet. Ali's file goes in
+>   tests/pack/packs/; `node tests/pack/run.mjs --list` writes tests/pack/out/review.md for Ali to mark the wrong lines once (tests/pack/expect.json);
+>   after that tests/unit/v10913pack checks every message. Privacy: tests/pack/gen.mjs 10,000 HARD 100 % (69 % shapes).
+> - **D2 the 9 core pages**: the menu = New chat + "Your life" (Home · Money · Follow-ups · To-dos & lists · Dates & papers · People & plans ·
+>   Mind · Passwords) + "More (early)" (early-ui.jsx: Agents · Health · Travel · Projects · Documents & PDFs · Translate · All tools).
+> - **D3 "Nothing about X in Money yet."** + Add a payment · Search Mind (lifeask.askedThing / nothingAbout, askwords.frontOf, nothing-ui.js) —
+>   in Chat, the Home box and Instant. Found on the way and fixed in the shared module: "we" = the company WE (logtext), "for" read as a
+>   person (askguard), Franco "saraft kam 3ala", "how do I make koshary?" answered from Food, «المدرس» = «المدرسة», "since the 1st" as a
+>   trend, Chat's old money table answering BEFORE the shared reader (the real-path lesson — P2's one router). tests/nothing/gen.mjs 10,000 HARD 100 % (67 % shapes).
+> - **D6 one subscriptions list** (subslist.js): told + Money + receipts + messages, one line per service + email account, "where from" on
+>   each, "I cancelled it" everywhere; read by the Guardian, Follow-ups / week, Chat. overpay keeps every source of a charge seen twice;
+>   paytext never reads the 2 of "Spotify P0F2A". tests/subslist/gen.mjs 10,000 HARD 100 % (97 % shapes).
+> - NEXT: Ali's test pack (waiting for his file) → mark → checked every run; the sentence bank through the REAL Chat / Home path (P0);
+>   P1 rest (services.js, accounts.js); P2 one router.
+>
 > ## START HERE (28 Nov 2026, later — v10.9.12: the REPAIR PLAN, Ali picked D1A–D6A; P1 part 1 built)
 > Ali (28 Nov): "a lot of mistakes … I want a complete plan in everything in the app". 4 code audits (money, Chat routing, Android, speed)
 > + a page-by-page walk-through → REPAIR_PLAN.md (five root causes, phases P0–P7, a scoreboard) — page https://claude.ai/artifact/BkAo2My6XLuggJonNLnfeN.

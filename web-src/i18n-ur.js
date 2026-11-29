@@ -15326,4 +15326,13 @@ export const UR = {
   "Nothing about {x} in Money yet.": "پیسوں میں ابھی {x} کے بارے میں کچھ نہیں۔",
   "+ Add a payment": "+ ادائیگی شامل کریں",
   "Search Mind": "Mind میں تلاش کریں",
+  "Ended — everywhere": "ختم — ہر جگہ",
+  "charged again after you cancelled": "منسوخ کرنے کے بعد پھر کٹا",
+  "Where from": "کہاں سے",
+  "Paid in Money": "پیسوں میں ادا ہوا",
+  "yes, this month": "ہاں، اس مہینے",
+  "not yet this month": "اس مہینے ابھی نہیں",
+  "Open in People & plans": "لوگ اور منصوبے میں کھولیں",
+  "You told me": "آپ نے مجھے بتایا",
+  "Gmail receipt": "Gmail رسید",
 };

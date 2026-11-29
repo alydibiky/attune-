@@ -15325,4 +15325,13 @@ export const KO = {
   "Nothing about {x} in Money yet.": "돈에 아직 {x}에 관한 기록이 없어요.",
   "+ Add a payment": "+ 결제 추가",
   "Search Mind": "Mind에서 찾기",
+  "Ended — everywhere": "종료됨 — 모든 곳에서",
+  "charged again after you cancelled": "취소한 뒤 다시 결제됨",
+  "Where from": "출처",
+  "Paid in Money": "돈에서 결제됨",
+  "yes, this month": "네, 이번 달",
+  "not yet this month": "이번 달은 아직",
+  "Open in People & plans": "사람과 계획에서 열기",
+  "You told me": "직접 알려 주셨어요",
+  "Gmail receipt": "Gmail 영수증",
 };

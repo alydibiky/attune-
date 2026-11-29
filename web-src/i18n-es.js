@@ -15326,4 +15326,13 @@ export const ES = {
   "Nothing about {x} in Money yet.": "Aún no hay nada sobre {x} en Dinero.",
   "+ Add a payment": "+ Añadir un pago",
   "Search Mind": "Buscar en Mind",
+  "Ended — everywhere": "Terminada — en todas partes",
+  "charged again after you cancelled": "cobrada otra vez después de cancelarla",
+  "Where from": "De dónde",
+  "Paid in Money": "Pagado en Dinero",
+  "yes, this month": "sí, este mes",
+  "not yet this month": "aún no este mes",
+  "Open in People & plans": "Abrir en Personas y planes",
+  "You told me": "Me lo dijiste",
+  "Gmail receipt": "Recibo de Gmail",
 };

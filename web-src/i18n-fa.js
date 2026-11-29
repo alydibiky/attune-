@@ -15325,4 +15325,13 @@ export const FA = {
   "Nothing about {x} in Money yet.": "هنوز چیزی درباره‌ی {x} در پول نیست.",
   "+ Add a payment": "+ افزودن پرداخت",
   "Search Mind": "جست‌وجو در Mind",
+  "Ended — everywhere": "تمام شد — همه‌جا",
+  "charged again after you cancelled": "پس از لغو دوباره کسر شد",
+  "Where from": "از کجا",
+  "Paid in Money": "در پول پرداخت شد",
+  "yes, this month": "بله، این ماه",
+  "not yet this month": "این ماه هنوز نه",
+  "Open in People & plans": "باز کردن در افراد و برنامه‌ها",
+  "You told me": "خودتان به من گفتید",
+  "Gmail receipt": "رسید Gmail",
 };

@@ -29,7 +29,7 @@ export function nextRing(r, now) {
  * kind: reminder | trial | renewal | return | warranty | expiry | other | pay | collect | bill | owe | owed | promise
  * page: the page that owns it (reminders, radar, life, money, xray). `slip` is an English sentence for tr() with its values.
  */
-export function timeline({ reminders = [], radar = null, life = null, ledger = null, xray = [], guardian = [], errands = [], now = Date.now(), days = 30, back = 14 } = {}) {
+export function timeline({ reminders = [], radar = null, life = null, ledger = null, xray = [], guardian = [], errands = [], subs = [], now = Date.now(), days = 30, back = 14 } = {}) {
   const today = iso(now), until = iso(now + days * DAY), from = iso(now - back * DAY), out = [];
   const add = (x) => { if (x.date >= from && x.date <= until) out.push({ late: x.date < today, ...x }); };
   for (const r of reminders || []) {
@@ -52,7 +52,7 @@ export function timeline({ reminders = [], radar = null, life = null, ledger = n
     add({ id: "d:" + x.id, date: x.date, kind: k, what: x.title || k, amount: num(x.amount), cur: x.currency, page: "radar", slip: SLIP[k](x) });
   }
   for (const c of (life && life.items) || []) {
-    if (c.done) continue;
+    if (c.done || c.ended || c.del) continue;   // (v10.9.13 D6A: "I cancelled it" ends the card — it leaves Coming too)
     const s = scheduleOf(c, c.kind === "regular" ? now + days * DAY : now);
     for (const p of s) {
       if (p.paid || p.open) continue;   // (an open loan, no date: never late — persona 9)
@@ -67,6 +67,10 @@ export function timeline({ reminders = [], radar = null, life = null, ledger = n
       if (c.kind !== "regular" && p.date >= today) break;   // only the next one ahead of an installment plan
     }
   }
+  // v10.9.13 D6A: the subscriptions only receipts / messages / Money show (subslist.js — Claude on two accounts): their next charge
+  // (the ones you told Attune are People & plans' cards, above)
+  for (const l of subs || []) if (!l.lifeId && l.next) add({ id: "s:" + l.key, date: l.next, kind: "pay", what: l.name, amount: num(l.amount), cur: l.currency, page: "guardian", ck: "subscription", from: l.from,
+    slip: ["{amount} to pay — late fees or a cut service."] });
   const cur0 = (ledger && ledger.currency) || null;
   for (const r of (ledger && ledger.recurring) || []) {
     if (r.active === false || r.type === "income") continue;

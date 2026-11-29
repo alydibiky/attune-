@@ -1,6 +1,8 @@
 /* ---- v10.3 K1 week calendar on the computer's Home (Ali picked K1 + OK-G1 G2 G3, 17 Nov 2026 — MOCKUPS.md). Logic: weekcal.js.
    Day · Week · Month, ‹ Today ›, the hours with a line for now, an "all day" lane, a trip as one bar; a tap opens the thing on the
    right (its details + Open), never a pop-up. Under it: safe to spend, agents, latest payments. Colours: tw.css (.wk-*).        */
+import { loadSubs } from "./subslist.js";   // v10.9.13 D6A: the one subscriptions list
+const subsLines = () => { try { return loadSubs().lines; } catch (e) { return []; } };
 import React, { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { tr, dateLocale } from "./i18n.js";
@@ -26,7 +28,7 @@ export function calendarInputs(from, to, now = Date.now()) {
   const today = iso(now), back = Math.max(0, Math.round((Date.parse(today + "T12:00:00") - Date.parse(from + "T12:00:00")) / DAY)),
     ahead = Math.max(0, Math.round((Date.parse(to + "T12:00:00") - Date.parse(today + "T12:00:00")) / DAY));
   const ledger = j("ledger.v3", null), life = j("attune:life:v1", null);
-  let list = []; try { list = timeline({ reminders: loadReminders(), radar: j("attune:radar:v1", null), life, ledger, xray: j("attune:xray:v1", []), errands: j("attune:errands:v1", []), now, days: ahead, back }); } catch (e) {}
+  let list = []; try { list = timeline({ reminders: loadReminders(), radar: j("attune:radar:v1", null), life, ledger, xray: j("attune:xray:v1", []), errands: j("attune:errands:v1", []), subs: subsLines(), now, days: ahead, back }); } catch (e) {}
   const projects = []; try { const chats = j("attune:chats:v1", []); for (const p of loadProjects()) projectDates(p, chats, now).forEach((d, i) => projects.push({ id: p.id + ":" + i, pid: p.id, name: p.name, date: d.date, text: d.src === "due" ? tr("due") : d.text })); } catch (e) {}
   return { timeline: list, txns: (ledger && ledger.txns) || [], projects, trip: j("attune:trip:v1", null), cur: (ledger && ledger.currency) || "" };
 }

@@ -15326,4 +15326,13 @@ export const IDN = {
   "Nothing about {x} in Money yet.": "Belum ada apa pun tentang {x} di Uang.",
   "+ Add a payment": "+ Tambah pembayaran",
   "Search Mind": "Cari di Mind",
+  "Ended — everywhere": "Berakhir — di semua tempat",
+  "charged again after you cancelled": "ditagih lagi setelah kamu batalkan",
+  "Where from": "Dari mana",
+  "Paid in Money": "Dibayar di Uang",
+  "yes, this month": "ya, bulan ini",
+  "not yet this month": "belum bulan ini",
+  "Open in People & plans": "Buka di Orang & rencana",
+  "You told me": "Kamu bilang padaku",
+  "Gmail receipt": "Tanda terima Gmail",
 };

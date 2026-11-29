@@ -15325,4 +15325,13 @@ export const VI = {
   "Nothing about {x} in Money yet.": "Chưa có gì về {x} trong Tiền.",
   "+ Add a payment": "+ Thêm khoản chi",
   "Search Mind": "Tìm trong Mind",
+  "Ended — everywhere": "Đã kết thúc — ở mọi nơi",
+  "charged again after you cancelled": "bị trừ tiền lại sau khi bạn hủy",
+  "Where from": "Nguồn",
+  "Paid in Money": "Đã trả trong Tiền",
+  "yes, this month": "có, tháng này",
+  "not yet this month": "tháng này chưa",
+  "Open in People & plans": "Mở trong Người & kế hoạch",
+  "You told me": "Bạn đã nói với tôi",
+  "Gmail receipt": "Biên lai Gmail",
 };

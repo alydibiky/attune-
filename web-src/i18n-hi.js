@@ -15326,4 +15326,13 @@ export const HI = {
   "Nothing about {x} in Money yet.": "पैसे में अभी {x} के बारे में कुछ नहीं।",
   "+ Add a payment": "+ भुगतान जोड़ें",
   "Search Mind": "Mind में खोजें",
+  "Ended — everywhere": "बंद — हर जगह",
+  "charged again after you cancelled": "रद्द करने के बाद फिर से कटा",
+  "Where from": "कहाँ से",
+  "Paid in Money": "पैसे में चुकाया",
+  "yes, this month": "हाँ, इस महीने",
+  "not yet this month": "इस महीने अभी नहीं",
+  "Open in People & plans": "लोग और योजनाएँ में खोलें",
+  "You told me": "आपने मुझे बताया",
+  "Gmail receipt": "Gmail रसीद",
 };

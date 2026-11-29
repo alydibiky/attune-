@@ -15325,4 +15325,13 @@ export const BN = {
   "Nothing about {x} in Money yet.": "টাকায় এখনো {x} নিয়ে কিছু নেই।",
   "+ Add a payment": "+ পেমেন্ট যোগ করুন",
   "Search Mind": "Mind-এ খুঁজুন",
+  "Ended — everywhere": "শেষ — সব জায়গায়",
+  "charged again after you cancelled": "বাতিলের পর আবার কাটা হয়েছে",
+  "Where from": "কোথা থেকে",
+  "Paid in Money": "টাকায় পরিশোধিত",
+  "yes, this month": "হ্যাঁ, এই মাসে",
+  "not yet this month": "এই মাসে এখনো না",
+  "Open in People & plans": "মানুষ ও পরিকল্পনায় খুলুন",
+  "You told me": "আপনি আমাকে বলেছেন",
+  "Gmail receipt": "Gmail রসিদ",
 };

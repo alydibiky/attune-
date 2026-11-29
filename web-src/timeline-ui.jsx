@@ -1,6 +1,8 @@
 /* ---- v9.9: FU6 — Attune asks, you answer (the FU1 page is in archive/followups-fu1/). Before: v6.38 (upgrade M3) — Follow-ups → Timeline: everything coming up on one list by day — reminders, dates, People & plans
    payments, bills, debts and the promises people made in chats — each with "what slips if you skip this" and a tap that opens
    the page that owns it. Code only (timeline.js), from the same stores those pages keep. */
+import { loadSubs } from "./subslist.js";   // v10.9.13 D6A: the one subscriptions list
+const subsLines = () => { try { return loadSubs().lines; } catch (e) { return []; } };
 import { projectDates } from "./projlinks.js";   // v10.1 P1
 import { tickOut } from "./motion.js";   // v10.7 OK-AN
 import { loadProjects, openProject } from "./spaces.js";
@@ -78,7 +80,7 @@ export function TimelinePage({ navTo, doIt, flash }) {
   const all = useMemo(() => {
     const ledger = j("ledger.v3", null), life = j("attune:life:v1", null);
     let guardian = []; try { guardian = guardianFindings({ ledger, life, dismissed: (loadGuardian().dismissed || []), lang: getLang() }); } catch (e) {}
-    const base = timeline({ reminders: loadReminders(), radar: j("attune:radar:v1", null), life, ledger, xray: j("attune:xray:v1", []), guardian, errands: j("attune:errands:v1", []), days });
+    const base = timeline({ reminders: loadReminders(), radar: j("attune:radar:v1", null), life, ledger, xray: j("attune:xray:v1", []), guardian, errands: j("attune:errands:v1", []), subs: subsLines(), days });
     // v10.1 P1 (Ali picked P1): the days coming up in each project — what you wrote in its chats, notes and tasks — with its name
     const until = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10), chats = j("attune:chats:v1", []), proj = [];
     try { for (const p of loadProjects()) projectDates(p, chats).forEach((d, i) => { if (d.date <= until) proj.push({ id: "proj:" + p.id + ":" + i, date: d.date, kind: "project", page: "projects", pid: p.id, project: p.name,

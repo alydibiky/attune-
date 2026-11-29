@@ -244,6 +244,9 @@ function payAmount(text, home) {
     // …and a number glued to letters is a code, not money: "SAVE20", "EID50", "NEW100" (a currency glued on — "LE450", "EGP800" — stays)
     // (only a real code: 4+ letters "SAVE20", or 3 that are no currency "EID50"; "Rp69.955", "R2,292", "RM45", "Rs500", "EGP800" are money)
     if (/[A-Za-z]{4,}$/.test(before) || (/(?<![A-Za-z])[A-Za-z]{3}$/.test(before) && !/(?:EGP|USD|EUR|GBP|SAR|AED|KWD|QAR|BHD|OMR|JOD|TRY|INR|IDR|MYR|ZAR|NGN|KES|PKR|BDT|CNY|RMB|JPY|KRW|THB|VND|PHP|BRL|MXN|RUB|CHF|CAD|AUD|LKR|MAD|TND|DZD|LBP|IQD|SDG|ETB|GHS|TZS|UGX|IRR|AFN|KSH|TSH|USH|SHS|DHS|PHP|RPS)$/i.test(before)) && !/(?:Kshs?|TShs?|UShs?|Dhs|Php|Rp|RM|Rs|TL|SR|QR|KD|BD|JD)$/i.test(before)) continue;   // (v10.9.8: a balance in the NEXT sentence says nothing about this number)
+    // v10.9.13 (tests/subslist/gen.mjs: Spotify's real bank descriptor "Spotify P0F2A" was read as a 2 EGP charge): a digit inside a
+    // code of letters and digits — a letter right before it AND right after it ("P0F2A", "X9Y") — is never an amount
+    if (/[A-Za-z]$/.test(before) && /^[A-Za-z]/.test(after) && !/^(?:k|m|bn|mn)\b/i.test(after)) continue;
     // reference numbers — v10.9 (real NBE SMS: «حسابكم رقم 0130 بمبلغ 3000.0 جم» lost its amount to the «رقم» of the account): only a
     // reference word with no other number between it and this one counts
     if (NEAR_REF.test(before.replace(/^[\s\S]*\d/, ""))) score -= 9;

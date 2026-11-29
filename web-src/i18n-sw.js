@@ -15326,4 +15326,13 @@ export const SW = {
   "Nothing about {x} in Money yet.": "Bado hakuna kitu kuhusu {x} kwenye Pesa.",
   "+ Add a payment": "+ Ongeza malipo",
   "Search Mind": "Tafuta kwenye Mind",
+  "Ended — everywhere": "Imeisha — kila mahali",
+  "charged again after you cancelled": "imetozwa tena baada ya kughairi",
+  "Where from": "Inatoka wapi",
+  "Paid in Money": "Imelipwa kwenye Pesa",
+  "yes, this month": "ndiyo, mwezi huu",
+  "not yet this month": "bado mwezi huu",
+  "Open in People & plans": "Fungua kwenye Watu na mipango",
+  "You told me": "Uliniambia",
+  "Gmail receipt": "Risiti ya Gmail",
 };

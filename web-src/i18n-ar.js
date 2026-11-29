@@ -12547,4 +12547,13 @@ export const AR = {
   "Nothing about {x} in Money yet.": "مفيش حاجة عن {x} في الفلوس لسه.",
   "+ Add a payment": "+ ضيف دفعة",
   "Search Mind": "دوّر في Mind",
+  "Ended — everywhere": "اتلغى — من كل حتة",
+  "charged again after you cancelled": "اتخصم تاني بعد ما لغيته",
+  "Where from": "جاي منين",
+  "Paid in Money": "اتدفع في الفلوس",
+  "yes, this month": "أيوه، الشهر ده",
+  "not yet this month": "لسه مش الشهر ده",
+  "Open in People & plans": "افتحه في الناس والالتزامات",
+  "You told me": "إنت قلتلي",
+  "Gmail receipt": "إيصال Gmail",
 };

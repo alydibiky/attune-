@@ -35,7 +35,7 @@ const SERVICES = [
   ["YouTube Music", /youtube music/i], ["YouTube Premium", /youtube premium/i], ["Netflix", /netflix|نتفليكس/i], ["Shahid", /shahid|شاهد\s?(?:vip|في ?اي ?بي|بلس|plus)|اشتراك شاهد|باقة شاهد/i],
   ["OSN+", /osn/i], ["Watch It", /watch ?it/i], ["Disney+", /disney/i], ["HBO Max", /hbo/i], ["Prime Video", /prime video/i], ["Amazon Prime", /amazon prime/i],
   ["StarzPlay", /starz ?play/i], ["Apple TV+", /apple tv/i], ["Apple Music", /apple music/i], ["Apple One", /apple one/i], ["iCloud+", /icloud/i],
-  ["Spotify", /spotify/i], ["Anghami", /anghami|انغامي|أنغامي/i], ["Deezer", /deezer/i], ["Microsoft 365", /microsoft 365|office 365|m365|email essentials/i],
+  ["Spotify", /spotify/i], ["Anghami", /anghami|انغامي|أنغامي/i], ["Deezer", /deezer/i], ["Microsoft 365", /microsoft\s*\*?\s*365|office 365|m365|email essentials/i],
   ["Dropbox", /dropbox/i], ["OneDrive", /onedrive/i], ["Canva", /canva/i], ["Adobe", /adobe/i], ["Notion", /notion/i], ["Duolingo", /duolingo/i],
   ["LinkedIn Premium", /linkedin/i], ["NordVPN", /nordvpn/i], ["ExpressVPN", /expressvpn/i], ["Surfshark", /surfshark/i],
   ["Talabat Pro", /talabat pro/i], ["Uber One", /uber one/i], ["Careem Plus", /careem plus/i], ["Xbox Game Pass", /game ?pass|xbox/i], ["PlayStation Plus", /ps plus|playstation plus/i],
@@ -244,7 +244,9 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
     if (!e.acct) { const twin = [...by.keys()].find((o) => o.startsWith(k0 + " · ") && by.get(o).some((x) => same(x, e))); if (twin) k = twin;
       else { const accts = [...by.keys()].filter((o) => o.startsWith(k0 + " · ")); if (accts.length === 1) k = accts[0]; } }
     const list = by.get(k) || by.set(k, []).get(k);
-    if (!list.some((x) => same(x, e))) list.push(e);
+    // (v10.9.13 D6A: the same charge seen again — the bank's SMS, Money's entry, the receipt — is kept once, and remembers where else it was seen)
+    const twinOf = list.find((x) => same(x, e));
+    if (!twinOf) list.push(e); else if (e.src) twinOf.also = [...(twinOf.also || []), e.src];
   }
   const subs = [];
   for (const [k, list] of by) {
@@ -262,7 +264,7 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
     const acctOf = list.find((e) => e.acct)?.acct || "";
     const name = (last.service || last.merchant || titleCase(k)) + (acctOf && [...by.keys()].some((o) => o !== k && o.startsWith((last.service || last.merchant || "").toLowerCase() + " · ")) ? " (" + acctOf + ")" : ""), prev = list.length > 1 ? list[list.length - 2] : null;
     subs.push({ id: "sub:" + k, name, amount: last.amount, currency: last.currency || cur0, cadence: cad, perMonth: r2(last.amount / MONTHS[cad]), last: last.date, next,
-      since: list[0].date, count: list.length, prev: prev && prev.currency === last.currency ? prev.amount : 0, groups: groupsOf(name), src: last.src, history: list.map((e) => ({ date: e.date, amount: e.amount, src: e.src })) });
+      since: list[0].date, count: list.length, prev: prev && prev.currency === last.currency ? prev.amount : 0, groups: groupsOf(name), src: last.src, history: list.map((e) => ({ date: e.date, amount: e.amount, src: e.src, also: e.also || [] })) });
   }
   const subOf = (name) => subs.find((s) => s.name.toLowerCase() === String(name || "").toLowerCase());
 

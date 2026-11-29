@@ -15,6 +15,8 @@ import { homeCurrency } from "./locale.js";
 import { fmt } from "./money-calm.js";
 import { loadGuardian, saveGuardian, markSaved } from "./guardian.js";
 import * as U from "./ui-kit.jsx";
+import { subsList, loadCancelled, saveCancelled, cancelLine, paidThisMonth, SOURCE_LABEL } from "./subslist.js";   // v10.9.13 D6A: the one list
+import { loadLife, saveLife } from "./life.js";
 
 const SIGN = { USD: "$", EUR: "€", GBP: "£" };
 export const money = (n, c) => (SIGN[c] ? SIGN[c] + fmt(n) : fmt(n) + (c ? " " + c : ""));
@@ -65,11 +67,17 @@ export function OverpayCheck({ pro, openPlan, flash, remind, unremind }) {
   const [o, setO] = useState(() => O.loadOverpay());
   const put = (x) => { setO(O.saveOverpay({ ...x, snaps: { ...(O.loadOverpay().snaps || {}), ...(x.snaps || {}) } })); };
   const [open, setOpen] = useState("");
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(true);   // (v10.9.13 D6A: the one list is shown — Ali's mock-up)
+  const [subOpen, setSubOpen] = useState("");
+  const [cancelTick, setCancelTick] = useState(0);
   const [paste, setPaste] = useState(null);
   const [busy, setBusy] = useState("");
   const fileRef = useRef(null);
   const R = useMemo(() => O.overpayCheck({ ledger: loadLedger(), notes: payQueue(), emails: o.emails, radar: loadRadar(), done: o.done, home: homeCurrency() }), [o]);
+  // v10.9.13 D6A: ONE list — what you told Attune + Money + receipts + messages; the same one Follow-ups, Home and Chat read
+  const SL = useMemo(() => subsList({ life: loadLife(), R, ledger: loadLedger(), cancelled: loadCancelled() }), [R, cancelTick]);
+  const cancelIt = (l) => { const r = cancelLine(l, { life: loadLife(), cancelled: loadCancelled() }); if (r.life) saveLife(r.life); saveCancelled(r.cancelled); setSubOpen(""); setCancelTick((n) => n + 1);
+    flash && flash(tr("Ended — everywhere")); };
   // this month's snapshot ("+7% since last month"), kept once a day at most
   const snap = useMemo(() => { const s = O.snapshot(o, R); try { if (JSON.stringify(s.o.snaps) !== JSON.stringify(o.snaps)) O.saveOverpay({ ...o, snaps: s.o.snaps }); } catch (e) {} return s; }, [R]);
   const act = (f, yes) => {
@@ -111,25 +119,36 @@ export function OverpayCheck({ pro, openPlan, flash, remind, unremind }) {
   return (
     <div className={U.cardPad} data-testid="overpay">
       <span className={U.label}>{tr("You pay a month")}</span>
-      <div className="mt-1 tabular-nums text-[28px] font-black tracking-tight" dir="ltr" data-testid="overpay-total">{R.subs.length ? totals(R.perMonth) : "—"}</div>
-      <div className={"text-[12.5px] " + U.muted}>{R.subs.length === 1 ? tr("1 subscription") : tr("{n} subscriptions", { n: R.subs.length })}
+      <div className="mt-1 tabular-nums text-[28px] font-black tracking-tight" dir="ltr" data-testid="overpay-total">{SL.count ? totals(SL.perMonth) : "—"}</div>
+      <div className={"text-[12.5px] " + U.muted}>{SL.count === 1 ? tr("1 subscription") : tr("{n} subscriptions", { n: SL.count })}
         {Object.keys(R.atStake).length ? <> · <span className="font-bold text-[var(--c-warn)]">{tr("{a} a year to save", { a: totals(R.atStake) })}</span></> : null}
         {ch.length ? <> · {ch.map(([c, v]) => tr("{p}% since last month", { p: (v > 0 ? "+" : "") + v })).join(" · ")}</> : null}</div>
-      {!R.count && R.subs.length ? <p className={"mt-2 text-[13px] " + U.muted} data-testid="overpay-clean">{tr("No trials, price rises or overlaps right now.")}</p> : null}
-      {!R.subs.length && !R.count ? <p className={"mt-2 text-[13px] " + U.muted} data-testid="overpay-empty">{tr("Nothing yet. It reads your payments as they come in — add a Gmail export below to look back 12 months.")}</p> : null}
+      {!R.count && SL.count ? <p className={"mt-2 text-[13px] " + U.muted} data-testid="overpay-clean">{tr("No trials, price rises or overlaps right now.")}</p> : null}
+      {!SL.count && !R.count ? <p className={"mt-2 text-[13px] " + U.muted} data-testid="overpay-empty">{tr("Nothing yet. It reads your payments as they come in — add a Gmail export below to look back 12 months.")}</p> : null}
       {sections.map(([title, list]) => (
         <div key={title} className="mt-3" data-testid="overpay-section">
           <div className={U.label + " mb-1"}>{tr(title)}</div>
           {list.map((f) => <Row key={f.id} f={f} open={open === f.id} toggle={() => setOpen(open === f.id ? "" : f.id)} act={act} />)}
         </div>))}
       {locked ? <button className="w-full min-h-[48px] text-start mt-3 flex items-center gap-2 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] px-3.5 hover:border-[var(--c-acc)]" onClick={openPlan} data-testid="overpay-locked"><Crown size={15} className="text-[var(--c-acc-2)] shrink-0" /><b className="font-extrabold">{locked === 1 ? tr("1 more finding") : tr("{n} more findings", { n: locked })}</b><span className={U.tag("blue") + " ms-auto"}>Pro</span></button> : null}
-      {R.subs.length ? <div className="mt-3">
-        <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscriptions")} ({R.subs.length})<ChevronDown size={13} style={{ transform: all ? "rotate(180deg)" : "" }} /></button>
-        {all ? R.subs.map((s) => (
-          <div key={s.id} className="flex items-center gap-3 py-2 border-t border-[var(--c-ln)]" data-testid="overpay-sub">
-            <div className="flex-1 min-w-0"><b className="block text-[14px] font-extrabold" dir="auto">{s.name}</b><div className={"text-[12.5px] " + U.muted}>{tr("Since {d}", { d: s.since })} · {tr("next {d}", { d: s.next })}</div></div>
-            <span className="tabular-nums font-bold text-[13px] text-end">{money(s.amount, s.currency)} <span className={"font-normal " + U.muted}>{tr(CAD[s.cadence])}</span></span>
-            {s.src && s.src.link ? <button className="w-11 h-11 shrink-0 grid place-items-center rounded-[12px] text-[var(--c-acc)]" onClick={() => openLink(s.name, s.src.link)} aria-label={tr("Open the email")}><ExternalLink size={14} /></button> : null}
+      {SL.count ? <div className="mt-3" data-testid="subs-list">
+        <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscriptions")} ({SL.count}) · {totals(SL.perMonth)} {tr("a month")}<ChevronDown size={13} style={{ transform: all ? "rotate(180deg)" : "" }} /></button>
+        {all ? SL.lines.map((l) => (
+          <div key={l.key} className="border-t border-[var(--c-ln)]" data-testid="overpay-sub" data-from={l.from}>
+            <button className="w-full flex items-center gap-3 py-2 min-h-[52px] text-start" onClick={() => setSubOpen(subOpen === l.key ? "" : l.key)} data-testid="sub-row">
+              <div className="flex-1 min-w-0"><b className="block text-[14px] font-extrabold truncate" dir="auto">{l.name}</b>
+                <div className={"text-[12.5px] " + U.muted} data-testid="sub-from">{tr(SOURCE_LABEL[l.from])}{l.next ? " · " + tr("next {d}", { d: l.next }) : ""}{l.back ? " · " + tr("charged again after you cancelled") : ""}</div></div>
+              <span className="tabular-nums font-bold text-[13px] text-end shrink-0">{money(l.amount, l.currency)} <span className={"font-normal " + U.muted}>{tr(CAD[l.cadence] || "a month")}</span></span>
+            </button>
+            {subOpen === l.key ? <div className="pb-3 space-y-2" data-testid="sub-detail">
+              <div className="text-[13px]"><span className={U.muted}>{tr("Where from")}: </span><b data-testid="sub-sources">{l.sources.map((k) => tr(SOURCE_LABEL[k])).join(" · ")}</b></div>
+              <div className="text-[13px]"><span className={U.muted}>{tr("Paid in Money")}: </span><b>{paidThisMonth(l, loadLedger()) ? tr("yes, this month") : tr("not yet this month")}</b></div>
+              {l.since ? <div className={"text-[12.5px] " + U.muted}>{tr("Since {d}", { d: l.since })}</div> : null}
+              <div className="flex flex-wrap gap-2">
+                {l.lifeId ? <button className={U.btnS} onClick={() => { try { window.dispatchEvent(new CustomEvent("attune-open", { detail: { mode: "life" } })); } catch (e) {} }} data-testid="sub-open-life">{tr("Open in People & plans")}</button> : null}
+                <button className={U.btnS} onClick={() => cancelIt(l)} data-testid="sub-cancel">{tr("I cancelled it")}</button>
+              </div>
+            </div> : null}
           </div>)) : null}
       </div> : null}
       {/* where it looks */}

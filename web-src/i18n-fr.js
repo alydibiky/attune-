@@ -15326,4 +15326,13 @@ export const FR = {
   "Nothing about {x} in Money yet.": "Rien sur {x} dans Argent pour l'instant.",
   "+ Add a payment": "+ Ajouter un paiement",
   "Search Mind": "Chercher dans Mind",
+  "Ended — everywhere": "Terminé — partout",
+  "charged again after you cancelled": "débité à nouveau après l'annulation",
+  "Where from": "Provenance",
+  "Paid in Money": "Payé dans Argent",
+  "yes, this month": "oui, ce mois-ci",
+  "not yet this month": "pas encore ce mois-ci",
+  "Open in People & plans": "Ouvrir dans Personnes et projets",
+  "You told me": "Vous me l'avez dit",
+  "Gmail receipt": "Reçu Gmail",
 };

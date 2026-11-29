@@ -15325,4 +15325,13 @@ export const JA = {
   "Nothing about {x} in Money yet.": "お金にはまだ {x} についての記録がありません。",
   "+ Add a payment": "+ 支払いを追加",
   "Search Mind": "Mind で検索",
+  "Ended — everywhere": "終了 — すべての場所で",
+  "charged again after you cancelled": "解約後にまた請求された",
+  "Where from": "どこから",
+  "Paid in Money": "お金で支払い済み",
+  "yes, this month": "はい、今月",
+  "not yet this month": "今月はまだ",
+  "Open in People & plans": "人と予定で開く",
+  "You told me": "あなたが教えてくれた",
+  "Gmail receipt": "Gmail の領収書",
 };

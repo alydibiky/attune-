@@ -10,6 +10,8 @@ import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fe
 import { myMoneyIntent, catAsked, answerMyMoney, spanOf, spanWords } from "./myledger.js";
 import { payee } from "./askguard.js";   // v10.9.13 D3A
 import { frontOf } from "./askwords.js";
+import { subsList, SOURCE_LABEL, loadSubs } from "./subslist.js";   // v10.9.13 D6A
+import { overpayCheck } from "./overpay.js";
 import { isFirstName } from "./entities.js";
 import { egyToEnglish } from "./egyask.js";   // v10.9.9 A2
 import { tr, getLang } from "./i18n.js";
@@ -225,23 +227,18 @@ const SUBS_Q = /\b(?:my|the|all)\s+(?:monthly\s+)?subscriptions\b|\bwhat (?:am i
 const SUB_CAT = /^(?:subs|subscriptions?|اشتراكات)$/i;
 // (v10.9.9 A2: "NETFLIX.COM" in Money and "Netflix" in People & plans were two subscriptions — one key per brand)
 const brandKey = (x) => fold(String(x || "")).replace(/\.(?:com|net|eg|io|co)\b/g, " ").replace(/[^\p{L}\p{N} ]+/gu, " ").trim().split(/\s+/)[0] || "";
+// v10.9.13 D6A: the ONE subscriptions list (subslist.js) — what you told Attune + Money + receipts + messages, one line each, per currency
 function subs(q, s, now) {
-  const out = [], seen = new Set(), today = iso(now);
-  for (const c of ((s.life && s.life.items) || [])) if (c && c.kind === "subscription" && !c.del && !c.ended) {
-    const k = brandKey(c.title || c.person || ""); if (seen.has(k)) continue; seen.add(k);
-    out.push({ name: c.title || c.person || "?", monthly: c.every === "year" ? c.amount / 12 : c.every === "week" ? c.amount * 52 / 12 : c.amount, cur: c.currency || "", src: "life" }); }
-  // Money: what was paid as a subscription in the last two months and is not in People & plans already
-  const L = s.ledger || {}, from = iso(now - 62 * DAY);
-  for (const t of (L.txns || [])) if (t && t.type === "expense" && t.date >= from && t.date <= today && (SUB_CAT.test(String(t.cat || "")) || /netflix|spotify|shahid|anghami|icloud|youtube premium|chatgpt|disney|osn|starzplay|watch ?it|google one|apple (?:music|one|tv)/i.test(String(t.note || "")))) {
-    const k = brandKey(t.note || t.cat); if (!k || seen.has(k)) continue; seen.add(k);
-    out.push({ name: t.note || t.cat, monthly: Number(t.amount) || 0, cur: t.currency || "", src: "money" }); }
+  let list = null;
+  try { list = s.subs || subsList({ life: s.life, R: overpayCheck({ ledger: s.ledger, now }), ledger: s.ledger, cancelled: s.cancelled || {}, now }); } catch (e) { list = { lines: [], perMonth: {} }; }
+  const out = list.lines;
   if (!out.length) return { kind: "subs", t: "I don't see any subscriptions yet — add one in People & plans (“Netflix 200 a month”) and I'll keep track.", en: "I don't see any subscriptions yet — add one in People & plans (“Netflix 200 a month”) and I'll keep track.", ar: "مش شايف اشتراكات لسه — ضيف واحد في الناس والالتزامات («نتفليكس 200 كل شهر») وأنا أتابعه.", open: "life", sources: ["life", "money"] };
-  out.sort((a, b) => b.monthly - a.monthly);
-  const cur = out[0].cur, total = Math.round(out.reduce((a, x) => a + (x.cur === cur ? x.monthly : 0), 0));
-  return { kind: "subs", t: pl(out.length, "1 subscription · about {m} a month ({y} a year). Biggest: {b}.", "{n} subscriptions · about {m} a month ({y} a year). Biggest: {b}."), v: { n: out.length, m: num(total) + " " + cur, y: num(total * 12), b: out[0].name },
-    en: `${out.length} subscription${out.length === 1 ? "" : "s"} · about ${num(total)} ${cur} a month (${num(total * 12)} a year). Biggest: ${out[0].name}.`,
-    ar: `${out.length === 1 ? "اشتراك واحد" : out.length === 2 ? "اشتراكين" : out.length <= 10 ? out.length + " اشتراكات" : out.length + " اشتراك"} · حوالي ${num(total)} ${cur} في الشهر (${num(total * 12)} في السنة). أكبرهم: ${out[0].name}.`,
-    rows: out.slice(0, 12).map((x) => [x.name, num(Math.round(x.monthly)) + " " + x.cur + " / month"]), open: out[0].src, sources: [...new Set(out.map((x) => x.src))] };
+  const per = Object.entries(list.perMonth), m = per.map(([c, v]) => num(Math.round(v)) + " " + c).join(" + "), y = per.map(([c, v]) => num(Math.round(v * 12)) + " " + c).join(" + ");
+  const SRC = { told: "life", money: "money", receipt: "guardian", message: "guardian" };
+  return { kind: "subs", t: pl(out.length, "1 subscription · about {m} a month ({y} a year). Biggest: {b}.", "{n} subscriptions · about {m} a month ({y} a year). Biggest: {b}."), v: { n: out.length, m, y, b: out[0].name },
+    en: `${out.length} subscription${out.length === 1 ? "" : "s"} · about ${m} a month (${y} a year). Biggest: ${out[0].name}.`,
+    ar: `${out.length === 1 ? "اشتراك واحد" : out.length === 2 ? "اشتراكين" : out.length <= 10 ? out.length + " اشتراكات" : out.length + " اشتراك"} · حوالي ${m} في الشهر (${y} في السنة). أكبرهم: ${out[0].name}.`,
+    rows: out.slice(0, 12).map((x) => [x.name, num(Math.round(x.perMonth)) + " " + x.currency + " / month · " + tr(SOURCE_LABEL[x.from])]), open: "guardian", sources: [...new Set(out.flatMap((x) => x.sources.map((k) => SRC[k])))] };
 }
 // v10.9.8 (the walk-through's HARD run): direction marks a phone adds and doubled spaces never change the question ("owes  me")
 const clean = (q) => String(q || "").replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\u061c]/g, "").replace(/[ \t]+/g, " ").trim()
@@ -594,6 +591,7 @@ export function loadStores(ls = typeof localStorage !== "undefined" ? localStora
     ledger: lazy("ledger", () => j("ledger.v3", null)), life: lazy("life", () => j("attune:life:v1", { items: [] })),
     care: lazy("care", () => j("attune:care:v1", { members: [], meds: [], labs: [], taken: {} })), radar: lazy("radar", () => j("attune:radar:v1", { items: [] })),
     notes: lazy("notes", () => { try { const N = typeof window !== "undefined" && window.AttuneNative; return N && N.recallNotes ? JSON.parse(recallRaw(N) || "[]") : []; } catch (e) { return []; } }),
+    subs: lazy("subs", () => { try { return loadSubs({ store: ls }); } catch (e) { return null; } }),   // v10.9.13 D6A
     fit: lazy("fit", () => j("attune:fit:v1", { days: {} })), family: lazy("family", () => j("attune:family:v1", null)),
     reminders: lazy("reminders", () => { const rem = j("attune:reminders:v1", []); return Array.isArray(rem) ? rem : (rem && rem.items) || []; }),
     memory: lazy("memory", () => { const memKey = ls ? Object.keys(ls).find((k) => /^attune:memory:v\d+$/.test(k)) : null; const mem = memKey ? j(memKey, []) : []; return Array.isArray(mem) ? mem : (mem && (mem.records || mem.items)) || []; }),

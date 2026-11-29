@@ -15317,4 +15317,13 @@ export const ARB = {
   "Nothing about {x} in Money yet.": "لا يوجد شيء عن {x} في المال بعد.",
   "+ Add a payment": "+ أضف دفعة",
   "Search Mind": "ابحث في Mind",
+  "Ended — everywhere": "انتهى — في كل مكان",
+  "charged again after you cancelled": "خُصم مرة أخرى بعد إلغائه",
+  "Where from": "المصدر",
+  "Paid in Money": "مدفوع في المال",
+  "yes, this month": "نعم، هذا الشهر",
+  "not yet this month": "ليس بعد هذا الشهر",
+  "Open in People & plans": "افتحه في الأشخاص والالتزامات",
+  "You told me": "أخبرتني بذلك",
+  "Gmail receipt": "إيصال Gmail",
 };

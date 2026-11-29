@@ -15326,4 +15326,13 @@ export const TRK = {
   "Nothing about {x} in Money yet.": "Para'da henüz {x} hakkında bir şey yok.",
   "+ Add a payment": "+ Ödeme ekle",
   "Search Mind": "Mind'da ara",
+  "Ended — everywhere": "Bitti — her yerde",
+  "charged again after you cancelled": "iptalden sonra yine ücret alındı",
+  "Where from": "Nereden",
+  "Paid in Money": "Para'da ödendi",
+  "yes, this month": "evet, bu ay",
+  "not yet this month": "bu ay henüz değil",
+  "Open in People & plans": "Kişiler ve planlar'da aç",
+  "You told me": "Bana söyledin",
+  "Gmail receipt": "Gmail makbuzu",
 };

@@ -15325,4 +15325,13 @@ export const TH = {
   "Nothing about {x} in Money yet.": "ยังไม่มีอะไรเกี่ยวกับ {x} ในเงิน",
   "+ Add a payment": "+ เพิ่มการจ่ายเงิน",
   "Search Mind": "ค้นหาใน Mind",
+  "Ended — everywhere": "ยกเลิกแล้ว — ทุกที่",
+  "charged again after you cancelled": "ถูกตัดเงินอีกหลังจากยกเลิก",
+  "Where from": "มาจากไหน",
+  "Paid in Money": "จ่ายแล้วในเงิน",
+  "yes, this month": "ใช่ เดือนนี้",
+  "not yet this month": "เดือนนี้ยังไม่จ่าย",
+  "Open in People & plans": "เปิดในคนและแผน",
+  "You told me": "คุณบอกฉันเอง",
+  "Gmail receipt": "ใบเสร็จ Gmail",
 };

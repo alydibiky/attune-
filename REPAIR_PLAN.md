@@ -8,7 +8,7 @@ Page with the evidence, the scoreboard and Ali's decisions D1–D6: https://clau
 - D4A: Settings › Make a test pack (anonymised on the phone, shared once).
 - D5A: keep Glass; drop card shadows on phones only if the health line shows stutters.
 - D6A: one subscriptions list, each line says where it came from.
-Visible ones (D2 D3 D4 D6) wait for the combined "what I understood" OK (MOCKUPS.md rule).
+Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (see below).
 
 ## The five root causes (measured 28 Nov by 4 code audits + a page-by-page walk-through)
 1. The same question is answered in many places: advert 7 files, amount 8, merchant 7, dates 10, ~35 deciders per Chat sentence, Chat ≠ Home chain.
@@ -18,7 +18,10 @@ Visible ones (D2 D3 D4 D6) wait for the combined "what I understood" OK (MOCKUPS
 5. Wide app, one 13,400-line App component: any write re-mounts every kept page (660–1,670 ms opens).
 
 ## Phases (no new features until the scoreboard is green; fix the shared module, never the screen)
-- [ ] P0 freeze + real data: Ali's test pack (D4), a sentence bank from his chats + every handoff mistake, tests through the real path with prewarm on at phone speed.
+- [~] P0 freeze + real data: Ali's test pack (D4) — BUILT v10.9.13: Settings › Make a test pack (testpack.js: names → Person N, digits → ••••,
+  emails → a1@x, codes left out, on the device, shared once), tests/pack/run.mjs checks every message against tests/pack/expect.json
+  (Ali's marks) — WAITING for Ali's first pack. OPEN: the sentence bank through the real Chat / Home path (the D3 work showed why: Chat's
+  old money table answered before the shared reader — fixed for named things; P2 makes one router), prewarm on at phone speed.
 - [~] P1 one money core — PART 1 DONE (28 Nov, v10.9.12): adverts.js (one advert / "money moved" decision, 7 private lists merged; every
   reader imports it) · dedupe.js (samePayment / samePayee across scripts, family names, branches, accounts, currencies; txnCurrency) used by
   paylog inbox + alreadyIn, autopilot.inLedger, guardian "charged twice", overpay · paytext fixes the generators found (a time glued to the
@@ -31,11 +34,11 @@ Visible ones (D2 D3 D4 D6) wait for the combined "what I understood" OK (MOCKUPS
   a transfer between your accounts (needs a transfer entry — P3); lifeask's money sums per currency (merged into myledger in P2);
   accounts.js (a bank SMS / card last4 → its Money account).
 - [ ] P1 (rest): services.js (one list), accounts.js, moneyread.js (one record per message for the remaining readers: notifmind amountIn, gmail isPaymentEmail, firstmin SMS part), the old copies deleted.
-- [ ] P2 one router for Chat / Home / voice (priority table), one "my data" parser, "nothing about X" answers (D3), one vocabulary per language, model picks kept only after confirmation; balance / next salary / cancel a reminder / "with Omar".
-- [ ] P3 one fact one place: debts / subscriptions / repeats read by every page (D6); "paid me back" lowers the debt; "half"; "on Tuesday" = once.
+- [ ] P2 one router for Chat / Home / voice (priority table), one "my data" parser, ("nothing about X" answers — D3 BUILT v10.9.13: lifeask.askedThing + nothingAbout, askwords.frontOf, tests/nothing/gen.mjs 10,000 HARD 100 %), one vocabulary per language, model picks kept only after confirmation; balance / next salary / cancel a reminder / "with Omar".
+- [ ] P3 one fact one place: debts / repeats read by every page (subscriptions — D6 BUILT v10.9.13: subslist.js, read by the Guardian, Follow-ups / week, Chat; tests/subslist/gen.mjs 10,000 HARD 100 %); "paid me back" lowers the debt; "half"; "on Tuesday" = once.
 - [ ] P4 phone reliability: Engine lease (one owner, background AI only charging + idle, one job at a time); PayListener off the main thread; RecallLog pruned; FGS rules (START_NOT_STICKY, onTimeout); onRenderProcessGone everywhere; a daily on-phone health line.
 - [ ] P5 speed: per-page stale keys (no re-mount on unrelated writes), Mind index / mineTerms / brainFacts out of the first render and split, long lists windowed, attune.jsx split, Arabic file only in Arabic, look tuned (D5).
-- [ ] P6 finish every page in the launch scope (D2) with one checklist at 390 / foldable / 1366, EN + Egyptian.
+- [ ] P6 finish every page in the launch scope (D2 BUILT v10.9.13: the menu = the 9 core pages + More (early)) with one checklist at 390 / foldable / 1366, EN + Egyptian.
 - [ ] P7 Ali's week of normal use with 0 wrong money entries / answers; the Play closed test (D1).
 
 ## Already fixed 28 Nov (v10.9.10)

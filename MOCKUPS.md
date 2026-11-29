@@ -117,3 +117,9 @@ redesign, a new card or flow, colours, layout, or the order of things. Objective
   scope, the "nothing found" answer, real data in the tests, Glass on a phone, one subscriptions list) — https://claude.ai/artifact/BkAo2My6XLuggJonNLnfeN
 - 28 Nov 2026: Ali picked **D1A D2A D3A D4A D5A D6A** (all the recommended ones, no notes) → combined page with "what I understood"
   (OK-D2 OK-D3 OK-D4 OK-D6; D5A needs no build unless the phone's health line shows stutters; D1A is the schedule) — docs/mockups/repair-combined.html → https://claude.ai/artifact/9Aa9taY8THPaPRPuKuoxXr (waiting for his OK)
+- 29 Nov 2026: Ali said **OK-D2 OK-D3 OK-D4 OK-D6** ("and continue with the rest") → built in v10.9.13, each as the combined page shows,
+  phone + foldable + computer, 20 languages: D4 Settings › Make a test pack (testpack.js, tests/e2e_v10913pack.py), D2 the 9 core pages +
+  More (early) (early-ui.jsx, tests/e2e_v10913core.py), D3 "Nothing about X in Money yet." + Add a payment · Search Mind (lifeask
+  askedThing / nothingAbout, nothing-ui.js, tests/e2e_v10913nothing.py), D6 one subscriptions list (subslist.js, tests/e2e_v10913subs.py).
+  Differences from the mock-ups: D2 — the radar page is now titled "Dates & papers" too (the menu and the page say the same); D6 — a
+  subscription you cancelled comes back, marked "charged again after you cancelled", if a new charge arrives.
