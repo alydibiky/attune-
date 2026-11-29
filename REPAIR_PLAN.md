@@ -20,7 +20,13 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
 ## Phases (no new features until the scoreboard is green; fix the shared module, never the screen)
 - [~] P0 freeze + real data: Ali's test pack (D4) — BUILT v10.9.13: Settings › Make a test pack (testpack.js: names → Person N, digits → ••••,
   emails → a1@x, codes left out, on the device, shared once), tests/pack/run.mjs checks every message against tests/pack/expect.json
-  (Ali's marks) — WAITING for Ali's first pack. OPEN: the sentence bank through the real Chat / Home path (the D3 work showed why: Chat's
+  (Ali's marks) — WAITING for Ali's first pack. SENTENCE BANK BUILT 29 Nov: tests/e2e_v10913bank.py types tests/bank/sentences.mjs (46) into
+  the REAL Chat at 390 + 1366 (orders: taps the card's button as a person would) → tests/bank/out-<w>.md. First honest result: 35 / 46 at
+  both sizes. Wrong in the app (→ P2/P3): "how much money do I have left" (month spending, not the balance) · "when is my next salary"
+  (what came in) · "how much do I owe in total" ("You owe in nothing") · "do I owe anyone" (lists Netflix) · "lunch 150 with omar", "add
+  milk", "3atet Sara 1500", "cancel the dentist reminder" (go to the model — nothing done) · "lunch with Ahmed 450, he owes me half" (owes 450,
+  no expense) · "car wash 700 on Tuesday" (every Tuesday). To check: "my passport expires on 1 March 2027" (Watch it → not in Dates & papers
+  yet — the test's tap or the app). Bank mistakes fixed openly: food last week = 420 (the 24th is this week). Before: OPEN: the sentence bank through the real Chat / Home path (the D3 work showed why: Chat's
   old money table answered before the shared reader — fixed for named things; P2 makes one router), prewarm on at phone speed.
 - [~] P1 one money core — PART 1 DONE (28 Nov, v10.9.12): adverts.js (one advert / "money moved" decision, 7 private lists merged; every
   reader imports it) · dedupe.js (samePayment / samePayee across scripts, family names, branches, accounts, currencies; txnCurrency) used by
