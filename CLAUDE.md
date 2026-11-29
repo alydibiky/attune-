@@ -34,6 +34,18 @@
 - Playwright in cloud sessions: `PYTHONPATH=tests/pwshim:tests` (run_all.sh sets it).
 
 ## Ali's standing rules
+- **TEACH WHILE BUILDING (Ali, 29 Nov 2026: "Attune still has a problem that it does not teach while doing its tasks")** — Ali is
+  not a developer and wants to learn from every change. A feature or fix is NOT finished until its lesson is written. Before telling
+  Ali that an APK is ready (or ending a session that changed code), add one lesson per finished feature / fix to his doc
+  **"Learn While Building: Code & Security Guide"** (https://claude.ai/artifact/4G5eYQbKKbCV8ZXmRbzx9T). Each lesson has:
+  1. **What we built and why**, in 2–4 very simple sentences (an everyday analogy first, then the real explanation);
+  2. **The key code** — a short snippet (≤ 15 lines) with a plain-language note on what each important line does;
+  3. **The security / safety part** — what could go wrong (data, privacy, permissions, money) and how this change protects it;
+  4. **How it looks** — a screenshot of the screen, or a simple diagram of how the parts connect;
+  5. **A small practice task** he can try himself (Claude checks his attempt next time);
+  6. technical terms in English **and** Egyptian Arabic (e.g. function / دالة), no jargon without its meaning.
+  Also explain each step simply in the chat while working (what you are about to change and why, in 1–2 lines), not only at the end.
+  If the doc can't be reached in a session, write the lesson into `LESSONS_PENDING.md` in the repo and copy it into the doc next time.
 - **Every improvement on BOTH devices, phone AND computer, in the same change (Ali, 17 Nov 2026: "from now on while we improve something
   make sure it's improved on both devices")** — measure / test it at a phone size and a computer size before saying it is done.
 - **The app is NARROWED (Ali, 17 Nov 2026: "we removed a lot of features … we narrowed the app and made it more focused on the existing
