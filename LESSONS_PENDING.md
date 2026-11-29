@@ -215,3 +215,24 @@ stores it reads, so an edit like 500 → 600 (same length) is still seen.
 **Practice task.** Why does the memo `clear()` itself when it has more than 20,000 entries? (Hint: the phone's memory.)
 
 Terms: memoize / حفظ النتيجة · cache / ذاكرة مؤقتة · fingerprint (hash) / بصمة.
+
+---
+
+## Lesson 9 — The order of checks matters (a password stays where you asked)
+
+**What we built and why.** Like a receptionist who must check "is this a private matter?" before sending a visitor to the general desk:
+after we joined the routers, the computer Home started sending "what's my discord password?" to Chat. A password must be answered right
+where you asked, with the account card (hidden until you tap Show), never passed on. The full test run caught it.
+
+**The key code** (`web-src/desk-ui.jsx`):
+```js
+let isPw = false; try { isPw = !!PWS.pwAsk(t, PWS.loadPw()); } catch (e) { isPw = false; }
+if (cmd && cmd.api && !isPw) { /* only now the shared router decides */ }
+```
+
+**Security / safety.** Passwords never go to the AI model or into a chat's history; checking for them FIRST keeps that true on every screen.
+A test now fails if this order ever changes.
+
+**Practice task.** On the computer, type "what's my discord password?" on Home: the card should show there, with the password hidden.
+
+Terms: order of checks / ترتيب الفحص · password / كلمة السر · privacy / الخصوصية.
