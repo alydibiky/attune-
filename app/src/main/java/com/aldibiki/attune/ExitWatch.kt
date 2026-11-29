@@ -44,6 +44,30 @@ object ExitWatch {
 
     fun clearLast() { last = null }
 
+    /** REPAIR P4 — the daily health line: once a day, ONE line in the Engine log with the last 24 hours (crashes, "not responding",
+     *  out of memory, stopped in the background), whether the notification reader is connected and whether Android may stop Attune to
+     *  save battery — so a phone log says in one line how the day went. */
+    fun daily(ctx: Context) {
+        try {
+            val prefs = ctx.getSharedPreferences("attune", Context.MODE_PRIVATE)
+            val day = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(Date())
+            if (prefs.getString("health_day", "") == day) return
+            prefs.edit().putString("health_day", day).apply()
+            val since = System.currentTimeMillis() - 24 * 3600_000L
+            var crash = 0; var anr = 0; var mem = 0; var bg = 0
+            if (Build.VERSION.SDK_INT >= 30) {
+                val am = ctx.getSystemService(ActivityManager::class.java)
+                for (e in am?.getHistoricalProcessExitReasons(ctx.packageName, 0, 32).orEmpty()) { if (e.timestamp < since) continue
+                    when (e.reason) { ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE -> crash++; ApplicationExitInfo.REASON_ANR -> anr++
+                        ApplicationExitInfo.REASON_LOW_MEMORY -> mem++; else -> if (e.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) bg++ } }
+            }
+            val listener = PayListener.live != null
+            val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+            val battery = try { if (pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true) "never stopped for battery" else "Android may stop it to save battery" } catch (e: Exception) { "?" }
+            File(ctx.filesDir, "engine.log").appendText("\nHealth $day (last 24 h): crashes $crash · not responding $anr · out of memory $mem · ended in the background $bg · notification reader " + (if (listener) "connected" else "NOT connected") + " · $battery\n")
+        } catch (e: Exception) {}
+    }
+
     fun check(ctx: Context) {
         if (Build.VERSION.SDK_INT < 30) return
         try {

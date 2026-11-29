@@ -154,7 +154,8 @@ class MindBgJob : android.app.job.JobService() {
     @Volatile private var worker: Thread? = null
     override fun onStartJob(params: android.app.job.JobParameters): Boolean {
         stop.set(false)
-        worker = Thread { Engine.inUse.incrementAndGet(); try { MindBg.run(applicationContext, stop) } catch (e: Throwable) {} finally { Engine.inUse.decrementAndGet(); try { jobFinished(params, false) } catch (e: Throwable) {} } }.also { it.start() }
+        worker = Thread { if (!Engine.tryLeaseBg()) { try { jobFinished(params, false) } catch (e: Throwable) {}; return@Thread }   // REPAIR P4: another background job has the model
+            Engine.inUse.incrementAndGet(); try { MindBg.run(applicationContext, stop) } catch (e: Throwable) {} finally { Engine.inUse.decrementAndGet(); Engine.releaseBg(); try { jobFinished(params, false) } catch (e: Throwable) {} } }.also { it.start() }
         return true
     }
     override fun onStopJob(params: android.app.job.JobParameters): Boolean { stop.set(true); try { worker?.interrupt() } catch (e: Throwable) {}; return true }

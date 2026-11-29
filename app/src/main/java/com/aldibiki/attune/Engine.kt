@@ -24,6 +24,11 @@ object Engine {
         private set
     /** v10.9.10: background AI jobs (MindBg, AiNight) using the model right now — MainActivity's 4-minute release waits for them. */
     val inUse = java.util.concurrent.atomic.AtomicInteger(0)
+    /** REPAIR P4 — the background lease: ONE background AI job at a time (AiNight, MindBg each took the model alone; both at once on a
+     *  phone was two jobs fighting for memory). A job that cannot take it does nothing now — its next run comes. */
+    private val bgLease = java.util.concurrent.atomic.AtomicBoolean(false)
+    fun tryLeaseBg(): Boolean = bgLease.compareAndSet(false, true)
+    fun releaseBg() { bgLease.set(false) }
     @Volatile var error: String? = null
         private set
     @Volatile var modelId: String? = null

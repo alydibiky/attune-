@@ -303,8 +303,12 @@ class BookIngestService : Service() {
             if (Build.VERSION.SDK_INT >= 34) startForeground(41, note("Reading your books…"), ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC) else startForeground(41, note("Reading your books…"))
         } catch (e: Exception) { stopSelf(); return START_NOT_STICKY }
         if (!running) { running = true; Thread({ loop() }, "attune-books").apply { priority = Thread.MIN_PRIORITY; start() } }
-        return START_STICKY
+        // REPAIR P4: never restarted by itself — the queue is kept in the database and the next open carries on from the saved page
+        return START_NOT_STICKY
     }
+    // REPAIR P4 (Android 14+: a dataSync service that runs too long is told to stop — it must, or the app is killed with an error)
+    override fun onTimeout(startId: Int) { running = false; try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (e: Exception) {}; stopSelf() }
+    override fun onTimeout(startId: Int, fgsType: Int) { running = false; try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (e: Exception) {}; stopSelf() }
     private fun note(text: String): Notification {
         val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, "books") else @Suppress("DEPRECATION") Notification.Builder(this)
         return b.setSmallIcon(android.R.drawable.ic_menu_agenda).setContentTitle("Attune · Library").setContentText(text).setOngoing(true).build()

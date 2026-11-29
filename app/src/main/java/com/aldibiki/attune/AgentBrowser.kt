@@ -202,6 +202,13 @@ class AgentBrowser : Activity() {
         CookieManager.getInstance().setAcceptThirdPartyCookies(web, true)   // the person's own sign-in on that site
         web.addJavascriptInterface(Host(), "AttuneAgentHost")
         web.webViewClient = object : WebViewClient() {
+            // REPAIR P4: when Android kills this page's process (low memory), only this view goes — never the whole app (returning false = crash)
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                try { (view.parent as? android.view.ViewGroup)?.removeView(view) } catch (e: Exception) {}
+                try { view.destroy() } catch (e: Exception) {}
+                try { finish() } catch (e: Exception) {}
+                return true
+            }
             override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): WebResourceResponse? {
                 if (Prefs.airGapNow) {
                     NetLog.add(req.url.toString(), "agent page", blocked = true)

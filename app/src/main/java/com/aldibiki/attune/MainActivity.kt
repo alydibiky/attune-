@@ -226,7 +226,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ExitWatch.check(this)   // v6.29: why did the app end last time? (engine log + a one-time note on the page)
+        ExitWatch.check(this); ExitWatch.daily(this)   // REPAIR P4: + the daily health line · v6.29: why did the app end last time? (engine log + a one-time note on the page)
         try { Reminders.purgeLegacy(this) } catch (e: Exception) { }   // v9.5: the old Fit "Log your dinner" alarms, gone for good
         Referrer.fetchOnce(this)   // v8.7: a friend's referral code from the Play link (once, on the phone)
         // v6.28 (Ali: "sometimes the app crashes"): an unexpected error on a BACKGROUND thread (a web search, a file being read, a

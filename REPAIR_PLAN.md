@@ -64,7 +64,14 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
   (doit repay, tested) · "half" / "split it" / «عليه النص» = the whole spent + the share owed (life.splitOf) · "on Tuesday" once, "every
   Tuesday" / "on Tuesdays" a repeat for any thing. tests/unit/v10914debts.test.mjs; "who owes me" with closed + deleted debts added to
   tests/bank10k/gen.mjs (100 %, seeds 1 4 7) — it found «ليا فلوس عند مين» and "people" read as a name.
-- [ ] P4 phone reliability: Engine lease (one owner, background AI only charging + idle, one job at a time); PayListener off the main thread; RecallLog pruned; FGS rules (START_NOT_STICKY, onTimeout); onRenderProcessGone everywhere; a daily on-phone health line.
+- [x] P4 phone reliability — DONE 29 Nov (v10.9.14; to check on Ali's phone): the background lease (Engine.tryLeaseBg — ONE background AI
+  job at a time: AiNight and MindBg each took the model alone; the screen's own use and the 4-minute release were already counted by
+  Engine.inUse) · PayListener: every notification handled on ONE worker thread (Recall, chats, auto-replies, rules, the money queue ran on
+  the main thread) · RecallLog pruned: 90 days (as the app says) and at most 20,000 messages · services: BookIngestService not sticky +
+  onTimeout (Android 14+ dataSync limit), WakeService not sticky (Android 14+ never lets the mic start from the background; MainActivity
+  starts it again) · onRenderProcessGone on every WebView (HeadlessRead, NativeBridge's, QuickBox, AgentBrowser — returning false closed
+  the whole app) · the daily health line in the Engine log (ExitWatch.daily: crashes · not responding · out of memory · background ends ·
+  the notification reader · battery). Compiled by the APK build; needs Ali's phone to confirm.
 - [ ] P5 speed: per-page stale keys (no re-mount on unrelated writes), Mind index / mineTerms / brainFacts out of the first render and split, long lists windowed, attune.jsx split, Arabic file only in Arabic, look tuned (D5).
 - [ ] P6 finish every page in the launch scope (D2 BUILT v10.9.13: the menu = the 9 core pages + More (early)) with one checklist at 390 / foldable / 1366, EN + Egyptian.
 - [ ] P7 Ali's week of normal use with 0 wrong money entries / answers; the Play closed test (D1).

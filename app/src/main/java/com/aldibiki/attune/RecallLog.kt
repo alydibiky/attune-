@@ -84,7 +84,17 @@ object RecallLog {
         val row = JSONObject().put("id", sbn.packageName + ":" + sbn.postTime + ":" + key.hashCode()).put("pkg", sbn.packageName)
             .put("app", app).put("title", title.take(200)).put("text", text.take(2000)).put("ts", sbn.postTime)
         try { ChatInbox.parts(sbn)?.let { c -> row.put("who", c.optString("who").take(80)).put("convo", c.optString("convo").take(80)).put("grp", c.optBoolean("group")) } } catch (e: Exception) { }
-        put(open(ctx), row)
+        val w = open(ctx)
+        put(w, row)
+        prune(w)
+    }
+    // REPAIR P4 (the Android audit: the database only ever grew): Recall keeps 90 days, as the app says, and never more than 20,000
+    // messages — checked at most every 6 hours, on the notifications' own worker thread
+    @Volatile private var prunedAt = 0L
+    private fun prune(w: SQLiteDatabase) {
+        val now = System.currentTimeMillis(); if (now - prunedAt < 6 * 3600_000L) return; prunedAt = now
+        try { w.delete("notes", "ts < ?", arrayOf((now - 90L * 24 * 3600_000L).toString())) } catch (e: Exception) { }
+        try { w.execSQL("DELETE FROM notes WHERE id IN (SELECT id FROM notes ORDER BY ts DESC LIMIT -1 OFFSET 20000)") } catch (e: Exception) { }
     }
 
     /** The newest ones (what the Recall page lists and searches first). */

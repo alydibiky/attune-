@@ -73,11 +73,17 @@ class PayListener : NotificationListenerService() {
         try { if (android.os.Build.VERSION.SDK_INT >= 24) NotificationListenerService.requestRebind(ComponentName(this, PayListener::class.java)) } catch (e: Exception) { }
     }
 
+    // REPAIR P4 (the Android audit: every notification ran Recall, the chat inbox, auto-replies, rules and the money queue on the MAIN
+    // thread — on a busy phone, the stutters and the "Attune isn't responding" of 28 Nov): one worker thread does them, in arrival order
+    private val worker by lazy { android.os.HandlerThread("attune-notifs").apply { start() } }
+    private val work by lazy { android.os.Handler(worker.looper) }
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
-        try { PayLog.mark(applicationContext, "seen") } catch (e: Exception) { }
         live = this
-        if (sbn != null) handle(sbn, true)
+        if (sbn == null) return
+        try { work.post { try { PayLog.mark(applicationContext, "seen") } catch (e: Exception) { }; handle(sbn, true) } }
+        catch (e: Exception) { handle(sbn, true) }   // (the worker could not start: the old way, never lost)
     }
+    override fun onDestroy() { try { worker.quitSafely() } catch (e: Exception) { }; super.onDestroy() }
 
     /** v10.4: the notifications still on screen, through the money path only (no alerts / auto-replies twice) → how many were looked at. */
     fun rescan(): Int {

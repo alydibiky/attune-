@@ -153,7 +153,8 @@ class AiNightJob : android.app.job.JobService() {
     override fun onStartJob(params: android.app.job.JobParameters): Boolean {
         stop.set(false)
         worker = Thread {
-            Engine.inUse.incrementAndGet(); try { AiNight.run(applicationContext, stop) } catch (e: Throwable) {} finally { Engine.inUse.decrementAndGet(); try { jobFinished(params, false) } catch (e: Throwable) {} }   // v10.9.10: never released under it
+            if (!Engine.tryLeaseBg()) { try { jobFinished(params, false) } catch (e: Throwable) {}; return@Thread }   // REPAIR P4: another background job has the model
+            Engine.inUse.incrementAndGet(); try { AiNight.run(applicationContext, stop) } catch (e: Throwable) {} finally { Engine.inUse.decrementAndGet(); Engine.releaseBg(); try { jobFinished(params, false) } catch (e: Throwable) {} }   // v10.9.10: never released under it
         }.also { it.start() }
         return true
     }

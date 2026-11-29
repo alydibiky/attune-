@@ -2084,6 +2084,13 @@ class NativeBridge(private val ctx: Context, private val web: WebView) {
                 v.settings.allowFileAccess = false
                 v.settings.blockNetworkLoads = true
                 v.webViewClient = object : android.webkit.WebViewClient() {
+                    // REPAIR P4: when Android kills this page's process (low memory), only this view goes — never the whole app (returning false = crash)
+                    override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                        try { (view.parent as? android.view.ViewGroup)?.removeView(view) } catch (e: Exception) {}
+                        try { view.destroy() } catch (e: Exception) {}
+                        over = true
+                        return true
+                    }
                     private var started = false
                     override fun onPageFinished(view: WebView?, url: String?) {
                         if (started || over) return

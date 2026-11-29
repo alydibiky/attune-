@@ -50,6 +50,13 @@ object HeadlessRead {
                     }
                 }, "AttuneAgentHost")
                 w.webViewClient = object : WebViewClient() {
+                    // REPAIR P4: when Android kills this page's process (low memory), only this view goes — never the whole app (returning false = crash)
+                    override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                        try { (view.parent as? android.view.ViewGroup)?.removeView(view) } catch (e: Exception) {}
+                        try { view.destroy() } catch (e: Exception) {}
+                        try { android.util.Log.w("Attune", "headless read: the page process was lost — skipped") } catch (e: Exception) {}
+                        return true
+                    }
                     override fun onPageFinished(v: WebView, u: String?) {
                         v.evaluateJavascript(kit, null)
                         // v10.9.10 (the Android audit): this WebView is never attached to a window, and a detached view's postDelayed waits for the

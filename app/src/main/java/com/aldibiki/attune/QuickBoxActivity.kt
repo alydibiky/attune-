@@ -37,6 +37,13 @@ class QuickBoxActivity : Activity() {
         w.settings.mediaPlaybackRequiresUserGesture = false
         val loader = WebViewAssetLoader.Builder().addPathHandler("/app/", WebViewAssetLoader.AssetsPathHandler(this)).build()
         w.webViewClient = object : WebViewClient() {
+            // REPAIR P4: when Android kills this page's process (low memory), only this view goes — never the whole app (returning false = crash)
+            override fun onRenderProcessGone(view: WebView, detail: android.webkit.RenderProcessGoneDetail): Boolean {
+                try { (view.parent as? android.view.ViewGroup)?.removeView(view) } catch (e: Exception) {}
+                try { view.destroy() } catch (e: Exception) {}
+                try { finish() } catch (e: Exception) {}
+                return true
+            }
             override fun shouldInterceptRequest(v: WebView, req: WebResourceRequest): WebResourceResponse? {
                 if (req.url.host != "appassets.androidplatform.net") return null
                 val r = loader.shouldInterceptRequest(req.url) ?: return null

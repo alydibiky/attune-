@@ -68,7 +68,9 @@ class WakeService : Service() {
             try { registerReceiver(receiver, f) } catch (e: Exception) {}
         }
         refresh()
-        return START_STICKY
+        // REPAIR P4: not restarted by itself — Android 14+ never lets the mic start from the background, so a restart only failed; the
+        // wake word comes back when Attune opens (MainActivity starts it again when the switch is on)
+        return START_NOT_STICKY
     }
 
     /** Should the mic be open right now? (switch on, not paused, the "when" rule, not just woken, Attune not listening itself) */
