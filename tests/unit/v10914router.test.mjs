@@ -38,5 +38,6 @@ for (const c of BANK.filter((x) => x.kind === "world")) { const a = LA.chatAsk(c
 { const v = fs.readFileSync(new URL("../../web-src/voice-ui.jsx", import.meta.url), "utf8"), a = v.indexOf("LA.chatAsk(text"), m = v.indexOf("mindAnswer(text"), md = v.indexOf("await ask(text");
   ok(a > 0 && a < m && a < md, "voice-ui asks the shared reader (chatAsk) before Mind's answer and the model"); }
 { const d = fs.readFileSync(new URL("../../web-src/desk-ui.jsx", import.meta.url), "utf8"); ok(/cmdRoute\(t, \{ api: cmd\.api/.test(d) && d.indexOf("cmdRoute(t") < d.indexOf("doIt(t)"), "the computer Home asks the same router as the phone's box before the doer"); }
+{ const d = fs.readFileSync(new URL("../../web-src/desk-ui.jsx", import.meta.url), "utf8"); ok(d.indexOf("PWS.pwAsk(t") > 0 && d.indexOf("PWS.pwAsk(t") < d.indexOf("cmdRoute(t"), "the computer Home keeps a password question on Home (the account card) before the router — as the phone's box does (the full run found it handed to Chat)"); }
 { const r = fs.readFileSync(new URL("../../web-src/cmdrun.js", import.meta.url), "utf8"); ok(/api\.ownAsk\(t\)/.test(r) && r.indexOf("api.ownAsk(t)") < r.indexOf("K.guess(t"), "Home's router sends a question about your own data to Chat before it guesses"); }
 console.log(fail ? fail + " FAILED" : "ALL PASSED"); process.exit(fail ? 1 : 0);

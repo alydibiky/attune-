@@ -3,6 +3,7 @@
 import { enterSends } from "./keys.js";
 import { route as cmdRoute } from "./cmdrun.js";   // REPAIR P2: one router with the phone's box
 import * as K from "./commands.js";
+import * as PWS from "./pwstore.js";
 import { HomeTodo, ListCard, lineText } from "./lists-ui.jsx";
 import * as LISTS from "./lists.js";
 import { isRemoved } from "./removed.js";
@@ -74,7 +75,9 @@ export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, cmd 
     { const lc = LISTS.parseListCommand(t); if (lc) { const lr = LISTS.applyListCommand(LISTS.loadLists(), lc); if (lr) { if (lr.st) LISTS.saveLists(lr.st); setListAns({ list: lr.list, line: lineText(lr.line) }); return; } } }
     // REPAIR P2 (one router): the SAME router as the phone's box decides first — a question (about your data or the world) goes to Chat,
     // never to the doer (which answered "what's the best phone under 15000?" with "You spent 240 EGP on Bills"); an order is done below
-    if (cmd && cmd.api && !t.startsWith("/")) { let o = null; try { o = cmdRoute(t, { api: cmd.api, prefs: K.loadPrefs() }); } catch (e) { o = null; }
+    // (a password question stays HERE — the doer shows the account card, as on the phone's box: never handed to Chat)
+    let isPw = false; try { isPw = !!PWS.pwAsk(t, PWS.loadPw()); } catch (e) { isPw = false; }
+    if (cmd && cmd.api && !t.startsWith("/") && !isPw) { let o = null; try { o = cmdRoute(t, { api: cmd.api, prefs: K.loadPrefs() }); } catch (e) { o = null; }
       if (o && o.type === "chat") return onAsk(t);
       if (o && o.type === "cancelReminder" && cmd.local) { const c = cmd.local(t); if (c) return setDone({ lines: [{ text: c.title + (c.detail ? " — " + c.detail : "") }], id: Date.now() }); } }
     let r = null; try { r = doIt ? doIt(t) : null; } catch (e) { r = null; }
