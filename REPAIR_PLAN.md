@@ -72,8 +72,8 @@ Visible ones (D2 D3 D4 D6): Ali OK'd all four on 29 Nov → BUILT in v10.9.13 (s
   starts it again) · onRenderProcessGone on every WebView (HeadlessRead, NativeBridge's, QuickBox, AgentBrowser — returning false closed
   the whole app) · the daily health line in the Engine log (ExitWatch.daily: crashes · not responding · out of memory · background ends ·
   the notification reader · battery). Compiled by the APK build; needs Ali's phone to confirm.
-- [ ] P5 speed: per-page stale keys (no re-mount on unrelated writes), Mind index / mineTerms / brainFacts out of the first render and split, long lists windowed, attune.jsx split, Arabic file only in Arabic, look tuned (D5).
-- [ ] P6 finish every page in the launch scope (D2 BUILT v10.9.13: the menu = the 9 core pages + More (early)) with one checklist at 390 / foldable / 1366, EN + Egyptian.
+- [~] P5 speed — PART 1 (29 Nov, v10.9.14): Agents and WhatsApp groups (in More (early)) load when they open — the first file is 2.22 MB → 1.97 MB; Arabic was already its own file (v10.2). OPEN: per-page stale keys (no re-mount on unrelated writes), the Mind index / mineTerms / brainFacts out of the first render, long lists windowed, attune.jsx split, the look tuned (D5, waits for Ali's OK).
+- [~] P6 — the checklist BUILT (29 Nov, v10.9.14): tests/e2e_v10914pages.py opens the 9 core pages + More (early) at 390 / 760 / 1366 in English and Egyptian Arabic with a filled household — opens, no page error, no sideways scroll, nothing wider than the screen, no undefined / NaN / {p}, right-to-left in Arabic: all pass; the English left on the Arabic pages is the person's own data only. A page in More (early) moves up when it passes the same list. OPEN: Ali's eye on the phone (P7).
 - [ ] P7 Ali's week of normal use with 0 wrong money entries / answers; the Play closed test (D1).
 
 ## Already fixed 28 Nov (v10.9.10)

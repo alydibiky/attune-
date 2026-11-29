@@ -53,7 +53,7 @@ import { notesFromText } from "./shelf-import.js";
 import { shareLink } from "./ai-import.js";
 import { wrongLanguage } from "./answerfix.js";
 import { ChatXRay } from "./chatxray-ui.jsx";
-import { WaLibrary } from "./wagroups-ui.jsx";
+const WaLibrary = lazyPage(() => import("./wagroups-ui.jsx"), "WaLibrary");   // REPAIR P5: loaded when it opens
 const FileConverter = lazyPage(() => import("./convert-ui.jsx"), "FileConverter");
 const SlidesReports = lazyPage(() => import("./slides-ui.jsx"), "SlidesReports");
 import { DaySettings, SimpleHome, useDayset } from "./yourday-ui.jsx";
@@ -153,7 +153,7 @@ const TOP_PLACES = new Set(["early", "radar", "life", "home", "passwords", "list
 for (let i = SIDE_PLACES.length - 1; i >= 0; i--) if (SIDE_PLACES[i][0] !== "@" && hiddenFromMenus(SIDE_PLACES[i][0])) SIDE_PLACES.splice(i, 1);
 for (let i = SIDE_PLACES.length - 1; i >= 0; i--) if (SIDE_PLACES[i][0] === "@" && (!SIDE_PLACES[i + 1] || SIDE_PLACES[i + 1][0] === "@")) SIDE_PLACES.splice(i, 1);
 const HUB_PLACES = HUBS.map(([id, label, target]) => [target, label, HUB_ICON[id]]);
-import { AgentsPage } from "./agents-ui.jsx";
+const AgentsPage = lazyPage(() => import("./agents-ui.jsx"), "AgentsPage");   // REPAIR P5: in More (early) — its own file, loaded when it opens (138 KB less at start)
 import { ListsPage, lineText as listLine } from "./lists-ui.jsx";
 import * as LISTS from "./lists.js";
 import { boughtOf as shopBought, applyBought as shopApply } from "./shoplist.js";   // v9.9.40 K3
@@ -7862,7 +7862,7 @@ const MODE_TITLES = { tables: "Tables", timetable: "Timetable", errands: "Errand
 import { cleanAutoTodos } from "./autopilot.js";   // v9.9.39 the to-do junk, once
 const cleanTodo = (t) => K2.cleanTodo(t);   // v9.9.39 "Remind me to X" → "X"
 const ALERT_ONLY = new Set(["scout"]);   // v9.9.39 sources that only ring (never a to-do / reminder row)
-const PAGE_VERSION = "10.9.13";   // (kept equal to versionName in app/build.gradle.kts — tests/unit/v746version.test.mjs)
+const PAGE_VERSION = "10.9.14";   // (kept equal to versionName in app/build.gradle.kts — tests/unit/v746version.test.mjs)
 const devTaps = { n: 0, t: 0 };   // v6.11: tap the version number 7 times = developer mode (unlocks Pro for testing); again = off
 const APP_VERSION = (() => { try { return (new URLSearchParams(window.location.search).get("v") || "").split("-")[0]; } catch (e) { return ""; } })();
 

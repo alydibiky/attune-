@@ -1,5 +1,26 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (29 Nov 2026, later — v10.9.14: REPAIR P2 part 1, P1 rest, P3, P4, P5 part 1, P6 checklist — waiting for Ali's phone test)
+> Ali: "do everything and wait for my manual testing — do the things that don't need me now". Done, each in ONE shared module:
+> - **P2** the sentence bank through the REAL Chat 46 / 46 at 390 + 1366 (tests/e2e_v10913bank.py, tests/chatbank/): balance (myledger HAVE),
+>   next salary (NEXT_PAY), debts (no subscription, «in» / "Right" / "Pls" / "people" never names, «مديون», «ليا فلوس عند مين»), a shared
+>   spending (life.splitOf: Money + the share owed), "on Tuesday" once + dated / "every Tuesday" a repeat for any thing, cancel a reminder
+>   (actions.cancelAsk), "add milk" / «ضيف» / "deef" (autolist), Franco letters / ordinals never the amount (paytext), "egp" never an egg
+>   (fitread), «الصيدليه» = «الصيدلية» (logtext.catOf), askwords.tidyOrder (the words around an order), the kept pages hear "Watch it / Save it".
+>   tests/bank10k/gen.mjs 10,000 HARD 100 %, 61 % shapes; tests/unit/v10914p2.test.mjs.
+> - **P1** services.js (one name per service; sameService for old names; «Google Gemini» kept — the name on Ali's phone), accounts.js (the
+>   card digits / bank / wallet → its Money account), ownMove (a wallet top-up from your own bank = ONE transfer, both SMS once), notifmind /
+>   gmail ask paytext + adverts. tests/accounts + tests/moves 10,000 HARD 100 %.
+> - **P3** debts.js (stillOpen / leftOf / openDebts): Chat, the month review, the brain, the Guardian, Follow-ups — a closed / deleted debt is
+>   never counted or "late". tests/unit/v10914debts.test.mjs.
+> - **P4** (Kotlin — needs Ali's phone): one background AI job at a time (Engine.tryLeaseBg), notifications on a worker thread (PayListener),
+>   Recall pruned to 90 days / 20,000, BookIngest + Wake services not sticky + onTimeout, onRenderProcessGone on every WebView, the daily
+>   health line in the Engine log (ExitWatch.daily).
+> - **P5 part 1**: Agents + WhatsApp groups load when opened (2.22 → 1.97 MB first file). **P6**: tests/e2e_v10914pages.py (10 pages × 3 widths × EN/AR).
+> - Mistakes of mine, said: I overwrote tests/p2/gen.mjs (restored from git; mine is tests/bank10k) and put files in tests/bank/ (moved to
+>   tests/chatbank/); three comments cut a line of code (found by the tests, fixed, and the added lines scanned).
+> - NEXT: Ali's phone test of v10.9.14 (the list in the chat); his test pack (Settings › Make a test pack); P2 rest (one router table), P5 rest.
+
 > ## START HERE (29 Nov 2026 — v10.9.13: Ali's OK-D2 OK-D3 OK-D4 OK-D6 built; REPAIR_PLAN.md is the plan)
 > - **D4 Settings › Make a test pack** (testpack.js + testpack-ui.jsx): the last 60 days of money messages, adverts and what was typed,
 >   anonymised ON the device (names → Person N, the same person the same number in both scripts; phone / card / account digits → ••••;
