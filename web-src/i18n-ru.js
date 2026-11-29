@@ -15322,4 +15322,7 @@ export const RU = {
   "More (early)": "Ещё (ранний доступ)",
   "Documents & PDFs": "Документы и PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Ещё дорабатываются. Работают, но могут быть шероховатости — скажите Attune, если что-то не так.",
+  "Nothing about {x} in Money yet.": "В «Деньгах» пока ничего о {x}.",
+  "+ Add a payment": "+ Добавить платёж",
+  "Search Mind": "Искать в Mind",
 };

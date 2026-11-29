@@ -99,6 +99,7 @@ import { SourceChips } from "./srcchips-ui.jsx";   // v10.9.9 B1   // v9.9.8 M2
 import { TeachChat } from "./notelabels-ui.jsx";   // v9.9.11 A4
 import * as PWS from "./pwstore.js";
 import { PwAnswer } from "./pw-ui.jsx";   // v10.9.6 (Ali: "chat to be able to answer from it")
+import { runNothingAct } from "./nothing-ui.js";   // v10.9.13 D3A
 const KEY = "attune:chats:v1";
 const MAX_CHATS = 100;
 const NATIVE = (typeof window !== "undefined" && window.AttuneNative) || null;
@@ -1245,7 +1246,10 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
         if (r.kind === "topic" && api.decideLine) api.decideLine(ac.msgs, r.chat, r.topic).then((line) => { if (line) patchMsg(cid, amid, { card: { tone: "emerald", title: tr("From your chats — {c}", { c: r.chat }), detail: tr("Decided:") + " " + line + "\n\n" + detail, actions } }); }).catch(() => {});
         setText(""); return; } }
     if (route && cx && cx.answer && (cx.people.length || cx.goals.length) && (!only || only === "money-ask")) { cxCard(); return; }
-    if (route && !img && (myMoneyIntent(typed) || only === "money-ask") && ok("money-ask")) {
+    // (v10.9.13 D3A: a money question that names a thing or a person is the shared reader's — lifeask.chatAsk, below — so it answers
+    // about THAT thing, or says plainly there is nothing with the two buttons; this whole-month table was answering it with a category)
+    const namedMoney = route && !img && (() => { try { const a = chatAsk(typed, lifeStores()); return !!(a && (a.nothing || a.kind === "paid-for")); } catch (e) { return false; } })();
+    if (route && !img && !namedMoney && (myMoneyIntent(typed) || only === "money-ask") && ok("money-ask")) {
       const m = answerMyMoney(typed, loadLedger(), { ar: /[\u0600-\u06FF]/.test(typed) });
       const cid = ensureChat(typed);
       patchChat(cid, (ch) => ({ ...ch, updated: Date.now(), messages: [...ch.messages,
@@ -1305,7 +1309,7 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
       patchChat(cid, (c) => ({ ...c, updated: Date.now(), messages: [...c.messages,
         { id: newId(), role: "user", text: said },
         { id: newId(), role: "assistant", card: { tone: "emerald", refs: mine.refs || null, title: "From your own data — worked out on this phone", detail: LA_say(mine, ar).replace(/\*\*/g, "") + ((mine.rows || []).length ? "\n" + mine.rows.slice(0, 8).map(([a, b]) => "• " + a + " — " + b).join("\n") : ""),
-          actions: [...(mine.open && TOOL[mine.open] ? [[TOOL[mine.open], "open:" + mine.open]] : []), ["Just answer", "answer"]] } }] }));
+          actions: [...(mine.actions || []), ...(mine.open && TOOL[mine.open] ? [[TOOL[mine.open], "open:" + mine.open]] : []), ["Just answer", "answer"]] } }] }));   // (v10.9.13 D3A: "nothing about X" → Add a payment · Search Mind)
       setText("");
       return;
     }
@@ -2357,6 +2361,7 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
     else if (act === "coach") window.dispatchEvent(new CustomEvent("attune-coach", { detail: m.coachIn || null }));
     else if (act === "radar") window.dispatchEvent(new CustomEvent("attune-radar", { detail: { text: m.radarText || "" } }));
     else if (act === "map") window.dispatchEvent(new CustomEvent("attune-map", { detail: { q: m.mapQuery || "" } }));
+    else if (runNothingAct(act)) {}   // v10.9.13 D3A
     else if (act.startsWith("open:")) window.dispatchEvent(new CustomEvent("attune-open", { detail: { mode: act.slice(5) } }));   // v6.28 Ask your life
     else if (act === "chatmsgs") {   // v9.9.40 K5 + Ali's wish "display the full message of everything": every message the answer used, in full
       const all = (m.chatMsgs || []).map((x) => { let w = ""; try { w = new Date(x.ts).toLocaleString(dateLocale(), { weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }); } catch (e) {} return w + " · " + (x.who || "") + "\n" + x.text; }).join("\n\n");

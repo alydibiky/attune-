@@ -103,7 +103,7 @@ const money = (n, cur) => `${(Math.round(n * 100) / 100).toLocaleString("en-US",
  * The answer, by code. → { text, total, count, empty, noLedger } (text = Markdown, in English or Arabic).
  * Expenses and income are summed per currency (an EGP account and a USD account are never added together).
  */
-export function answerMyMoney(question, ledger, { now = Date.now(), ar = /[؀-ۿ]/.test(question), short = false } = {}) {
+export function answerMyMoney(question, ledger, { now = Date.now(), ar = /[؀-ۿ]/.test(question), short = false, who: who0 = "" } = {}) {
   const kind = myMoneyIntent(question) || "expense";
   const onlyCat = catAsked(question);   // v6.13: "how much on food this week?" counts food only
   const span = spanOf(question, now);
@@ -117,7 +117,7 @@ export function answerMyMoney(question, ledger, { now = Date.now(), ar = /[؀-ۿ
   const catName = (id) => { const c = CATS[id] || custom.get(id) || [String(id || "Other"), String(id || "أخرى")]; return ar ? c[1] : tr(c[0]); };
   // v10.9 (Ali's P8 test: «دفعت كام لأحمد الشهر ده؟» was answered with the whole month): money to one person counts only the
   // entries that name them (any spelling: «أحمد», Ahmed, ahmad)
-  const who = onlyCat ? "" : payee(question), whoK = who ? nameKey(who) : "";
+  const who = who0 || (onlyCat ? "" : payee(question)), whoK = who ? nameKey(who) : "";
   // («لأحمد السباك», «وأحمد», "to Ahmed": a name glued to ل / و / ب is still the name)
   const names = (x) => fold([x.note, x.person, x.payee, x.to, x.who, x.merchant].filter(Boolean).join(" ").replace(/لـ/g, "ل")).trim().split(" ").flatMap((w) => [w, w.replace(/^(?:ول|وب|ل|و|ب)(?=[\u0621-\u064a]{3})/, "")]).map(nameKey);
   const inSpan = (ledger.txns || []).filter((x) => x && x.date >= span.from && x.date <= span.to && (x.type === "expense" || x.type === "income") && (acct.get(x.account) || {}).unit !== "g"

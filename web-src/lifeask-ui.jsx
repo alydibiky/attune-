@@ -1,6 +1,7 @@
 /* ---- v6.28 Ask your life (mode "lifeask") — one question, answered by code from everything Attune keeps for you; the answer says
    where it came from and opens that tool. Phone: the question, examples, then the answer. Computer (layout A): asking on the left,
    the answer on the right. Logic: lifeask.js. Tests: tests/e2e_v731lifeask.py.                                                    */
+import { runNothingAct } from "./nothing-ui.js";   // v10.9.13 D3A
 import React, { useState } from "react";
 import { Sparkles, Search, Mic, ChevronRight, MessageSquare, Lock, X } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
@@ -84,6 +85,7 @@ export function LifeAnswer({ res, navTo, askChat, onClose }) {
       {(res.a.rows || []).length ? <table className="w-full text-[13.5px] c-num" data-testid="lifeask-rows"><tbody>{res.a.rows.map(([k, v], i) => <tr key={i} className="border-t" style={{ borderColor: "var(--c-ln)" }}><td className="py-1.5 pe-3 c-sub whitespace-nowrap align-top" dir="auto">{k}</td><td className="py-1.5" dir="auto">{v}</td></tr>)}</tbody></table> : null}
       <div className="flex flex-wrap gap-2 items-center">
         <span className="c-sub text-[12px]">{tr("From")}: {res.a.sources.map((s) => tr(TOOL[s] || s)).join(" · ")}</span>
+        {(res.a.actions || []).map(([l, act], i) => <button key={act} className={i ? btnS : btnP} onClick={() => runNothingAct(act)} data-testid={"lifeask-act-" + act.split(":")[0]}>{tr(l)}</button>)}
         {res.a.open && TOOL[res.a.open] && navTo ? <button className={btnP + " ms-auto"} onClick={() => navTo(res.a.open)} data-testid="lifeask-open">{tr("Open {t}", { t: tr(TOOL[res.a.open]) })}<ChevronRight size={15} className="rtl:rotate-180" /></button> : null}
       </div>
     </div>) : (

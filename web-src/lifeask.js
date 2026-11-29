@@ -8,6 +8,9 @@
    Tests: tests/unit/v731lifeask.test.mjs.                                                                                       */
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import { myMoneyIntent, catAsked, answerMyMoney, spanOf, spanWords } from "./myledger.js";
+import { payee } from "./askguard.js";   // v10.9.13 D3A
+import { frontOf } from "./askwords.js";
+import { isFirstName } from "./entities.js";
 import { egyToEnglish } from "./egyask.js";   // v10.9.9 A2
 import { tr, getLang } from "./i18n.js";
 /** v9.9.38 (Ali: "are all the languages up to date?" — no: answers worked out by code came out in English in 18 languages): an answer
@@ -154,6 +157,7 @@ export function recordsAbout(term, s) {
   // ("dental clinic", "doctor el asnan", «دكتور الاسنان»: the word that names the place decides — "clinic" / "doctor" only help it)
   const HELP = new Set(["doctor", "doctors", "clinic", "center", "centre", "shop", "place", "دكتور", "عياده", "مركز", "محل"].map(fold));
   if (want.length > 1 && want.some((w) => !HELP.has(w) && groupOf(w))) want = want.filter((w) => !HELP.has(w));
+  // (v10.9.13: a word and the same word + ة are two things — «المدرس» the tutor, «المدرسة» the school)
   // (longer words say more: "service" counts more than "car" — a "Toyota service" matches “car service”, a "car wash" doesn't)
   const total = want.reduce((a, w) => a + w.length, 0);
   const alts = want.map((w) => groupOf(w) || [w]);
@@ -161,7 +165,7 @@ export function recordsAbout(term, s) {
   // (v10.9.9 A3: a record that holds none of the words — nor the names — is passed over before it is split into words)
   const needles = [...new Set([...alts.flat(), ...aliases.flatMap((a) => a.split(" "))].map((x) => x.slice(0, 4)).filter((x) => x.length >= 3))];
   const hit = (txt) => { const ft0 = fold(txt); if (needles.length && !needles.some((x) => ft0.includes(x))) return false; const have = words(txt);
-    const got = want.filter((w, i) => alts[i].some((x) => have.some((h) => h === x || (x.length >= 4 && !x.includes(" ") && (h.startsWith(x) || x.startsWith(h) && h.length >= 4))))
+    const got = want.filter((w, i) => alts[i].some((x) => have.some((h) => h === x || (x.length >= 4 && !x.includes(" ") && (h.startsWith(x) || x.startsWith(h) && h.length >= 4) && x !== h + "ه" && h !== x + "ه")))
       || alts[i].some((x) => x.includes(" ") && fold(txt).includes(x))).reduce((a, w) => a + w.length, 0);
     if (got >= total * 0.6) return true;
     const ft = " " + have.join(" ") + " ", a = aliases.find((x) => ft.includes(" " + x + " ")); if (!a) return false;
@@ -178,8 +182,8 @@ export function recordsAbout(term, s) {
   for (const r of s.reminders || []) if (r.at && hit(r.title)) out.push({ date: iso(r.at), what: r.title, src: "reminders", ref: r.id });
   return out.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 }
-function paidFor(q, s, now) {
-  const term = termOf(q); const recs = recordsAbout(term, s).filter((r) => r.src === "money");
+function paidFor(q, s, now, term0 = "") {
+  const term = term0 || termOf(q); const recs = recordsAbout(term, s).filter((r) => r.src === "money");
   if (!recs.length) return null;
   const span = /\b(this|last)\s+(week|month|year)\b|الشهر|السنه|السنة|الاسبوع|الأسبوع|امبارح|yesterday|today|النهارده/i.test(q) ? spanOf(q, now) : null;
   const inSpan = span ? recs.filter((r) => r.date >= span.from && r.date <= span.to) : recs;
@@ -265,7 +269,7 @@ export function kindOf(q, stores = {}) {
   if (HISTORY.test(t)) return "history";
   if (LAST.test(t)) return "last";
   // (v10.9.9 A2: "what did I spend in total for November?" — November is WHEN, not what it was paid for)
-  if (PAID_FOR.test(t) && !catAsked(termOf(t)) && !/^(?:(?:in total|total)\s+)?(?:for|in|during)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$|^(?:this|last) (?:week|month|year)$/i.test(termOf(t).trim()) && !/\b(?:spend|spent) in total (?:for|in|during) (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(t)) return "paid-for";
+  if (PAID_FOR.test(t) && !catAsked(termOf(t)) && !AR_CAT.test(termOf(t).replace(SPAN_WORDS, " ").replace(/[?؟!.,]+/g, " ").trim().split(/\s+/)[0] || "") && !/^(?:(?:in total|total)\s+)?(?:for|in|during)?\s*(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$|^(?:this|last) (?:week|month|year)$/i.test(termOf(t).trim()) && !/\b(?:spend|spent) in total (?:for|in|during) (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/i.test(t)) return "paid-for";
   if (OWED_IN.test(t)) return "owed-in";
   if (/\b(installments?|instalments?|debts?|loans?)\b|اقساط|أقساط|القسط|ديوني|جمعيه|جمعية/i.test(t) || (OWED_OUT.test(t) && !myMoneyIntent(t))) return "owed-out";
   if (labTestOf(t) && (LAB_Q.test(t) || /\b(my|mum|mom|dad|her|his)\b|بتاع|بتاعت|بتاعي|عندي|ماما|بابا/i.test(t) || /\?|؟/.test(t)) && !SUGAR_NOW.test(t.replace(/hba1c|a1c|السكر التراكمي|التراكمي/gi, ""))) return "lab";
@@ -490,7 +494,7 @@ function moneyExtra(q, s, now) {
       ar: `أكتر حاجة صرفت عليها ${span.label[1]}: ${CA[rows[0][0]] || rows[0][0]} — ${num(rows[0][1])} ${cur} (${Math.round((rows[0][1] / tot) * 100)}% من ${num(tot)}).`,
       rows: rows.map(([c, a]) => [ar ? CA[c] || c : c, `${num(a)} ${cur} · ${Math.round((a / tot) * 100)}%`]), open: "money", sources: ["money"] };
   }
-  const term = termOf(q).replace(/\b(in|on|for|during)\s+\w+$/i, "").replace(/\s*(?:في|ف)\s+\S+$/, "").trim();
+  const term = askedThing(q) || termOf(q).replace(/\b(in|on|for|during)\s+\w+$/i, "").replace(/\s*(?:في|ف)\s+\S+$/, "").trim();   // (v10.9.13: the thing asked about first)
   if (!term || term.length < 2 || /^(food|groceries|transport|bills|rent|shopping|health|fun|coffee|gifts|other|everything|all|money)$/i.test(term) || /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$/i.test(term)) return null;   // (a month is WHEN — v10.9.9)
   const f = fold(term);
   // a person in People & plans: what was lent / paid to them in the span
@@ -515,19 +519,54 @@ function moneyExtra(q, s, now) {
   return null;
 }
 /** The answer, or null when nothing in your data fits (the page then offers Chat). */
+/* ---- v10.9.13 REPAIR D3A (Ali OK'd 28 Nov): a question about your own money that NAMES a thing ("the dentist", "electricity", «الدكتور»)
+   is answered about that thing — or says plainly there is nothing, with two buttons (Add a payment · Search Mind). Never the nearest
+   category ("how much did I spend on the dentist?" was answered with all of Health). Only a category's own name ("food", «الأكل») sums
+   the category. */
+const SPAN_WORDS = /\b(?:in|over|during|for)\s+the\s+(?:last|past)\s+\d+\s+(?:days?|weeks?|months?)\b|\bsince\s+(?:the\s+)?\d+(?:st|nd|rd|th)?\b|(?:في\s+)?(?:آخر|اخر)\s+\d+\s+(?:يوم|أيام|ايام|اسبوع|أسبوع|أسابيع|اسابيع|شهر|شهور)|\b(?:this|last|next|past)\s+(?:week|month|year)\b|\b(?:today|yesterday|so far|in total|altogether|ever|until now)\b|\b(?:in|for|during)\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(?:the\s+)?last\s+\d+\s+(?:days?|weeks?|months?)\b|(?:الشهر|الاسبوع|الأسبوع|السنة|السنه)\s*(?:ده|دي|اللي فات|الماضي|الجاي)|النهارده|النهاردة|امبارح|إمبارح|اليوم|لحد دلوقتي|(?:ال)?شهر\s+\S+$/gi;
+const AR_CAT = /^(?:ال)?(?:أكل|اكل|إكل|طعام|بقالة|بقاله|مواصلات|فواتير|تسوق|صحة|صحه|قهوة|قهوه|هدايا|خروج|ترفيه)$/;
+/** The thing a money question names ("how much did I spend on the dentist this month?" → "dentist"), or "" when it names none (a
+ *  span, a category's own name, "everything"). */
+export function askedThing(q) {
+  const t = latinQ(q).replace(/[\u200e\u200f\u061c]/g, "").replace(/["“”«»‘’]|(?<![a-z])'|'(?![a-z])/gi, " ").replace(/\s+/g, " ").trim();
+  const m = /\bhow much (?:did|has|have|does) (?:the |my |our )?([A-Za-z][\w' -]{1,28}?) cost (?:me|us)\b/i.exec(t) || /(?:كلفني|كلفتني|كلفنا)\s+(\S+)\s+(?:كام|قد ايه|اد ايه)/.exec(t)
+    || /\b(?:spen[dt]|spending|pa(?:y|id)|cost|costs|charged|gave|give)\b[^?]{0,16}?\b(?:on|for|at|to|with)\s+(.+)$/i.exec(t)
+    || /\b(?:pa(?:y|id)|give|gave)\s+(?:the|my|our)\s+(.+)$/i.exec(t)
+    || /(?:صرفت|دفعت|ادفع|اتكلف|كلفني|كلفتني|بصرف|بدفع)\s*(?:كام|قد ايه|اد ايه|قد إيه|اد إيه)?\s*(?:في|على|علي|عل|ل|عشان|عند)\s*(.+)$/.exec(t)
+    || /\b(?:saraft|dafa3t|dafaat)\s*(?:kam)?\s*(?:3ala|3la|fe|fi|l)\s+(.+)$/i.exec(t);
+  if (!m) return "";
+  // (the thing ends at the first comma / "?" / "|" / dash — "food this month? thanks", «الاكل الشهر ده بسرعة, بسرعة»)
+  let x = m[1].split(/[,،|؟?!;:\n—–]|\s-\s|\.\s/)[0].replace(SPAN_WORDS, " ").replace(/[?؟!.,،]+/g, " ").replace(/(?:\s|\p{Extended_Pictographic}|\uFE0F|(?<![\p{L}])(?:ok|okay|thanks|thank you|thx|pls|please|sorry|roughly|approx|approximately|about|right now|now|quickly|exactly|again|تمام|شكرا|شكرًا|لو سمحت|تقريبا|تقريبًا|دلوقتي|دلوقت|بسرعه|بسرعة|الله يخليك|معلش|بالظبط|تاني)(?![\p{L}])|[()])+$/giu, " ").replace(/(?<![\p{L}])(?:كام|ايه|إيه|امتى|emta|kam|how much|so far|total|in all)(?![\p{L}])/giu, " ")
+    .replace(/^(?:the|my|our|a|an)\s+/i, "").replace(/\s+(?:in|on|for|during|this|last)$/i, "").replace(/\s+/g, " ").trim();
+  x = x.replace(/["“”«»'‘’()]/g, " ").replace(/\s+/g, " ").replace(/^(?:the|my|our|a|an)\s+/i, "").trim();   // (a quoted thing: “dentist”, «الدكتور»)
+  if (!x || x.length < 2 || x.split(" ").length > 4) return "";
+  if (CAT_NAME.test(x) || AR_CAT.test(x) || CAT_NAME.test(x.split(" ")[0]) || AR_CAT.test(x.split(" ")[0]) || /^(?:everything|all|money|stuff|things|it|that|this|them|me|us|you|him|her)$/i.test(x) || /^(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*$/i.test(x)) return "";
+  return x.slice(0, 40);
+}
+/** The plain "nothing" answer, with the two buttons (D3A). */
+export function nothingAbout(x) {
+  return { kind: "paid-for", nothing: x, t: "Nothing about {x} in Money yet.", v: { x }, en: `Nothing about ${x} in Money yet.`, ar: `مفيش حاجة عن ${x} في الفلوس لسه.`,
+    actions: [["+ Add a payment", "addpay:" + x], ["Search Mind", "mindfind:" + x]], open: "", sources: ["money"] };
+}
+
 export function askLife(question, stores = {}, { now = Date.now(), prev = "" } = {}) {
   const q = clean(question); if (!q) return null;
   const k = kindOf(q, stores);
   if (k === "money" || k === "paid-for") { const x = moneyExtra(q, stores, now); if (x) return x; }
   if (k === "money") {
-    const trend = moneyTrend(q, stores.ledger || null, now);   // v6.38 (H3): "since Ramadan", "by month" → a chart
+    const thing = askedThing(q), who = payee(q) || (thing && isFirstName(thing.split(" ")[0]) ? thing.split(" ")[0] : "");
+    // (D3A: a named thing that no entry mentions → say so — before the by-month chart, which counts a whole category; a person →
+    // answerMyMoney's own "paid to {who}", with the same two buttons)
+    if (thing && !who) return paidFor(q, stores, now, thing) || nothingAbout(thing);
+    const trend = who ? null : moneyTrend(q, stores.ledger || null, now);   // v6.38 (H3): "since Ramadan", "by month" → a chart (a person's money is theirs)
     if (trend) return trend;
-    const ar = /[؀-ۿ]/.test(q);
-    const en = answerMyMoney(q, stores.ledger || null, { now, ar: false, short: true }).text, a = answerMyMoney(q, stores.ledger || null, { now, ar: true, short: true }).text;
-    void ar;
-    return { kind: "money", en, ar: a, open: "money", sources: ["money"] };
+    const r0 = answerMyMoney(q, stores.ledger || null, { now, ar: false, short: true, who });
+    const en = r0.text, a = answerMyMoney(q, stores.ledger || null, { now, ar: true, short: true, who }).text;
+    const out = { kind: "money", en, ar: a, open: "money", sources: ["money"] };
+    if (r0.empty && r0.who) { out.nothing = r0.who; out.who = r0.who; out.actions = nothingAbout(r0.who).actions; }
+    return out;
   }
-  if (k === "paid-for") { const term = termOf(q); return paidFor(q, stores, now) || { kind: "paid-for", t: "Nothing in Money mentions “{x}”.", v: { x: term }, en: `Nothing in Money mentions “${term}”.`, ar: `مفيش حاجة في الفلوس فيها «${term}».`, open: "money", sources: ["money"] }; }
+  if (k === "paid-for") { const term = askedThing(q) || termOf(q); return paidFor(q, stores, now, askedThing(q)) || nothingAbout(term); }
   if (k === "history" || k === "last") return (k === "history" ? history : lastTime)(q, stores, now, prev);   // nothing about it in your data → null (the model answers)
   // v8.7: a question about the world right now (a score, the weather, "today") is not in your data: a score the phone saw in a
   // notification is answered from it; anything else goes to the web (kind "world" — Home sends it to the chat with the web on)
@@ -578,8 +617,13 @@ const QUESTION = /\b(?:tell me about my|people who|who still|what do i know abou
 const MINE = /\b(history of|everything about|last time|my|me|mine|i|our|mum'?s?|mom'?s?|mother'?s|dad'?s?|father'?s)\b|بتاعي|بتاعتي|بتاع ماما|بتاع بابا|ليا|عليا|عندي|ماما|بابا|امي|أمي|ابويا|اكلت|أكلت|صرفت|دفعت|باخد|بتاخد|بياخد|(?:عليه|عليها)\s+(?:لسه\s+)?(?:كام|فلوس)|ورايا|ورايه|(?<![\p{L}])(?:روحت|رحت|زرت|حلقت|اتحلقت|كشفت|غسلت)(?![\p{L}])|\b(ro7t|ro7na|7ala2t|3amalt|3mlt|3andi|3ndi|bta3i|bta3y|bta3ty|leya|liya|3alaya|3aleh|3aleha|sraft|dafa3t)\b/iu;   // v10.9.8 «أحمد عليه كام؟» / Franco
 export function chatAsk(q, stores, { now = Date.now(), prev = "", _en = false } = {}) {
   // v10.9.9 A2: an Egyptian / Franco question about your own data is read as the same question in English first
-  if (!_en) { let e = ""; try { e = egyToEnglish(q); } catch (x) {} if (e) { const a = chatAsk(e, stores, { now, prev, _en: true }); if (a) return a; } }
-  const t = clean(q);
+  if (!_en) { let e = ""; try { e = egyToEnglish(frontOf(q)); } catch (x) {} if (e) { const a = chatAsk(e, stores, { now, prev, _en: true });
+    // (D3A: "nothing about …" names the thing in the person's own words — «الدكتور», not "doctor")
+    // (…and the notes may be in the person's own words too — «اوبر», «كارفور»: the question as it was typed is asked first)
+    if (a && a.nothing && !a.who) { const own = /[\u0600-\u06FF]/.test(q) ? chatAsk(q, stores, { now, prev, _en: true }) : null; if (own && !own.nothing && own.kind !== "due") return own; const th = askedThing(frontOf(q)); if (th) return nothingAbout(th); }
+    if (a) return a; } }
+  // (v10.9.13 D3A: the words people put in front — "pls", "attune", "quick one," — are not the question)
+  const t = clean(frontOf(q));
   if (!t || t.length > 160 || !QUESTION.test(t)) return null;
   // v10.9 (the real phone model run: "what should I eat before the gym" was answered "Nothing spent on Health this month"): a request for
   // advice is not a question about your records
@@ -592,8 +636,10 @@ export function chatAsk(q, stores, { now = Date.now(), prev = "", _en = false } 
   // (…only "what's due / what do I have / anything coming up" — "what is still open this week?" in a project is about the project)
   const weekMine = k === "due" && /\b(?:what(?:'s| is) (?:due|coming up)|what do (?:i|we) have|anything (?:coming up|due|planned))\b/i.test(t);
   // (v10.9.9: the "me" of "tell me / show me / give me" says nothing about whose — "tell me about an oriental restaurant page" is not yours)
+  // (v10.9.13 D3A: "how do I make koshary?" was answered with this month's Food — a how-to is never a question about your records)
+  if (/^\s*(?:(?:hey|ok|so|pls|please|attune)[\s,]+)*how (?:do|can|should|would|could) (?:i|we|you) (?!(?:pay|spend|spent|track|see|find|check) )\w+/i.test(t) && !/\b(?:my|our)\b/i.test(t)) return null;
   const tMine = t.replace(/\b(?:tell|show|give|let|help|remind|teach|send|find|get) me\b/gi, " ");
-  if (!spanMine && !weekMine && !MINE.test(tMine) && !memberAsked(t, members) && !(k === "due" && (/expir|renew|امت[يى]|هينتهي|ينتهي|بينتهي|تنتهي|تجديد|beyentehy|byentehy|hayentehy/i.test(t) || (DAY_Q.test(t) && DAY_HAVE.test(t))))) return null;   // (… and "what's on today?")
+  if (!spanMine && !weekMine && !MINE.test(tMine) && !/\b(?:did|have|had) we\b/i.test(t) && !memberAsked(t, members) && !(k === "due" && (/expir|renew|امت[يى]|هينتهي|ينتهي|بينتهي|تنتهي|تجديد|beyentehy|byentehy|hayentehy/i.test(t) || (DAY_Q.test(t) && DAY_HAVE.test(t))))) return null;   // (… and "what's on today?")
   if (k === "search") return null;
   return askLife(t, stores, { now, prev });
 }

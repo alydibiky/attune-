@@ -15322,4 +15322,7 @@ export const KO = {
   "More (early)": "더 보기(초기)",
   "Documents & PDFs": "문서와 PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "아직 다듬는 중이에요. 쓸 수는 있지만 부족한 점이 있을 수 있어요 — 잘못된 게 있으면 Attune에게 알려 주세요.",
+  "Nothing about {x} in Money yet.": "돈에 아직 {x}에 관한 기록이 없어요.",
+  "+ Add a payment": "+ 결제 추가",
+  "Search Mind": "Mind에서 찾기",
 };

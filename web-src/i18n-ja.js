@@ -15322,4 +15322,7 @@ export const JA = {
   "More (early)": "その他（先行版）",
   "Documents & PDFs": "書類と PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "まだ仕上げ中です。使えますが、粗い部分があるかもしれません — おかしな点があれば Attune に伝えてください。",
+  "Nothing about {x} in Money yet.": "お金にはまだ {x} についての記録がありません。",
+  "+ Add a payment": "+ 支払いを追加",
+  "Search Mind": "Mind で検索",
 };

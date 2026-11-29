@@ -156,7 +156,7 @@ const NEWSY = R(/\b(price|prices|cost|rate|news|score|result|forecast|temperatur
 export const adviceNotNews = (text) => { const t = cleanA(text); return ADVICE.test(t) && !NEWSY.test(t); };
 
 // ---- who a money question is about ----------------------------------------------------------------------------------------------------
-const NOT_A_NAME = new Set("the my a an this that last next every each me him her them us it food rent bills shopping groceries transport uber coffee school car gym fuel petrol month week year day today".split(" ")
+const NOT_A_NAME = new Set("for on at in with from by of off back up out what how much the my a an this that last next every each me him her them us it food rent bills shopping groceries transport uber coffee school car gym fuel petrol month week year day today".split(" ")
   .concat("الشهر الاسبوع الأسبوع السنة السنه النهارده امبارح البيت الاكل الأكل الايجار الإيجار الفواتير المدرسة المدرسه العربية العربيه البنزين الجيم النادي الدكتور كل ده دي".split(" ")));
 /** "how much did I pay Ahmed this month?", «دفعت كام لأحمد الشهر ده؟» → "Ahmed" / «أحمد» (or ""). */
 export function payee(text) {

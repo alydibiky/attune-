@@ -15323,4 +15323,7 @@ export const ES = {
   "More (early)": "Más (en pruebas)",
   "Documents & PDFs": "Documentos y PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Aún se están terminando. Funcionan, pero pueden tener detalles — dile a Attune si algo está mal.",
+  "Nothing about {x} in Money yet.": "Aún no hay nada sobre {x} en Dinero.",
+  "+ Add a payment": "+ Añadir un pago",
+  "Search Mind": "Buscar en Mind",
 };

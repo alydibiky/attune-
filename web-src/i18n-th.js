@@ -15322,4 +15322,7 @@ export const TH = {
   "More (early)": "เพิ่มเติม (รุ่นแรก)",
   "Documents & PDFs": "เอกสารและ PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "ยังทำไม่เสร็จ ใช้งานได้ แต่อาจมีจุดที่ยังไม่เรียบร้อย — บอก Attune ถ้ามีอะไรผิด",
+  "Nothing about {x} in Money yet.": "ยังไม่มีอะไรเกี่ยวกับ {x} ในเงิน",
+  "+ Add a payment": "+ เพิ่มการจ่ายเงิน",
+  "Search Mind": "ค้นหาใน Mind",
 };

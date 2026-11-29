@@ -120,7 +120,8 @@ import * as RELAY from "./relay.js";
 import { makeMemIndex, pruneMind } from "./memindex.js";   // v10.9.9
 import { TestPages } from "./testpages-ui.jsx";
 import { TestPackPanel } from "./testpack-ui.jsx";   // v10.9.13 D4A
-import { EarlyPage } from "./early-ui.jsx";   // v10.9.13 D2A   // v10.9.9 B5
+import { EarlyPage } from "./early-ui.jsx";   // v10.9.13 D2A
+import { takeKey as takeNothingKey, ADD_KEY as NOTHING_ADD_KEY } from "./nothing-ui.js";   // v10.9.13 D3A   // v10.9.9 B5
 import * as MEAN from "./meaning.js";
 import { recallDocs as RDOCS, warmRecall } from "./lookback.js";
 import { ProblemReportRow, crashState } from "./crash-ui.jsx";   // v10.8 CR3
@@ -227,7 +228,7 @@ import { PLAY_BUILD, NOT_IN_PLAY } from "./buildflags.js";
 import { morningReminder } from "./morning.js";
 import { photoKind, KIND_SAY } from "./smartcam.js";
 import { readDeadlines, addDeadline, loadRadar, saveRadar } from "./deadlines.js";
-import { loadStores as loadLifeStores, isAskedText } from "./lifeask.js";
+import { loadStores as loadLifeStores, isAskedText, chatAsk as lifeChatAsk, sayAnswer as lifeSay } from "./lifeask.js";
 import { setExtraSchedule } from "./actions.js";
 import { beforeMeet } from "./beforemeet.js";
 import { flightAlerts } from "./trip-ui.jsx";
@@ -6249,7 +6250,9 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
   const [listAcc, setListAcc] = React.useState(null);  // the entries list, for one account or all
   const [addPrefill, setAddPrefill] = React.useState(null);
   // v8.7 (Ali picked P5-F): "Add my income" on the Safe-to-spend card opens the + sheet on Income
-  React.useEffect(() => { const on = (e) => { setAddPrefill((e && e.detail) || null); setAddOpen(true); }; window.addEventListener("attune-money-add", on); return () => window.removeEventListener("attune-money-add", on); }, []);
+  React.useEffect(() => { const on = (e) => { const d = (e && e.detail) || null; if (d && d.fromKey) takeNothingKey(d.fromKey); setAddPrefill(d ? { type: d.type, amount: d.amount, note: d.note, cat: d.cat } : null); setAddOpen(true); }; window.addEventListener("attune-money-add", on); return () => window.removeEventListener("attune-money-add", on); }, []);
+  // v10.9.13 D3A: "+ Add a payment" from an answer, when Money wasn't open yet
+  React.useEffect(() => { const x = takeNothingKey(NOTHING_ADD_KEY); if (x != null) { setAddPrefill({ type: "expense", note: x }); setAddOpen(true); } }, []);
   const doQueue = React.useRef([]);
   const runDo = (op, args) => new Promise((resolve) => {
     const r = bridgeRef.current && bridgeRef.current.doIt ? bridgeRef.current.doIt(op, args) : { ok: false, why: "not ready" };
@@ -9672,7 +9675,9 @@ export default function App() {
     if (!text) return;
     // v6.12: "what are my expenses in the last 4 days" → summed from the Money ledger by code (no model, no "please provide the data")
     if (!inImage && myMoneyIntent(text) && UND.signalsOf(text, { "money-ask": true }).has("money-ask")) {   // v9.0: a reminder to pay is not a money question
-      const m = answerMyMoney(text, loadLedger(), { ar: /[\u0600-\u06FF]/.test(text) || lang === "ar" });
+      // (v10.9.13 D3A: a named thing / person → the shared reader's answer, the same as Chat's)
+      let named = null; try { const a = lifeChatAsk(text, loadLifeStores()); if (a && (a.nothing || a.kind === "paid-for")) named = lifeSay(a, /[\u0600-\u06FF]/.test(text) || lang === "ar").replace(/\*\*/g, ""); } catch (e) {}
+      const m = named ? { text: named } : answerMyMoney(text, loadLedger(), { ar: /[\u0600-\u06FF]/.test(text) || lang === "ar" });
       const r0 = beginInstant("Answer"); endInstant(r0);
       finishInstantText(text, "Answer", m.text, { level: "low" }, "");
       return;

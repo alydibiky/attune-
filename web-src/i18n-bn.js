@@ -15322,4 +15322,7 @@ export const BN = {
   "More (early)": "আরও (প্রাথমিক)",
   "Documents & PDFs": "নথি ও PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "এখনো শেষ করা হচ্ছে। কাজ করে, তবে কিছু খুঁত থাকতে পারে — কিছু ভুল হলে Attune-কে জানান।",
+  "Nothing about {x} in Money yet.": "টাকায় এখনো {x} নিয়ে কিছু নেই।",
+  "+ Add a payment": "+ পেমেন্ট যোগ করুন",
+  "Search Mind": "Mind-এ খুঁজুন",
 };

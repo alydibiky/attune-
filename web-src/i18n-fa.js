@@ -15322,4 +15322,7 @@ export const FA = {
   "More (early)": "بیشتر (نسخه‌ی اولیه)",
   "Documents & PDFs": "اسناد و PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "هنوز در حال تکمیل‌اند. کار می‌کنند، اما ممکن است ایراد داشته باشند — اگر چیزی اشتباه است به Attune بگویید.",
+  "Nothing about {x} in Money yet.": "هنوز چیزی درباره‌ی {x} در پول نیست.",
+  "+ Add a payment": "+ افزودن پرداخت",
+  "Search Mind": "جست‌وجو در Mind",
 };

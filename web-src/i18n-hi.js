@@ -15323,4 +15323,7 @@ export const HI = {
   "More (early)": "और (शुरुआती)",
   "Documents & PDFs": "दस्तावेज़ और PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "अभी पूरे हो रहे हैं। काम करते हैं, पर कुछ कमियाँ हो सकती हैं — कुछ गलत हो तो Attune को बताएँ।",
+  "Nothing about {x} in Money yet.": "पैसे में अभी {x} के बारे में कुछ नहीं।",
+  "+ Add a payment": "+ भुगतान जोड़ें",
+  "Search Mind": "Mind में खोजें",
 };

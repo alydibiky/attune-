@@ -7,7 +7,7 @@ const F = (s) => String(s || "").replace(/[‎‏؜]/g, "").replace(/[أإآ]/g,
   .replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, " ").trim();
 // the end of a question: "?", thanks, emoji (never part of the thing)
 const TAIL = /(?:[\s,.!:;)(—–-]|\p{Extended_Pictographic}|\uFE0F|\b(?:thanks|thank you|thx|ok|okay|pls|please|roughly|approx|approximately|about)\b|تمام|شكرا|شكرًا|لو سمحت|تقريبا|تقريبًا|ta2reeban|[?؟])+$/iu;
-const LEAD = /^(?:(?:يا اتيون|يا أتيون|ya attune|طب|طيب|بقولك|سؤال|ممكن تقولي|قولي(?!\s+عن)|2oly|olly|hey|ok)[\s,،:]*)+/iu;
+const LEAD = /^(?:(?:يا اتيون|يا أتيون|ya attune|attune|طب|طيب|بقولك|سؤال|ممكن تقولي|قولي(?!\s+عن)|2oly|olly|hey|ok so|ok|pls|please|quick one|so)[\s,،:]*)+/iu;   // (v10.9.13: "attune", "pls", "quick one," in front)
 // time words → English
 const TIMES = [[/(?:الشهر ده|الشهر دا|el shahr da|el sha?hr dah?)/i, "this month"], [/(?:الشهر اللي فات|الشهر الي فات|الشهر الماضي|el shahr (?:elly|eli|illi) fat)/i, "last month"],
   [/(?:الاسبوع ده|الاسبوع دا|el esbo3 da|el osbo3 da)/i, "this week"], [/(?:امبارح|embare7|mbare7)/i, "yesterday"], [/(?:النهارده|النهاردة|انهارده|el naharda|ennaharda|naharda)/i, "today"],
@@ -25,7 +25,7 @@ const q = (s) => s.replace(/\s+/g, " ").trim().replace(/\s+\?$/, "?");
 
 export function egyToEnglish(text) {
   const raw = F(text).replace(TAIL, "").replace(LEAD, "").trim();
-  if (!raw || !/[؀-ۿ]|\b(?:sraft|dafa3t|2abadt|a5er|akher|3alaya|3aleh|3aleha|meen|eshtrakaty|felousi|3arabeyty|3andi|waraya|emta|beyentehy|bt?entehy|masarefy|da5ly)\b/i.test(raw)) return "";
+  if (!raw || !/[؀-ۿ]|\b(?:s[ae]?raft|dafa3t|dafaat|dfa3t|2abadt|a5er|akher|3alaya|3aleh|3aleha|meen|eshtrakaty|felousi|3arabeyty|3andi|waraya|emta|beyentehy|bt?entehy|masarefy|da5ly)\b/i.test(raw)) return "";
   const tm = timeOf(raw), body = dropTime(raw), T = tm ? " " + tm : "";
   let m;
   // who owes me
@@ -44,7 +44,7 @@ export function egyToEnglish(text) {
   // last time I paid X
   if ((m = /^(?:امتي|امتى)?\s*(?:اخر|آخر|a5er|akher)\s+(?:مره|مرة|mara|marra)\s+(?:دفعت|dafa3t)\s+(.+?)(?:\s+(?:امتي|امتى|كان امتى|emta))?$/i.exec(body))) return q("when did I last pay for " + thing(m[1]) + "?");
   // spent / paid how much (on X) (time)
-  if ((m = /^(?:صرفت|دفعت|sraft|dafa3t)\s+(?:كام|kam|قد ايه|اد ايه)(?:\s+(.+))?$/i.exec(body)) || (m = /^(?:كام|kam)\s+(?:صرفت|دفعت|sraft|dafa3t)(?:\s+(.+))?$/i.exec(body))) {
+  if ((m = /^(?:صرفت|دفعت|s[ae]?raft|dafa3t|dafaat|dfa3t)\s+(?:كام|kam|قد ايه|اد ايه)(?:\s+(.+))?$/i.exec(body)) || (m = /^(?:كام|kam)\s+(?:صرفت|دفعت|s[ae]?raft|dafa3t|dafaat|dfa3t)(?:\s+(.+))?$/i.exec(body))) {
     const x = m[1] ? thing(m[1]) : "";
     if (!x) return q("how much did I spend" + (T || " this month") + "?");
     return q((tm === "in total" ? "how much have I paid for " + x + " in total" : "how much did I spend on " + x + T) + "?");

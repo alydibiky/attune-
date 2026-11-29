@@ -12544,4 +12544,7 @@ export const AR = {
   "More (early)": "المزيد (لسه بيتجهز)",
   "Documents & PDFs": "المستندات والـ PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "لسه بنكمّلهم. شغالين، بس ممكن يكون فيهم حاجات مش مظبوطة — قول لـ Attune لو في حاجة غلط.",
+  "Nothing about {x} in Money yet.": "مفيش حاجة عن {x} في الفلوس لسه.",
+  "+ Add a payment": "+ ضيف دفعة",
+  "Search Mind": "دوّر في Mind",
 };

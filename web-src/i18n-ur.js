@@ -15323,4 +15323,7 @@ export const UR = {
   "More (early)": "مزید (ابتدائی)",
   "Documents & PDFs": "دستاویزات اور PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "ابھی مکمل ہو رہے ہیں۔ کام کرتے ہیں، مگر کچھ کمیاں ہو سکتی ہیں — کچھ غلط ہو تو Attune کو بتائیں۔",
+  "Nothing about {x} in Money yet.": "پیسوں میں ابھی {x} کے بارے میں کچھ نہیں۔",
+  "+ Add a payment": "+ ادائیگی شامل کریں",
+  "Search Mind": "Mind میں تلاش کریں",
 };

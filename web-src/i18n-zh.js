@@ -15322,4 +15322,7 @@ export const ZH = {
   "More (early)": "更多（早期）",
   "Documents & PDFs": "文档和 PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "仍在完善中。可以使用，但可能还有不足——发现问题请告诉 Attune。",
+  "Nothing about {x} in Money yet.": "钱款里还没有关于 {x} 的记录。",
+  "+ Add a payment": "+ 添加一笔付款",
+  "Search Mind": "在 Mind 中搜索",
 };

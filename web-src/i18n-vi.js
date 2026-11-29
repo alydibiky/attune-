@@ -15322,4 +15322,7 @@ export const VI = {
   "More (early)": "Thêm (bản sớm)",
   "Documents & PDFs": "Tài liệu & PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Vẫn đang hoàn thiện. Đã dùng được nhưng có thể còn lỗi — hãy báo Attune nếu có gì sai.",
+  "Nothing about {x} in Money yet.": "Chưa có gì về {x} trong Tiền.",
+  "+ Add a payment": "+ Thêm khoản chi",
+  "Search Mind": "Tìm trong Mind",
 };

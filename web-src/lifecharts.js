@@ -63,6 +63,8 @@ const sumBetween = (ledger, cat, type, from, to) => monthly(ledger, { cat, type,
 /** The answer to a money trend question, or null when it isn't one. Same shape as askLife's answers, plus `chart`. */
 export function moneyTrend(q, ledger, now = Date.now()) {
   if (!TREND.test(q) || !ledger || !(ledger.txns || []).length) return null;
+  // (v10.9.13: "since the 1st" / «من أول الشهر» is a day of THIS month — a sum, not months of a trend: it said "about 0 EGP a month")
+  if (/\bsince\s+(?:the\s+)?\d{1,2}(?:st|nd|rd|th)?\b(?!\s*(?:of\s+)?(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|\/|-))|من (?:اول|أول) الشهر/i.test(q)) return null;
   const cat = catAsked(q), income = /\b(income|earn\w*|salary)\b|دخل|قبضت|مرتب|راتب/i.test(q) && !/spen|صرف|مصاريف/i.test(q);
   const type = income ? "income" : "expense", today = iso(now), since = sinceOf(q, now);
   const name = cat ? cat : income ? "income" : "spending";

@@ -15323,4 +15323,7 @@ export const TRK = {
   "More (early)": "Daha fazla (erken)",
   "Documents & PDFs": "Belgeler ve PDF'ler",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Hâlâ tamamlanıyor. Çalışıyorlar ama pürüzleri olabilir — bir şey yanlışsa Attune'a söyle.",
+  "Nothing about {x} in Money yet.": "Para'da henüz {x} hakkında bir şey yok.",
+  "+ Add a payment": "+ Ödeme ekle",
+  "Search Mind": "Mind'da ara",
 };

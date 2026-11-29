@@ -3,6 +3,7 @@
    you keep; it files itself (mind.js). The two parts of the old Memory screen that are not "things
    you kept" — promises found in them, and Your words — are its other two tabs, unchanged.        */
 import { mediaGet, clock } from "./mediastore.js";
+import { takeKey, FIND_KEY } from "./nothing-ui.js";   // v10.9.13 D3A
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { Brain, Search, Sparkles, Link2, Star, Bell, Trash2, X, Plus, ClipboardPaste, Copy, ExternalLink, Share2, Loader2, Shuffle, Folder, ImagePlus, Send, Check, Camera, ChevronLeft } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
@@ -313,6 +314,10 @@ export function MindPage({ records, remember, update, forget, togglePin, search,
 
   // another screen asked to open an item (a promise's "from:", Home's recent items)
   useEffect(() => { if (external) { setTab("mind"); setOpenId(external.id); clearExternal && clearExternal(); } }, [external]);
+  // v10.9.13 D3A: "Search Mind" from an answer → this search, filled in
+  useEffect(() => { const x = takeKey(FIND_KEY); if (x) { setTab("mind"); setQ(x); }
+    const on = (e) => { const v = (e && e.detail && e.detail.q) || ""; takeKey(FIND_KEY); if (v) { setTab("mind"); setQ(v); } };
+    window.addEventListener("attune-mind-find", on); return () => window.removeEventListener("attune-mind-find", on); }, []);
   const openRec = records.find((r) => r.id === openId) || null;
   const now = Date.now();
   const res = useMemo(() => M.mindSearch(records, q + (kind ? " " + kindWord(kind) : ""), search, { now, tag }), [records, q, tag, kind]);

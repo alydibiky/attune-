@@ -15323,4 +15323,7 @@ export const SW = {
   "More (early)": "Zaidi (mapema)",
   "Documents & PDFs": "Hati na PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Bado zinakamilishwa. Zinafanya kazi, lakini huenda zina kasoro — mwambie Attune kama kuna kosa.",
+  "Nothing about {x} in Money yet.": "Bado hakuna kitu kuhusu {x} kwenye Pesa.",
+  "+ Add a payment": "+ Ongeza malipo",
+  "Search Mind": "Tafuta kwenye Mind",
 };

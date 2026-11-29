@@ -15323,4 +15323,7 @@ export const IDN = {
   "More (early)": "Lainnya (awal)",
   "Documents & PDFs": "Dokumen & PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "Masih diselesaikan. Sudah berfungsi, tapi mungkin ada kekurangan — beri tahu Attune jika ada yang salah.",
+  "Nothing about {x} in Money yet.": "Belum ada apa pun tentang {x} di Uang.",
+  "+ Add a payment": "+ Tambah pembayaran",
+  "Search Mind": "Cari di Mind",
 };

@@ -66,7 +66,8 @@ console.log(process.exitCode ? "FAILED" : "ALL PASSED");
   ok(r && r.kind === "last" && /2026-09-20/.test(r.en), "when did I last …: 20 Sep: " + r.en);
   ok(A.askLife("what's the history of Egypt?", S2, { now }) === null, "history of something not in my data → null (the model answers)");
   ok(A.chatAsk("How much did I pay for the car service?", S2, { now }).kind === "paid-for" && A.chatAsk("what is the history of Rome?", S2, { now }) === null, "in Chat: answered from the data only when it is about my own records");
-  ok(A.askLife("How much did I pay for the plumber?", S2, { now }).en.startsWith("Nothing in Money mentions"), "nothing paid for it → says so plainly");
+  // (v10.9.13 D3A, Ali OK'd: "Nothing about X in Money yet." + Add a payment · Search Mind)
+  { const r = A.askLife("How much did I pay for the plumber?", S2, { now }); ok(r.en === "Nothing about plumber in Money yet." && r.actions.length === 2, "nothing paid for it → says so plainly, with the two buttons"); }
   ok(A.recordsAbout("car service", { ledger: { txns: [{ date: "2026-01-01", amount: 50, note: "car wash", type: "expense" }] } }).length === 0, "a “car wash” is not a “car service”");
   ok(A.kindOf("how much did I spend on food this month") === "money", "a category question still goes to the Money summary");
 }

@@ -15314,4 +15314,7 @@ export const ARB = {
   "More (early)": "المزيد (قيد الإعداد)",
   "Documents & PDFs": "المستندات وملفات PDF",
   "Still being finished. They work, but may have rough edges — tell Attune if something is wrong.": "ما زلنا نكملها. تعمل، لكن قد تكون فيها بعض النواقص — أخبر Attune إن كان هناك خطأ.",
+  "Nothing about {x} in Money yet.": "لا يوجد شيء عن {x} في المال بعد.",
+  "+ Add a payment": "+ أضف دفعة",
+  "Search Mind": "ابحث في Mind",
 };
