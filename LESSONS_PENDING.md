@@ -215,3 +215,41 @@ stores it reads, so an edit like 500 → 600 (same length) is still seen.
 **Practice task.** Why does the memo `clear()` itself when it has more than 20,000 entries? (Hint: the phone's memory.)
 
 Terms: memoize / حفظ النتيجة · cache / ذاكرة مؤقتة · fingerprint (hash) / بصمة.
+
+---
+
+## Lesson 9 — A calm opening: show the page only when it is drawn (first paint / أول رسمة)
+
+**What we built and why.** A shop that opens its shutter before the shelves are stocked shows you empty shelves, then boxes being
+moved. Attune's opening did that: a white flash (the WebView before the page), a spinner, an empty frame, then the colour changing
+from dark to light. Now the phone opens straight in the app's own colour (remembered from last time), keeps the page hidden while it
+draws, and fades it in over 0.16 s once the page says "I'm drawn". (v10.9.16, 1 Dec 2026.)
+
+**The key code** (`MainActivity.kt` + `NativeBridge.kt`):
+```kotlin
+@JavascriptInterface                       // the page can call this one function (and only this kind)
+fun pageReady(bg: String?) {               // the page says: "my first screen is drawn, my colour is bg"
+  val c = if (Regex("^#[0-9a-fA-F]{6}$").matches(bg ?: "")) Color.parseColor(bg) else null  // accept ONLY "#rrggbb"
+  web.post { onPageReady?.invoke(c) }      // go back to the screen's own thread before touching views
+}
+private fun showPage(frame: View, bg: Int?) {
+  if (bg != null) { frame.setBackgroundColor(bg); prefs.putInt("page_bg_day/night", bg) }  // remember for next time
+  if (pageShown) return; pageShown = true
+  web.animate().alpha(1f).setDuration(160).start()   // fade in once
+}
+// and a safety net: web.postDelayed({ showPage(frame, null) }, 4000) — never stuck hidden
+```
+
+**Security / safety.** `@JavascriptInterface` is a door from the web page into the phone's code, so the door checks what comes in:
+the colour must match exactly `#` + 6 hex digits, anything else is ignored (no crash, no strange input stored). The 4-second safety
+net means a broken page can never leave you with an invisible app. Only a colour is remembered — no personal data.
+
+**How it looks.** Before: white → navy + spinner → empty → navy app → light app. After: app colour → (name + dot only if slower than
+0.5 s) → the app fades in. Diagram: `Android window (saved colour)` → `WebView hidden` → page draws → `pageReady("#F4F5F3")` →
+`fade in + save colour`.
+
+**Practice task.** Why is the colour saved twice — once as `page_bg_day` and once as `page_bg_night`? (Hint: what happens if your phone
+switches to dark mode at night and the app opens with the day's colour?)
+
+Terms: first paint / أول رسمة · fade in / ظهور تدريجي · main (UI) thread / الخيط الرئيسي · input validation / التحقق من المدخلات ·
+fallback timeout / مهلة احتياطية.
