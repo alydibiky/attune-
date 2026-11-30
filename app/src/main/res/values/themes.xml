@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- The same near-black the web app uses, so there is no white flash
-         between the splash and the page loading. -->
+    <!-- v10.9.16: the app's own ground (light phone: values/, dark phone: values-night/), so the splash, the
+         window and the page are one colour from the first frame. -->
     <style name="AppTheme" parent="Theme.AppCompat.NoActionBar">
-        <item name="android:windowBackground">#020617</item>
-        <item name="android:statusBarColor">#020617</item>
-        <item name="android:navigationBarColor">#020617</item>
+        <item name="android:windowBackground">#F4F5F3</item>
+        <item name="android:statusBarColor">#F4F5F3</item>
+        <item name="android:navigationBarColor">#F4F5F3</item>
     </style>
 </resources>

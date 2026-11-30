@@ -261,6 +261,16 @@ class NativeBridge(private val ctx: Context, private val web: WebView) {
     @JavascriptInterface
     fun setAirGap(on: Boolean) { Prefs.setAirGap(ctx, on) }
 
+    /** v10.9.16: the page has drawn its first screen (or changed its theme); [bg] = its colour (#rrggbb, may be empty).
+     *  MainActivity shows the page then and keeps the colour for the next opening. */
+    var onPageReady: ((Int?) -> Unit)? = null
+    @JavascriptInterface
+    fun pageReady(bg: String?) {
+        val t = (bg ?: "").trim()
+        val c = try { if (Regex("^#[0-9a-fA-F]{6}$").matches(t)) android.graphics.Color.parseColor(t) else null } catch (e: Exception) { null }
+        web.post { onPageReady?.invoke(c) }
+    }
+
     /** v6.29: the newest unexpected app ending since the last start (ExitWatch), once — "" when there was none. */
     @JavascriptInterface
     fun lastExit(): String = ExitWatch.last?.toString()?.also { ExitWatch.clearLast() } ?: ""

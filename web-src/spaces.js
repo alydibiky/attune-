@@ -497,6 +497,17 @@ export function themeVars(theme) {
 }
 const APPLIED = new Set();
 /** Put a theme on the page (and the Android status bar colour via <meta name=theme-color>). */
+/** v10.9.16: the colour the page is drawn on now (#rrggbb; the body's, or the page's when the body is see-through), kept per
+ *  light / dark phone so the next opening starts in it (shell.html) — no navy that flips to the theme's colour. */
+export function rememberPageColour(doc) {
+  try {
+    const d = doc || document, rgb = (el) => { const m = String(getComputedStyle(el).backgroundColor).match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/);
+      return m && (m[4] === undefined || +m[4] > 0.5) ? "#" + [m[1], m[2], m[3]].map((n) => Math.round(+n).toString(16).padStart(2, "0")).join("") : null; };
+    const bg = rgb(d.body) || rgb(d.documentElement);
+    if (bg) try { localStorage.setItem("attune:bootbg:" + (window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"), bg); } catch (e) {}
+    return bg;
+  } catch (e) { return null; }
+}
 export function applyTheme(theme, doc) {
   const d = doc || (typeof document !== "undefined" ? document : null);
   if (!d) return {};
@@ -517,6 +528,10 @@ export function applyTheme(theme, doc) {
     let m = d.querySelector('meta[name="theme-color"]');
     if (!m) { m = d.createElement("meta"); m.name = "theme-color"; d.head.appendChild(m); }
     m.content = bgc.trim();
+  } catch (e) {}
+  // v10.9.16: once the app is on screen, a theme change also reaches Android's frame behind the clock, and the next opening
+  try {
+    if (root.classList.contains("att-ready")) { const bg = rememberPageColour(d); if (bg && window.AttuneNative && window.AttuneNative.pageReady) window.AttuneNative.pageReady(bg); }
   } catch (e) {}
   return vars;
 }

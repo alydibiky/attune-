@@ -3,7 +3,7 @@
 // (web-src without the dictionaries, the Android app, the desktop app) — case ignored, so labels made by changing
 // case ("personal" → "Personal") are kept. Removed features' lines stay in web-src/i18n-<id>.js (their code is archived,
 // one prompt brings them back) but are not shipped. Run by build.sh: node build/i18n-split.mjs <out dir>
-import fs from "fs"; import path from "path";
+import fs from "fs"; import path from "path"; import { pathToFileURL } from "url";
 const out = process.argv[2], here = process.cwd();
 const M = { ar: "AR", arb: "ARB", fr: "FR", es: "ES", tr: "TRK", pt: "PT", hi: "HI", id: "IDN", ur: "UR", de: "DE", it: "IT", ru: "RU", zh: "ZH", ja: "JA", ko: "KO", fa: "FA", bn: "BN", vi: "VI", th: "TH", sw: "SW" };
 let corpus = "";
@@ -18,7 +18,7 @@ const seen = new Map();   // the English lines are the same in every language: e
 const used = (k) => { let r = seen.get(k); if (r === undefined) { const kl = k.toLowerCase(); r = corpus.includes(kl) || (/["\\\n\t]/.test(kl) && corpus.includes(JSON.stringify(kl).slice(1, -1))); seen.set(k, r); } return r; };
 let kept = 0, dropped = 0;
 for (const [l, n] of Object.entries(M)) {
-  const d = (await import(here + "/i18n-" + l + ".js"))[n], o = {};
+  const d = (await import(pathToFileURL(path.join(here, "i18n-" + l + ".js")).href))[n], o = {};
   for (const [k, v] of Object.entries(d)) { if (used(k)) { o[k] = v; kept++; } else dropped++; }
   fs.writeFileSync(out + "/" + l + ".js", "(window.__ATTUNE_DICTS=window.__ATTUNE_DICTS||{})[" + JSON.stringify(l) + "]=" + JSON.stringify(o).replace(/<\/script/gi, "<\\/script") + ";\n");
 }

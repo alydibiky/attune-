@@ -275,12 +275,19 @@ class MainActivity : AppCompatActivity() {
         } catch (e: Exception) { }
 
         web = makeWebView()
+        // v10.9.16 — a calm opening (Ali: "the app opening is still glitchy"): a WebView is WHITE until its page draws, so it is
+        // painted in the page's own colour (remembered from last time, per light / dark phone) and kept invisible until the page
+        // says its first screen is drawn (NativeBridge.pageReady), then faded in. No white blink, no half-drawn page.
+        val pageBg = savedPageBg()
+        window.decorView.setBackgroundColor(pageBg)
+        web.setBackgroundColor(pageBg)
+        web.alpha = 0f
         // targetSdk 35 draws edge-to-edge, so the page must be kept out from
         // under the status bar, the navigation bar and the keyboard. A WebView
         // IGNORES its own padding (its page still drew under the clock and the
         // gesture bar), so the WebView sits in a frame and the FRAME is padded.
         val frame = android.widget.FrameLayout(this).apply {
-            setBackgroundColor(android.graphics.Color.parseColor("#020617"))
+            setBackgroundColor(pageBg)
             addView(web, android.widget.FrameLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
         }
@@ -290,8 +297,8 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             WindowInsetsCompat.CONSUMED
         }
-        // Light status-bar icons on the dark page.
-        try { androidx.core.view.WindowCompat.getInsetsController(window, frame).isAppearanceLightStatusBars = false } catch (e: Exception) {}
+        // Status-bar icons that read on the page's colour (light icons on a dark page, dark ones on a light page).
+        barIcons(frame, pageBg)
 
         web.settings.apply {
             javaScriptEnabled = true
@@ -316,6 +323,9 @@ class MainActivity : AppCompatActivity() {
         WebView.setWebContentsDebuggingEnabled(isDebuggable)
 
         bridge = NativeBridge(this, web)
+        bridge.onPageReady = { c -> showPage(frame, c) }
+        // never stay hidden if the page can't say so (a script error before its first screen)
+        web.postDelayed({ showPage(frame, null) }, 4000)
         bridge.billing.activity = this
         voice = Voice(this).also { v -> v.popup = { i, cb -> try { voicePopupCb = cb; voicePopup.launch(i); true } catch (e: Exception) { voicePopupCb = null; false } } }
         bridge.voice = voice
@@ -593,6 +603,29 @@ class MainActivity : AppCompatActivity() {
         bridge.release()
         if (::web.isInitialized) try { (web.parent as? android.view.ViewGroup)?.removeView(web); web.destroy() } catch (e: Exception) {}   // (may already be destroyed: page lost)
         super.onDestroy()
+    }
+
+    private fun nightNow() = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES
+    private fun savedPageBg(): Int = getSharedPreferences("attune", MODE_PRIVATE)
+        .getInt(if (nightNow()) "page_bg_night" else "page_bg_day", android.graphics.Color.parseColor(if (nightNow()) "#101413" else "#F4F5F3"))
+    private fun barIcons(frame: android.view.View, bg: Int) {
+        val light = androidx.core.graphics.ColorUtils.calculateLuminance(bg) > 0.5
+        try {
+            val c = androidx.core.view.WindowCompat.getInsetsController(window, frame)
+            c.isAppearanceLightStatusBars = light
+            c.isAppearanceLightNavigationBars = light
+        } catch (e: Exception) {}
+    }
+    private var pageShown = false
+    /** v10.9.16: the page's first screen is drawn (or its theme changed): the frame takes its colour, the page fades in once. */
+    private fun showPage(frame: android.view.View, bg: Int?) {
+        if (bg != null) {
+            frame.setBackgroundColor(bg); window.decorView.setBackgroundColor(bg); barIcons(frame, bg)
+            getSharedPreferences("attune", MODE_PRIVATE).edit().putInt(if (nightNow()) "page_bg_night" else "page_bg_day", bg).apply()
+        }
+        if (pageShown) return
+        pageShown = true
+        web.animate().alpha(1f).setDuration(160).start()
     }
 
     private fun makeWebView(): WebView = WebView(this).apply {

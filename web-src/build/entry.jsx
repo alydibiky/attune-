@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import App from "../attune.jsx";
 import { preloadPages } from "../lazy.jsx";
 import { QuickBox, quickParams } from "../quickbox-ui.jsx";
+import { loadTheme, applyTheme, rememberPageColour } from "../spaces.js";
 
 // v6.28 (Ali: "sometimes the app crashes"): every page already has its own guard (guard.jsx); this one catches what is OUTSIDE a
 // page — a window, a sheet, the sidebar — so an error there shows a way back instead of a blank app. Errors (also those in
@@ -30,9 +31,32 @@ class RootGuard extends React.Component {
   }
 }
 
+// v10.9.16 — a calm opening (Ali: "the app opening is still glitchy"). Before: the loading screen was removed BEFORE React had
+// drawn anything (an empty frame), and the theme went on AFTER the first draw (navy, then the theme's colour). Now the theme is
+// put on first, the loading screen (shell.html) stays over the app until its first screen is on the glass and then fades out;
+// the app's colour is remembered for the next opening and handed to Android (which keeps the page hidden until then).
+function ready() {
+  const r = document.documentElement;
+  r.style.removeProperty("background-color"); r.classList.add("att-ready");
+  const bg = rememberPageColour();
+  try { if (window.AttuneNative && window.AttuneNative.pageReady) window.AttuneNative.pageReady(bg || ""); } catch (e) {}
+  const boot = document.getElementById("boot");
+  if (boot) { boot.classList.add("gone"); setTimeout(() => boot.remove(), 300); }
+}
+function FirstPaint({ children }) {
+  // after React's first commit, two frames: the first screen is really painted under the loading screen
+  React.useEffect(() => { requestAnimationFrame(() => requestAnimationFrame(ready)); }, []);
+  return children;
+}
+
 const root = document.getElementById("root");
-document.getElementById("boot").remove();
 // v10.5: the small box over the home screen (QuickBoxActivity: ?quick=…) draws only the box — the app itself is not started
 const quick = quickParams();
-if (quick) createRoot(root).render(React.createElement(RootGuard, null, React.createElement(QuickBox, quick)));
-else { createRoot(root).render(React.createElement(RootGuard, null, React.createElement(App))); preloadPages(); }   // v10.2: the rarely used pages, fetched quietly after the first screen (lazy.jsx)
+if (quick) { document.getElementById("boot").remove(); createRoot(root).render(React.createElement(RootGuard, null, React.createElement(QuickBox, quick))); }
+else {
+  try { applyTheme(loadTheme()); } catch (e) {}
+  createRoot(root).render(React.createElement(RootGuard, null, React.createElement(FirstPaint, null, React.createElement(App))));
+  // never stay covered if the first screen can't draw (RootGuard then shows its own page under it)
+  setTimeout(() => { if (!document.documentElement.classList.contains("att-ready")) ready(); }, 6000);
+  preloadPages();
+}   // v10.2: the rarely used pages, fetched quietly after the first screen (lazy.jsx)

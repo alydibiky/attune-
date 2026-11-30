@@ -5,7 +5,8 @@
 //                                                        loaded the first time they open (or quietly after the first screen)
 import * as esbuild from "esbuild";
 import path from "path";
-const here = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+import { fileURLToPath } from "url";
+const here = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");   // fileURLToPath: also right on Windows (".pathname" gave I:\I:\…)
 const [out, meta] = process.argv.slice(2);
 const arShim = { name: "ar-shim", setup(b) { b.onResolve({ filter: /(^|\/)i18n-ar\.js$/ }, () => ({ path: path.join(here, "build/i18n-ar-shim.js") })); } };
 const split = process.env.SPLIT || "";
