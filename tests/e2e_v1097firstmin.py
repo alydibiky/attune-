@@ -12,15 +12,20 @@ from harness import Env, new_page, check, real_errors, finish
 import subprocess
 env = Env(); errors = []
 now = int(time.time() * 1000)
+# the messages are "this month": in a month's first hours, "N hours ago" would be last month, so the step shrinks then
+# (the page's clock and this one are the same machine's local time)
+import datetime as _dt
+_MS = int(_dt.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
+H = min(3600000, max(1000, (now - _MS) // 8))
 # Ali's real screenshots as emails (tests/scan/real/ali-2026-11-23.mjs), dated in the last hours so they are "this month"
 import os
 _FIX = "file://" + os.path.join(os.path.dirname(os.path.abspath(__file__)), "scan", "real", "ali-2026-11-23.mjs")   # (run_all starts tests from another folder)
 REAL = json.loads(subprocess.check_output(["node", "-e", "import(%s).then(m => console.log(JSON.stringify(m.REAL)))" % json.dumps(_FIX)], text=True))
 FROM = {"paypal-enzu": "PayPal <service@paypal.com>", "anthropic-claude-pro": "Anthropic, PBC <invoice+statements@mail.anthropic.com>", "enzu-invoice-due": "Enzu Billing <billing@enzu.com>", "google-play-ai-pro": "Google Play <googleplay-noreply@google.com>"}
-EMAILS = [{"id": r["id"], "kind": "email", "from": FROM[r["id"]], "title": r["text"].split("\n")[0], "text": r["text"], "at": now - (i + 1) * 3600000, "link": ""} for i, r in enumerate(REAL)]
-SMS = [{"id": "sm1", "title": "CIB", "text": "Your credit card ending 2969 was charged for EGP 1,240.00 at CARREFOUR MAADI", "ts": now - 2 * 3600000},
-       {"id": "sm2", "title": "CIB", "text": "Your credit card ending 2969 was charged for EGP 185.00 at TALABAT", "ts": now - 3 * 3600000},
-       {"id": "sm3", "title": "CIB", "text": "Your credit card ending 2969 was charged for USD 22.80 at ANTHROPIC", "ts": now - 2 * 3600000 + 60000}]
+EMAILS = [{"id": r["id"], "kind": "email", "from": FROM[r["id"]], "title": r["text"].split("\n")[0], "text": r["text"], "at": now - (i + 1) * H, "link": ""} for i, r in enumerate(REAL)]
+SMS = [{"id": "sm1", "title": "CIB", "text": "Your credit card ending 2969 was charged for EGP 1,240.00 at CARREFOUR MAADI", "ts": now - 2 * H},
+       {"id": "sm2", "title": "CIB", "text": "Your credit card ending 2969 was charged for EGP 185.00 at TALABAT", "ts": now - 3 * H},
+       {"id": "sm3", "title": "CIB", "text": "Your credit card ending 2969 was charged for USD 22.80 at ANTHROPIC", "ts": now - 2 * H + H // 60}]
 def init(onboard):
     # (the harness marks every page onboarded — a new phone takes that away once, like tests/e2e_v930first.py)
     pre = "localStorage.setItem('attune:start','home');localStorage.setItem('attune:coach:v1',JSON.stringify({seen:['*']}));" + ("if(!sessionStorage.getItem('t-fresh')){sessionStorage.setItem('t-fresh','1');localStorage.removeItem('attune:onboarded');}" if onboard else "localStorage.setItem('attune:onboarded','1');localStorage.setItem('attune:country','eg');")   # (Ali's country — on the phone the first screen picks it)
