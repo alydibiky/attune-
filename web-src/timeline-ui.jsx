@@ -67,7 +67,8 @@ export function TimelinePage({ navTo, doIt, flash }) {
   const [week, setWeek] = useState(0);
   const [picked, setPicked] = useState(null);
   const [more, setMore] = useState(false);
-  const days = Math.max(30, (week + 1) * 7 + 1);
+  // v10.9.16: a whole month ahead in any month — a monthly plan saved on 1 Dec is first due 1 Jan, 31 days on, and was missing ("All clear")
+  const days = Math.max(31, (week + 1) * 7 + 1);
   const [v, setV] = useState(0);
   const [chip, setChip] = useState("all");
   const [thingsOpen, setThingsOpen] = useState(() => { try { return localStorage.getItem("attune:fu:things") === "1"; } catch (e) { return false; } });

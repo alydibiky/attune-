@@ -518,10 +518,12 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
       {/* v9.9.18 AU2 (Ali picked A): a habit Attune can do for you — one at a time */}
       {!rep ? <div className="home-one" data-testid="home-noticed">
         {minimal ? <PeopleHomeCard /> : null}
-        <MonthCard />
+        {/* v10.9.16: only the first card here shows — what can't wait (charged twice?, the salary to sort) comes before last
+            month's look, which filled days 1–3 of every month and hid them */}
         {smart[0] && smart[0].score >= 75 ? <SmartRow x={smart[0]} ar={ar} open={openSmart} drop={dropSmart} testid="home-smart" /> : null}
-        <ProNotes trial={trial} only="typed" />
         <SalaryHomeCard />
+        <MonthCard />
+        <ProNotes trial={trial} only="typed" />
         <SuggestCard flash={null} />
         {minimal ? <OnThisDayCard records={cmd && cmd.api && cmd.api.records ? cmd.api.records() : []} open={(x) => (x.src === "money" ? navTo("money") : cmd && cmd.openRecord ? cmd.openRecord({ id: x.id }) : navTo("memory"))} /> : null}
       </div> : null}

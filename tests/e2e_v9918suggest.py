@@ -10,7 +10,8 @@ t = datetime.date.today(); sat = t - datetime.timedelta(days=(t.weekday() - 5) %
 TX = [{"id": "m%d" % k, "type": "expense", "amount": 600, "cat": "other", "account": "cash", "date": (sat - datetime.timedelta(days=7 * k)).isoformat(), "note": "the maid"} for k in range(4)]
 TX += [{"id": "r%d" % k, "type": "expense", "amount": 50 + 37 * k, "cat": "food", "account": "cash", "date": (t - datetime.timedelta(days=3 * k + 1)).isoformat(), "note": "lunch"} for k in range(5)]
 LEDGER = {"txns": TX, "accounts": [{"id": "cash", "name": "Cash", "currency": "EGP", "start": 5000}]}
-INIT = "try{localStorage.setItem('attune:start','home');if(!localStorage.getItem('t:seeded')){localStorage.setItem('t:seeded','1');localStorage.setItem('ledger.v3',%s)}}catch(e){}" % json.dumps(json.dumps(LEDGER))
+# (days 1–3 of a month Home shows last month's look first — one card at a time; this test is about the habit, so it is hidden, as "Hide" does)
+INIT = "try{localStorage.setItem('attune:start','home');localStorage.setItem('attune:month-review:'+new Date().getFullYear()+'-'+new Date().getMonth(),'1');if(!localStorage.getItem('t:seeded')){localStorage.setItem('t:seeded','1');localStorage.setItem('ledger.v3',%s)}}catch(e){}" % json.dumps(json.dumps(LEDGER))
 with sync_playwright() as p:
     br = p.chromium.launch()
     ctx, page = new_page(br, env, errors, legacy_nav=False, extra_init=INIT)
