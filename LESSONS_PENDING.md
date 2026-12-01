@@ -253,3 +253,35 @@ switches to dark mode at night and the app opens with the day's colour?)
 
 Terms: first paint / أول رسمة · fade in / ظهور تدريجي · main (UI) thread / الخيط الرئيسي · input validation / التحقق من المدخلات ·
 fallback timeout / مهلة احتياطية.
+
+---
+
+## Lesson 10 — Bugs that only live on certain days (date edge cases / حالات حدّية في التاريخ)
+
+**What we built and why.** A shop sign that says "open in the next 30 days" misses the sale on day 31. Two Attune bugs only appeared on
+the 1st of a month, so they were found when the full test run happened to cross midnight on 1 December:
+(1) Home's phone card spot shows ONE card; on days 1–3 "Last month in one look" came first and hid "charged twice?" and "Salary
+arrived". Now what can't wait comes first. (2) Follow-ups looked 30 days ahead, but December has 31 days: a monthly plan saved on
+1 Dec (first payment 1 Jan) vanished — "All clear". Now it looks 31 days ahead. (v10.9.16, 1 Dec 2026.)
+
+**The key code** (`web-src/timeline-ui.jsx`, `web-src/home-ui.jsx`):
+```jsx
+const days = Math.max(31, (week + 1) * 7 + 1);   // a whole month ahead, in ANY month (was 30)
+
+<div className="home-one">                       {/* CSS: only the first card inside is shown */}
+  {smart[0] && smart[0].score >= 75 ? <SmartRow … /> : null}   {/* urgent: "charged twice?" */}
+  <SalaryHomeCard />                              {/* time-sensitive: sort the salary */}
+  <MonthCard />                                   {/* can wait: last month's look (days 1–3) */}
+```
+Order = priority: in a "show only the first" box, the FIRST line decides what the person sees.
+
+**Security / safety.** This is about money safety: a double charge you don't see is money you may never get back (banks have
+dispute deadlines). An urgent warning must never be hidden by a nice-to-have summary.
+
+**How it looks.** Before (1 Dec): Home → "Last month in one look". After: Home → "1,200 to Carrefour twice today — charged twice?";
+the month look shows when nothing urgent is waiting.
+
+**Practice task.** Name another place where "30 days" might really mean "one month". What happens on 31 January → 1 March? (Hint:
+February.) The new test `tests/unit/v10916month.test.mjs` tries 7 different days — which day would you add?
+
+Terms: edge case / حالة حدّية · priority / أولوية · off-by-one / غلطة بواحد · regression test / اختبار عشان الغلطة مترجعش.
