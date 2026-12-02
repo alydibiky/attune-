@@ -6257,9 +6257,11 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
   React.useEffect(() => { const x = takeNothingKey(NOTHING_ADD_KEY); if (x != null) { setAddPrefill({ type: "expense", note: x }); setAddOpen(true); } }, []);
   const doQueue = React.useRef([]);
   const runDo = (op, args) => new Promise((resolve) => {
-    const r = bridgeRef.current && bridgeRef.current.doIt ? bridgeRef.current.doIt(op, args) : { ok: false, why: "not ready" };
+    const drop = (entry, why) => { clearTimeout(entry.t); doQueue.current = doQueue.current.filter((x) => x !== entry); resolve({ ok: false, error: why }); };
+    const entry = { resolve, t: 0 };
+    const r = toYusr((b) => { const x = b.doIt ? b.doIt(op, args) : { ok: false, why: "not ready" }; if (!x || x.ok === false) drop(entry, (x && x.why) || "not ready"); return x; });
     if (!r || r.ok === false) return resolve({ ok: false, error: (r && r.why) || "not ready" });
-    const entry = { resolve, t: setTimeout(() => { doQueue.current = doQueue.current.filter((x) => x !== entry); resolve({ ok: false, error: "timeout" }); }, 6000) };
+    entry.t = setTimeout(() => drop(entry, "timeout"), r.queued ? 15000 : 6000);   // (waiting for the engine to start counts too)
     doQueue.current.push(entry);
   });
   const [addOpen, setAddOpen] = React.useState(false);
@@ -6322,7 +6324,8 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
   const openPlanRef = React.useRef(openPlan);
   React.useEffect(() => { openPlanRef.current = openPlan; }, [openPlan]);
   React.useEffect(() => { proRef.current = proNow; if (bridgeRef.current) bridgeRef.current.sendEntitlement(proNow); }, [proNow]);
-  const html = React.useMemo(yusrDocumentHtml, []);
+  // v10.9.16 (Ali: "the first open still stutters"): the engine document is built when its frame starts, not in Money's first draw
+  const bundled = React.useMemo(() => { try { const el = document.getElementById("yusr-src"); return !!(el && el.firstChild); } catch (e) { return false; } }, []);
   // REPAIR (Ali, 2 Dec 2026: "opening Money page also glitches" — measured at phone speed: ~1.5 s of frozen frames in the 2 s after the
   // first open). The hidden money engine (Yusr's frame) was built in the same moment as Money's first screen, and when it woke up it
   // made Money read and draw everything again 2–3 times though nothing had changed. Now: the frame starts once Money's first screen is
@@ -6337,6 +6340,11 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
     raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { t = setTimeout(go, 250); }); });
     return () => { cancelAnimationFrame(raf); clearTimeout(t); if (idle && cic) cic(idle); };
   }, [frameOn, incoming]);
+  const html = React.useMemo(() => (frameOn ? yusrDocumentHtml() : null), [frameOn]);
+  // v10.9.16: a payment or a change sent before the engine is ready WAITS (it was posted to a frame that wasn't there yet and lost,
+  // while the screen said "Expense added"); the engine starts at once and gets them when it says "ready". One place for every sender.
+  const waitRef = React.useRef([]);
+  const toYusr = (f) => { const b = bridgeRef.current; if (b && b.isReady) return f(b); waitRef.current.push(f); setFrameOn(true); return { ok: true, queued: true }; };
   // v6.27: the computer layout's tabs open Yusr's matching screen
   React.useEffect(() => { if (ready && screen && bridgeRef.current && bridgeRef.current.go) bridgeRef.current.go(screen); }, [ready, screen]);
 
@@ -6362,7 +6370,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
     const onMsg = (e) => bridge.receive(e.data);
     window.addEventListener("message", onMsg);
 
-    bridge.on("ready", () => { later(() => setReady(true)); bridge.request("summary"); bridge.sendEntitlement(proRef.current); });
+    bridge.on("ready", () => { const w = waitRef.current; waitRef.current = []; for (const f of w) { try { f(bridge); } catch (e) {} } later(() => setReady(true)); bridge.request("summary"); bridge.sendEntitlement(proRef.current); });
     bridge.on("open-plan", () => { if (openPlanRef.current) openPlanRef.current(); });
     bridge.on("done", (d) => { const e = doQueue.current.shift(); if (e) { clearTimeout(e.t); e.resolve(d || { ok: false }); } setTimeout(() => setVer((x) => x + 1), 150); });
     bridge.on("snapshot", (d) => { const same = snapRef.current && JSON.stringify(snapRef.current) === JSON.stringify(d); snapRef.current = d;
@@ -6547,7 +6555,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
     const items = out.items.map((x) => { const a = (x.account && accs.find((y) => y.name === x.account)) || picked;
       const { account: _n, ...rest } = x;
       return a ? { ...rest, account: a.id, byUser: true, currency: a.currency } : { ...rest, currency: allRep.cur }; });
-    const r = bridgeRef.current && bridgeRef.current.addTxns ? bridgeRef.current.addTxns(items) : null;
+    const r = toYusr((b) => b.addTxns(items));
     if (!r || !r.ok) { setBoxRes({ err: tr("Money is still starting — try again in a second.") }); return; }
     setBoxRes({ added: items, warnings: out.warnings });
     setTimeout(() => setVer((x) => x + 1), 400);
@@ -6606,7 +6614,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
   };
   const ledgerNow = React.useMemo(() => { try { ledgerSeen.current = localStorage.getItem("ledger.v3") || ""; } catch (e) {} return loadLedger() || { accounts: [], txns: [] }; }, [ver, view, pane, fresh]);
   const addFromSheet = (txn) => {
-    const r = bridgeRef.current && bridgeRef.current.addTxns ? bridgeRef.current.addTxns([txn]) : null;
+    const r = toYusr((b) => b.addTxns([txn]));
     if (r && r.ok === false) { flash(tr("Couldn't add it: {w}", { w: r.why })); return; }
     setAddOpen(false); flash(txn.type === "income" ? tr("Income added") : txn.type === "transfer" ? tr("Transfer added") : tr("Expense added"));
     setTimeout(() => setVer((x) => x + 1), 400);
@@ -6626,7 +6634,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
   }, [wide, ver]);
 
   const mcats = React.useMemo(() => Object.fromEntries([...moneyCats(ledgerNow, "expense", arUI), ...moneyCats(ledgerNow, "income", arUI)].map((c) => [c.id, c])), [ledgerNow, arUI]);
-  if (!html) return (
+  if (!bundled) return (
     <div className="bg-slate-900 rounded-[20px] border border-slate-800 p-5 shadow-[0_2px_10px_rgba(0,0,0,0.06)]">
       <p className="text-sm text-slate-300">{tr("Money isn't bundled in this build.")}</p>
       <p className="text-xs text-slate-500 mt-1">{tr("The Yusr document wasn't embedded. On the phone it loads from local assets.")}</p>
@@ -6639,7 +6647,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
   // extras — reading a payment, asking about the money — slide up over it.
   // v7.2: the calm view and the Money Report come first; the ledger (Yusr) is the third level and stays loaded behind them.
   const ledgerOn = false;   // v8.0: the old ledger screen is never shown (Yusr stays hidden as the engine)
-  const addTxnsNow = (txns) => { if (bridgeRef.current && bridgeRef.current.addTxns) bridgeRef.current.addTxns(txns); setTimeout(() => setVer((x) => x + 1), 400); };
+  const addTxnsNow = (txns) => { toYusr((b) => b.addTxns(txns)); setTimeout(() => setVer((x) => x + 1), 400); };
   // v8.8 (Ali: "read the notes I write when I put an expense or income"): money a note says moved, one tap to add
   const inbox = <><ChatMoneyFix ledger={ledgerNow} runDo={ready ? (op, a) => runDo(op, a).then((r) => { setVer((x) => x + 1); return r; }) : null} flash={flash} /><NotesMoney onAdd={addTxnsNow} /><PayInbox N={NATIVE} ready={ready} onAdd={addTxnsNow} /></>;
   const paneBody = pane === "trends" ? <MoneyReport rep={repR} setPeriod={setPeriod} cats={repCats} all={allRep} wide={wide} account={account} back={() => setPane("home")} zak={zakNow} exportCsv={exportCsv} exportPdf={exportPdf} openLedger={openLedger} openZakat={() => setPane("zakat")} />

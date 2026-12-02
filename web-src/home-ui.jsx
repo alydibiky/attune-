@@ -201,15 +201,20 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
   const [rep, setRep] = useState(false);
   useEffect(() => { const on = () => setRep(true); window.addEventListener("attune-my-report", on); return () => window.removeEventListener("attune-my-report", on); }, []);
   // v10.9.5 (Home is kept between visits): leaving Home closes My report — coming back shows Home, as before
-  useEffect(() => { const off = (e) => { if (e && e.detail === "home") setRep(false); }; window.addEventListener("attune-page-left", off); return () => window.removeEventListener("attune-page-left", off); }, []);
+  // (v10.9.16: only when the report IS open — setting it to false again still drew the whole hidden Home once on every page change)
+  const repOpen = useRef(false); repOpen.current = rep;
+  useEffect(() => { const off = (e) => { if (e && e.detail === "home" && repOpen.current) setRep(false); }; window.addEventListener("attune-page-left", off); return () => window.removeEventListener("attune-page-left", off); }, []);
   useSubBack(minimal && rep, () => setRep(false));
   const now1 = minimal ? nowCard({ needs: data.items, fleet, country: myCountry(), now: Date.now() }) : null;
   const nums = minimal ? homeNumbers({ safe: data.safe, kcal: data.kcal, kcalGoal: data.fitOn ? data.goal : 0, fleet, mission }) : [];
   // v8.8 (Ali: "make Attune noticed very very smart"): what a careful friend with your notebook would point out (insights.js)
   const [seenS, setSeenS] = useState(() => loadSeen());
   const [fresh, setFresh] = useState(0);   // read again when Home is opened again / the app comes back
-  useEffect(() => { const f = () => setFresh((n) => n + 1); const v = () => { if (!document.hidden) f(); }; window.addEventListener("attune-open", f); window.addEventListener("focus", f); document.addEventListener("visibilitychange", v);
-    return () => { window.removeEventListener("attune-open", f); window.removeEventListener("focus", f); document.removeEventListener("visibilitychange", v); }; }, []);
+  // (v10.9.16: "attune-open" refreshes Home only when it opens HOME — a notification / widget opening Money drew the hidden Home again,
+  // in the same moment as Money's first screen; a kept Home whose data changed is built again when it is shown)
+  useEffect(() => { const f = () => setFresh((n) => n + 1); const v = () => { if (!document.hidden) f(); }; const o = (e) => { const m = e && e.detail && e.detail.mode; if (!m || m === "home") f(); };
+    window.addEventListener("attune-open", o); window.addEventListener("focus", f); document.addEventListener("visibilitychange", v);
+    return () => { window.removeEventListener("attune-open", o); window.removeEventListener("focus", f); document.removeEventListener("visibilitychange", v); }; }, []);
   const painted = useAfterFirstPaint();   // v10.8: the heavy cards come a moment after the first screen
   const smart = useMemo(() => { if (!minimal || !painted) return []; try { return insightsCached(allStores(), loadDir(), { seen: seenS, notesPending: notesMoneyNow().length }); } catch (e) { return []; } }, [minimal, tick, rep, seenS, fresh, painted]);
   const openSmart = (x) => { if (x.person) { try { localStorage.setItem("attune:people:open", x.person); } catch (e) {} navTo("people"); return; } openLine(x.open); };

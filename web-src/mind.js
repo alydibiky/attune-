@@ -177,7 +177,10 @@ export function parseTagReply(raw, rec = null) {
 /* ---- search in plain words ------------------------------------------------------------------- */
 const DAY = 86400000;
 // whole words only, in any script (JS's \b knows only English letters: «في» must not match inside «وظيفي»)
-const W = (alts) => new RegExp("(?<![\\p{L}\\p{N}])(?:" + alts + ")(?![\\p{L}\\p{N}])", "giu");
+// v10.9.16 (Ali: "the first open still stutters"): each pattern is compiled ONCE and kept — parseQuery built ~35 Unicode patterns on
+// every call (Mind's first screen: ~370 ms frozen at phone speed). Callers reset lastIndex (hit) or use replace, which starts at 0.
+const W_CACHE = new Map();
+const W = (alts) => { let rx = W_CACHE.get(alts); if (!rx) { rx = new RegExp("(?<![\\p{L}\\p{N}])(?:" + alts + ")(?![\\p{L}\\p{N}])", "giu"); W_CACHE.set(alts, rx); } rx.lastIndex = 0; return rx; };
 const TYPE_WORDS = [
   ["photos?|pictures?|images?|screenshots?|صور|صوره|الصور|سكرينات|سكرين", "photo"],
   ["links?|urls?|websites?|articles?|لينك|لينكات|اللينكات|روابط|الروابط|رابط", "link"],
@@ -202,6 +205,7 @@ const PINNED = W("pinned|starred|favou?rites?|المثبت|المثبته|الم
  * The filters are taken out of the words; what is left goes to the full-text search.
  */
 export function parseQuery(q, now = Date.now()) {
+  if (!String(q || "").trim()) return { kind: null, from: null, to: null, pinned: false, words: "" };   // nothing typed: nothing to read
   let s = " " + String(q || "").trim().replace(/[أإآ]/g, "ا").replace(/ة(?![\p{L}])/gu, "ه") + " ";   // «الأماكن» = «الاماكن»
   let kind = null, from = null, to = null, pinned = false;
   const hit = (rx) => { rx.lastIndex = 0; const ok = rx.test(s); rx.lastIndex = 0; return ok; };
