@@ -18,8 +18,12 @@
 >   the whole page + restarted the hidden Yusr engine frame): Money is refreshed in place (`fresh` prop, its Guard key never changes), the
 >   engine frame starts after the first screen + idle, its messages redraw only when ledger.v3 really changed (startTransition), the
 >   "storage" echo of an unchanged save ignored. tests/e2e_v10916moneyopen.py (390 + 1366): after a save → shown at once, engine kept,
->   60–120 ms frozen (old: 290–340 ms + engine restarted; the old code fails 6 checks). STILL OPEN: the very first open after starting, before
->   the quiet prebuild ran, still boots the engine (~1 s of background stutter at phone speed) — the real fix is P5: Money without Yusr.
+>   60–120 ms frozen (old: 290–340 ms + engine restarted; the old code fails 6 checks). FIRST OPEN after starting (measured later, cloud,
+>   CPU ×6, 3 runs each): blocking the engine frame did NOT reduce the stutter — so "Money without Yusr" is NOT the fix (and Yusr posts the
+>   due recurring bills on boot, so it can't just be dropped). The profiler named yusrDocumentHtml's per-character Uint8Array.from callback
+>   (~250 ms before the 3.5 s warm-up) → a plain loop, same bytes: biggest freeze 455–600 → 184–304 ms, total ~1.3 s → ~0.9 s. What is
+>   left is spread over many small tasks (layout / paint / the frame's ~400 ms parse + scripts); next step only if Ali still feels it.
+>   Full run on Linux: 709 results, 0 FAIL (270 browser tests). Lessons 9–14 in LESSONS_PENDING.md.
 > - Windows notes: build.sh needs `python3` → a shim (PATH in /c/... form, not C:\...); Playwright browsers aren't installed here → tests ran
 >   on the installed Edge (channel "msedge") with NO_ENGINE=1. Lessons 9–11 in LESSONS_PENDING.md (the doc still can't be opened from here).
 
