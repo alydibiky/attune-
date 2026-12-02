@@ -12,7 +12,11 @@ import json, time
 from playwright.sync_api import sync_playwright
 from harness import Env, new_page, check, real_errors, finish
 env = Env(); errors = []
-now = int(time.time() * 1000); H = 3600000
+now = int(time.time() * 1000)
+# the messages are "this month": in a month's first hours, "N hours ago" would be last month, so the step shrinks then
+import datetime as _dt
+_MS = int(_dt.datetime.now().replace(day=1, hour=0, minute=0, second=0, microsecond=0).timestamp() * 1000)
+H = min(3600000, max(1000, (now - _MS) // 8))
 SMS = [{"id": "w1", "title": "InstaPay", "text": "تم تحويل 1,500 جنيه إلى محمد سامي بنجاح. رقم المرجع 88213. رصيدك الحالي 12,340.50 جنيه", "ts": now - 3 * H},
        {"id": "w2", "title": "VF-Cash", "text": "تم شحن رصيد 100 جنيه لرقم 01001234567. رصيد محفظتك 230.75 جنيه", "ts": now - 2 * H},
        {"id": "w3", "title": "NBE", "text": "تم سحب مبلغ 2000 جنيه من ماكينة الصراف الآلي فرع المعادي. الرصيد المتاح 9,880 جنيه", "ts": now - 4 * H},

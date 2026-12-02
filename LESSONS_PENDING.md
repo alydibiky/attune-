@@ -218,7 +218,75 @@ Terms: memoize / حفظ النتيجة · cache / ذاكرة مؤقتة · finge
 
 ---
 
-## Lesson 9 — Ask what the plan is about, not one sentence for everyone (`askMode` / قرار واحد من الخطة نفسها)
+## Lesson 9 — A calm opening: show the page only when it is drawn (first paint / أول رسمة)
+
+**What we built and why.** A shop that opens its shutter before the shelves are stocked shows you empty shelves, then boxes being
+moved. Attune's opening did that: a white flash (the WebView before the page), a spinner, an empty frame, then the colour changing
+from dark to light. Now the phone opens straight in the app's own colour (remembered from last time), keeps the page hidden while it
+draws, and fades it in over 0.16 s once the page says "I'm drawn". (v10.9.16, 1 Dec 2026.)
+
+**The key code** (`MainActivity.kt` + `NativeBridge.kt`):
+```kotlin
+@JavascriptInterface                       // the page can call this one function (and only this kind)
+fun pageReady(bg: String?) {               // the page says: "my first screen is drawn, my colour is bg"
+  val c = if (Regex("^#[0-9a-fA-F]{6}$").matches(bg ?: "")) Color.parseColor(bg) else null  // accept ONLY "#rrggbb"
+  web.post { onPageReady?.invoke(c) }      // go back to the screen's own thread before touching views
+}
+private fun showPage(frame: View, bg: Int?) {
+  if (bg != null) { frame.setBackgroundColor(bg); prefs.putInt("page_bg_day/night", bg) }  // remember for next time
+  if (pageShown) return; pageShown = true
+  web.animate().alpha(1f).setDuration(160).start()   // fade in once
+}
+// and a safety net: web.postDelayed({ showPage(frame, null) }, 4000) — never stuck hidden
+```
+
+**Security / safety.** `@JavascriptInterface` is a door from the web page into the phone's code, so the door checks what comes in:
+the colour must match exactly `#` + 6 hex digits, anything else is ignored (no crash, no strange input stored). The 4-second safety
+net means a broken page can never leave you with an invisible app. Only a colour is remembered — no personal data.
+
+**How it looks.** Before: white → navy + spinner → empty → navy app → light app. After: app colour → (name + dot only if slower than
+0.5 s) → the app fades in. Diagram: `Android window (saved colour)` → `WebView hidden` → page draws → `pageReady("#F4F5F3")` →
+`fade in + save colour`.
+
+**Practice task.** Why is the colour saved twice — once as `page_bg_day` and once as `page_bg_night`? (Hint: what happens if your phone
+switches to dark mode at night and the app opens with the day's colour?)
+
+Terms: first paint / أول رسمة · fade in / ظهور تدريجي · main (UI) thread / الخيط الرئيسي · input validation / التحقق من المدخلات ·
+fallback timeout / مهلة احتياطية.
+
+---
+
+## Lesson 10 — Bugs that only live on certain days (date edge cases / حالات حدّية في التاريخ)
+
+**What we built and why.** A shop sign that says "open in the next 30 days" misses the sale on day 31. Two Attune bugs only appeared on
+the 1st of a month, so they were found when the full test run happened to cross midnight on 1 December:
+(1) Home's phone card spot shows ONE card; on days 1–3 "Last month in one look" came first and hid "charged twice?" and "Salary
+arrived". Now what can't wait comes first. (2) Follow-ups looked 30 days ahead, but December has 31 days: a monthly plan saved on
+1 Dec (first payment 1 Jan) vanished — "All clear". Now it looks 31 days ahead. (v10.9.16, 1 Dec 2026.)
+
+**The key code** (`web-src/timeline-ui.jsx`, `web-src/home-ui.jsx`):
+```jsx
+const days = Math.max(31, (week + 1) * 7 + 1);   // a whole month ahead, in ANY month (was 30)
+
+<div className="home-one">                       {/* CSS: only the first card inside is shown */}
+  {smart[0] && smart[0].score >= 75 ? <SmartRow … /> : null}   {/* urgent: "charged twice?" */}
+  <SalaryHomeCard />                              {/* time-sensitive: sort the salary */}
+  <MonthCard />                                   {/* can wait: last month's look (days 1–3) */}
+```
+Order = priority: in a "show only the first" box, the FIRST line decides what the person sees.
+
+**Security / safety.** This is about money safety: a double charge you don't see is money you may never get back (banks have
+dispute deadlines). An urgent warning must never be hidden by a nice-to-have summary.
+
+**How it looks.** Before (1 Dec): Home → "Last month in one look". After: Home → "1,200 to Carrefour twice today — charged twice?";
+the month look shows when nothing urgent is waiting.
+
+**Practice task.** Name another place where "30 days" might really mean "one month". What happens on 31 January → 1 March? (Hint:
+February.) The new test `tests/unit/v10916month.test.mjs` tries 7 different days — which day would you add?
+
+Terms: edge case / حالة حدّية · priority / أولوية · off-by-one / غلطة بواحد · regression test / اختبار عشان الغلطة مترجعش.
+
+## Lesson 11 — Ask what the plan is about, not one sentence for everyone (`askMode` / قرار واحد من الخطة نفسها)
 *Built in v10.9.16 (2 Dec 2026) — Ali's car wash screenshot: "it is not came today or not, it is whether I will pay him the new month"*
 
 **What we built and why.** Imagine a receptionist who asks every visitor "Did the plumber come today?", even the man who only came to pay
@@ -266,7 +334,7 @@ Terms: function / دالة · field / خاصية · fallback / خطة بديلة
 
 ---
 
-## Lesson 10 — Refresh in place instead of rebuilding (re-render vs re-mount / تحديث مكانه بدل البناء من الأول)
+## Lesson 12 — Refresh in place instead of rebuilding (re-render vs re-mount / تحديث مكانه بدل البناء من الأول)
 *Built in v10.9.16 — Ali: "opening Money page also glitches"*
 
 **What we built and why.** Think of a shop: when one price changes you change the price tag; you don't knock the shop down and build it
@@ -308,7 +376,7 @@ Terms: re-render / إعادة رسم · re-mount / بناء من الأول · i
 
 ---
 
-## Lesson 11 — "Signal 9" is not a crash (exit reasons / أسباب قفل التطبيق)
+## Lesson 13 — "Signal 9" is not a crash (exit reasons / أسباب قفل التطبيق)
 *Built in v10.9.16 — Ali's screenshot: "Attune closed unexpectedly last time: the system stopped it (signal 9)"*
 
 **What we built and why.** If the building's power is cut, you don't blame the shop for "closing unexpectedly". Android tells Attune why
