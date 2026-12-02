@@ -6154,7 +6154,9 @@ function yusrDocumentHtml() {
     // Byte-exact decode. The document is full of Arabic; a string round-trip
     // through atob alone would mangle every multi-byte character.
     // v10.2 (Ali: "really smooth"): decoded ONCE — Money opened slowly because the whole ledger was decoded again on every open
-    const bytes = YUSR_BYTES || (YUSR_BYTES = Uint8Array.from(atob(el.textContent.trim()), (c) => c.charCodeAt(0)));
+    // v10.9.16: a plain loop, not Uint8Array.from(…, callback) — the callback per character (≈ 385,000 of them) took ~250 ms at phone
+    // speed when Money was opened in the first seconds, before the background warm-up; the loop gives the same bytes ~13× faster
+    const bytes = YUSR_BYTES || (YUSR_BYTES = (() => { const b = atob(el.textContent.trim()), n = b.length, u = new Uint8Array(n); for (let i = 0; i < n; i++) u[i] = b.charCodeAt(i); return u; })());
     // v7.1 (Ali: "Gemini's interface in everything"): the Money ledger takes Direction 2 "Quiet Atelier" — its own colour
     // variables pointed at the app's stone / sage-white, jade and terracotta, Nunito, 22-px corners; light follows the app
     const light = document.documentElement.classList.contains("att-light");

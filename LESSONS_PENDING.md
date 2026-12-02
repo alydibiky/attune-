@@ -403,3 +403,30 @@ full reason is still in the Engine log on the phone. Nothing is hidden from Ali;
 `REASON_ANR` = 6. Which of them would still show the pop-up for a tester? And which one is "the phone ran out of memory"?
 
 Terms: exit reason / سبب القفل · signal / إشارة من النظام · foreground / قدامك على الشاشة · crash report / تقرير عطل.
+
+## Lesson 14 — Measure before you rebuild (profiling / قياس الأداء قبل ما تغيّر)
+
+**What we built and why.** Imagine a shop that is slow at opening time. You could rebuild the whole shop, or first stand at the door
+with a stopwatch and see who is actually slow. We thought Money's first-open stutter came from the old money engine (Yusr) and planned to
+remove it. Measuring at phone speed showed that blocking the engine changed nothing; one small step was slow: turning the engine's packed
+text back into bytes with a function called once **per character** (≈ 385,000 calls). A plain loop does the same work ~13× faster.
+
+**The key code** (`web-src/attune.jsx`, `yusrDocumentHtml`):
+```js
+// before: Uint8Array.from(atob(text), (c) => c.charCodeAt(0))   ← a callback (دالة صغيرة) for every character
+const b = atob(text);                 // base64 → a string of bytes (فك ترميز base64)
+const u = new Uint8Array(b.length);   // a box of the right size, made once (مصفوفة بايتات)
+for (let i = 0; i < b.length; i++)   // a plain loop (حلقة) — no function call per character
+  u[i] = b.charCodeAt(i);             // copy each byte
+```
+The result is byte-for-byte the same (checked: `same true`).
+
+**Security / safety.** Nothing about the data changes: same bytes, same document, same storage key (`ledger.v3`), so no payment can be
+lost or read differently. The lesson for safety is the other one: a big rewrite of the money engine (balances, debts, zakāt, recurring
+bills) to fix a stutter it didn't cause would have risked people's money records for nothing.
+
+**How it looks.** Phone speed (CPU ×6), Money opened 2.5 s after start: frozen ~1.1–1.2 s, the first freeze ~450 ms; the engine
+blocked → the same; Money opened after the warm-up → first freeze ~160 ms. The profiler (أداة القياس) named one function: the decoder.
+
+**Practice task.** In a browser console, time `Uint8Array.from("x".repeat(500000), c => c.charCodeAt(0))` against a `for` loop that fills
+`new Uint8Array(500000)`. Which is faster, and by how much? (Use `performance.now()` before and after.)

@@ -527,7 +527,7 @@ money-calm-ui.jsx: <span className={"w-2 h-2 rounded-full " + (ready ? "bg-[var(
 travel-ui.jsx: setMapBusy(tr("Starting…"));
 
 ## Money
-attune.jsx: <iframe ref={frameRef} srcDoc={html} title={tr("Money")} className="flex-1 min-h-0 w-full block bg-[#0F1218]" style={ledgerOn ? { border: 0 
+attune.jsx: {frameOn ? <iframe ref={frameRef} srcDoc={html} onLoad={() => { if (bridgeRef.current && !bridgeRef.current.isReady) bridgeRef.current.conne
 money-calm-ui.jsx: <h2 className="text-[18px] font-black tracking-tight m-0">{tr("Money")}</h2>
 money-sheets-ui.jsx: {!a ? <Field label={tr("Kind")}><Pills value={kind} onChange={setKind} testid="acc-kind" items={[["cash", tr("Money")], ["gold", tr("Gold")]
 monthcard-ui.jsx: <span className="inline-flex items-center gap-0.5 text-[12.5px] font-extrabold text-[var(--c-acc)]">{tr("Money")}<ChevronRight size={14} cla
@@ -1185,8 +1185,8 @@ home-ui.jsx: <button className={UbtnS + " h-10! min-h-[40px]!"} onClick={() => {
 lesson-ui.jsx: {result === "wrong" ? <p className="c-neg text-[13px] m-0" data-testid="lesson-wrong"><X size={13} className="inline -mt-0.5" /> {tr("Not ye
 setup-ui.jsx: : s.done ? (s.n > 1 ? tr("Done · {n} saved", { n: s.n }) : tr("Done")) : s.id === "bank" && bankAllowed() ? tr("Allowed ✓ — waiting for the 
 timeline-ui.jsx: ? <PersonAsk x={{ amount: x.amount, title: x.what + (x.late ? " · " + tr("Late") : ""), late: x.late, ask: { id: l.c.id, i: l.i, cur: l.c.cu
-timeline-ui.jsx: {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{tr("Didn't come")}</button> : <button className={B
-timeline-ui.jsx: {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{tr("Didn't come")}</button> : <button className={B
+timeline-ui.jsx: {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{noWord(modeOf(x))}</button> : <button className={B
+timeline-ui.jsx: {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{noWord(modeOf(x))}</button> : <button className={B
 travel-ui.jsx: {netInfo.filter((x) => x.configured).map((x) => <span key={x.k} className="c-sub">· {tr(x.label)}: {x.at ? new Date(x.at).toLocaleDateString
 
 ## Quiz time
@@ -1263,7 +1263,7 @@ life-ui.jsx: {(c.paid || []).includes(0) ? tr("Settled") : c.dir === "in" ? tr("
 ## Payment
 guardian-ui.jsx: <span className="min-w-0 flex-1"><span className="block font-bold truncate" dir="auto">{t.note || tr("Payment")}</span>
 home.js: line.push({ t: at(10), app: "life", title: x.c.title ? x.c.title[0].toUpperCase() + x.c.title.slice(1) : x.c.person || tr("Payment"), sub: x
-life.js: const title = (who && who[2].trim()) || (ar && ar[1].trim()) || nameBefore(raw, tr("Payment"));
+life.js: const title = (gets && gets[1].trim()) || (obj && !pron(obj[1]) && obj[1].trim()) || (obj && pron(obj[1]) && prev && prev[1].trim()) || (who
 salary-ui.jsx: .map((c) => ({ id: "l" + c.id, name: c.kind === "rent" ? tr("Rent") : c.title || c.person || tr("Payment"), amount: c.amount }));
 spaces-ui.jsx: <span className="flex-1 min-w-0 truncate" dir="auto">{t.note || tr("Payment")}<span className="text-[var(--c-mut)]"> · {shortDate(Date.parse
 weekcal-ui.jsx: {d.latest.length ? d.latest.map((t, i) => <span key={t.id || i} className="flex justify-between gap-2 py-0.5 text-[13px]"><span className="m
@@ -1342,9 +1342,12 @@ radar-ui.jsx: const del = (x) => { if (!window.confirm(tr("Delete this?"))) retu
 slides-ui.jsx: <button aria-label={tr("Delete")} className="w-11 h-11 grid place-items-center rounded-[12px] text-[var(--c-mut)] hover:text-[var(--c-neg)]"
 
 ## Didn't come
-life-ui.jsx: <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(tr("Noted — nothing paid today")); }} className={U.btnS + " mt-1 " 
-timeline-ui.jsx: answer(x, tr("Didn't come"), tr("Nothing paid"), () => { saveLife(skipDay(loadLife(), l.c.id, l.i, false)); setV((y) => y + 1); }); };
-timeline-ui.jsx: {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{tr("Didn't come")}</button> : <button className={B
+life-ui.jsx: <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(m === "month" ? tr("Noted — not paid this month") : m === "year" ? 
+timeline-ui.jsx: const noWord = (m) => (m === "month" ? tr("Not this month") : m === "year" ? tr("Not this year") : m === "day" ? tr("Not today") : tr("Didn'
+
+## Not today
+life-ui.jsx: <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(m === "month" ? tr("Noted — not paid this month") : m === "year" ? 
+timeline-ui.jsx: const noWord = (m) => (m === "month" ? tr("Not this month") : m === "year" ? tr("Not this year") : m === "day" ? tr("Not today") : tr("Didn'
 
 ## You pay
 life.js: if (!c || !c.payer) return tr("You pay");
@@ -1358,6 +1361,7 @@ sourcelabel.js: return s.length ? tr("From") + ": " + s.map((k) => tr(SOURCE_TEX
 ## a month
 lifeedit.js: const per = intent.every === "week" ? (ar ? " في الأسبوع" : " " + tr("a week")) : intent.every === "month" ? (ar ? " في الشهر" : " " + tr("a
 overpay-ui.jsx: {f.kind === "overlap" ? <div className={"text-[12.5px] " + U.muted}>{f.items.map((i) => <div key={i.name} className="flex justify-between py
+overpay-ui.jsx: <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscr
 
 ## Lists
 lists-ui.jsx: <button onClick={() => navTo("lists")} className="text-[12.5px] font-extrabold c-acc min-h-[36px] px-1" data-testid="home-todo-all">{tr("Lis
