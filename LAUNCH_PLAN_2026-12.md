@@ -54,6 +54,9 @@ An **organisation** account (company + D-U-N-S number) skips the 14-day test, bu
 ## Week 4 (24–30 Nov): freeze
 - [ ] 28 Nov: release candidate — no new features, only fixes; full test suite + a real-phone pass of every page.
 - [ ] Apply for production with the frozen bundle.
+- [ ] **Make this repo PRIVATE before launch** (Ali, 3 Dec 2026). First check the monthly Actions minutes (GitHub → Settings →
+      Billing and plans → Usage). Free private repos get 2,000 minutes a month; if "Build the APK" uses more, make the builds
+      lighter first. Also check that no key or password was ever committed: a public repo's history stays copied even after it goes private.
 
 ## Ali's answers (2 Nov)
 - Play account / closed test: **later** — "I mean the app has to be ready, with no mistakes, so when I deploy it it has no
