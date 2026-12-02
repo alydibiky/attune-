@@ -14,7 +14,7 @@ import { timeline, byDay, totals, daysFrom, GROUP_OF, weekDays, searchItems, byD
 import { tickRegular } from "./regular.js";
 import { PersonAsk } from "./home-ui.jsx";
 import { findings as guardianFindings, loadGuardian, saveGuardian, collected } from "./guardian.js";
-import { loadLife, saveLife, payAmount, progressOf, skipDay } from "./life.js";
+import { loadLife, saveLife, payAmount, progressOf, skipDay, askMode } from "./life.js";
 import { PayBox } from "./life-ui.jsx";
 import { loadReminders } from "./actions.js";
 import { fmt } from "./money-calm.js";
@@ -149,6 +149,10 @@ export function TimelinePage({ navTo, doIt, flash }) {
   const who = (x) => (x.who || x.what || "").split(" · ")[0];
   function qText(x) {
     const act = actionOf(x);
+    // REPAIR (Ali, 2 Dec): a regular's question is what the plan is about (askMode) — "came?" only for someone who comes
+    if (act === "pay" && x.ck === "regular") { const m = modeOf(x), d = new Date(x.date + "T12:00:00");
+      if (m === "month" || m === "year") return tr("Pay {w} for {p}?", { w: x.what, p: m === "year" ? x.date.slice(0, 4) : d.toLocaleDateString(dateLocale(), { month: "long" }) });
+      if (m === "day") return x.date === today ? tr("Did you pay {w} today?", { w: x.what }) : tr("Did you pay {w} on {d}?", { w: x.what, d: d.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "short" }) }); }
     if (act === "pay" && x.ck === "regular") return x.date === today ? tr("Did {w} come today?", { w: x.what }) : tr("Did {w} come on {d}?", { w: x.what, d: new Date(x.date + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "short" }) });
     if (act === "pay") { const l = lifeOf(x), c = l && l.c;   // v9.9.14: someone else pays it / nobody set → ask about THEM, Money stays as it is
       if (c && c.payer && c.payer !== "me") return c.payer === "none" ? tr("{w} renews today — was it paid?", { w: x.what }) : tr("{w} renews today — did {p} pay it?", { w: x.what, p: c.payer });
@@ -158,11 +162,13 @@ export function TimelinePage({ navTo, doIt, flash }) {
     if (act === "done") return x.what;
     return x.T ? tr(x.T[0], x.T[1]) : x.what;
   }
+  const modeOf = (x) => { const l = x.ck === "regular" ? lifeOf(x) : null; return l ? askMode(l.c) : ""; };
+  const noWord = (m) => (m === "month" ? tr("Not this month") : m === "year" ? tr("Not this year") : m === "day" ? tr("Not today") : tr("Didn't come"));
   const snooze = (x) => markDone(snoozeKey(x));
   const came = (x) => { const l = lifeOf(x); if (!l) return; const r = tickRegular(l.c.id, l.i, true);
-    answer(x, x.ck === "regular" ? tr("Came ✓") : tr("Paid"), r && r.recorded ? tr("{a} out of Money", { a: fmt(r.recorded) }) : l.c.payer && l.c.payer !== "me" ? tr("Done — your balance stays the same") : tr("Done"), () => { tickRegular(l.c.id, l.i, false); setV((y) => y + 1); }); };
+    answer(x, x.ck === "regular" && modeOf(x) === "visit" ? tr("Came ✓") : tr("Paid"), r && r.recorded ? tr("{a} out of Money", { a: fmt(r.recorded) }) : l.c.payer && l.c.payer !== "me" ? tr("Done — your balance stays the same") : tr("Done"), () => { tickRegular(l.c.id, l.i, false); setV((y) => y + 1); }); };
   const didnt = (x) => { const l = lifeOf(x); if (!l) return; saveLife(skipDay(loadLife(), l.c.id, l.i, true));
-    answer(x, tr("Didn't come"), tr("Nothing paid"), () => { saveLife(skipDay(loadLife(), l.c.id, l.i, false)); setV((y) => y + 1); }); };
+    answer(x, noWord(modeOf(x)), tr("Nothing paid"), () => { saveLife(skipDay(loadLife(), l.c.id, l.i, false)); setV((y) => y + 1); }); };
   const later = (x, label) => { snooze(x); answer(x, label, tr("I'll ask again tomorrow"), () => { const n = new Set(doneSet); n.delete(snoozeKey(x)); setDoneSet(n); try { localStorage.setItem("attune:fu:done", JSON.stringify([...n])); } catch (e) {} setV((y) => y + 1); }); };
   const did = (x) => { markDone(x.id + "@" + x.date); answer(x, tr("Done"), tr("Done"), () => { const n = new Set(doneSet); n.delete(x.id + "@" + x.date); setDoneSet(n); try { localStorage.setItem("attune:fu:done", JSON.stringify([...n])); } catch (e) {} setV((y) => y + 1); }); };
   // the box: add or change anything — the answer shows in the thread
@@ -207,8 +213,8 @@ export function TimelinePage({ navTo, doIt, flash }) {
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {act === "pay" && paying === x.id + "@" + x.date ? (() => { const l = lifeOf(x); return l ? <PaidStep c={l.c} i={l.i} onCancel={() => setPaying("")}
                     onDone={(r) => { setPaying(""); answer(x, tr("Paid"), r.recorded ? tr("Recorded in Money: {a} {cur} — {t}", { a: fmt(r.recorded), cur: l.c.currency || "", t: [r.account, r.cat].filter(Boolean).join(" · ") }) : tr("Done"), () => { r.undo(); setV((y) => y + 1); }); }} /> : null; })()
-                  : act === "pay" ? <><button className={BP} onClick={() => { const l = lifeOf(x); if (l && l.c.planned && !(l.c.payer && l.c.payer !== "me")) setPaying(x.id + "@" + x.date); else came(x); }} data-testid="fu-yes">{x.ck === "regular" ? tr("Came ✓") : tr("Paid")}</button>
-                    {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{tr("Didn't come")}</button> : <button className={B} onClick={() => later(x, tr("Not yet"))} data-testid="fu-no">{tr("Not yet")}</button>}</> : null}
+                  : act === "pay" ? <><button className={BP} onClick={() => { const l = lifeOf(x); if (l && l.c.planned && !(l.c.payer && l.c.payer !== "me")) setPaying(x.id + "@" + x.date); else came(x); }} data-testid="fu-yes">{x.ck === "regular" && modeOf(x) === "visit" ? tr("Came ✓") : tr("Paid")}</button>
+                    {x.ck === "regular" ? <button className={B} onClick={() => didnt(x)} data-testid="fu-no">{noWord(modeOf(x))}</button> : <button className={B} onClick={() => later(x, tr("Not yet"))} data-testid="fu-no">{tr("Not yet")}</button>}</> : null}
                   {act === "done" ? <><button className={BP} onClick={(e) => tickOut(e.currentTarget, () => did(x))} data-testid="fu-yes">{tr("Done")}</button><button className={B} onClick={() => later(x, tr("Tomorrow"))} data-testid="fu-no">{tr("Tomorrow")}</button></> : null}
                   {act === "errand" ? <button className={BP} onClick={() => navTo && navTo("errands")} data-testid="fu-open">{tr("Open")}</button> : null}
                   {!act ? <><button className={BP} onClick={() => openItem(x)} data-testid="fu-open">{tr("Open")}</button><button className={B} onClick={() => later(x, tr("Later"))} data-testid="fu-no">{tr("Later")}</button></> : null}

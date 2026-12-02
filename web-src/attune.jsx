@@ -6235,7 +6235,7 @@ function moneyAnalysisPrompt(snapshot, recent, lang) {
     lang ? `Answer in ${lang}.` : ""].filter(Boolean).join("\n");
 }
 
-function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false, incoming, clearIncoming, openPlan, screen, onMenu, tabs, wide = false, navTo: goTo = null, tipBulb = null, tipSlot = null }) {
+function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialPro = false, incoming, clearIncoming, openPlan, screen, onMenu, tabs, wide = false, navTo: goTo = null, tipBulb = null, tipSlot = null }) {
   // v7.2 (Gemini's "Area 1: Money", Ali sent it 24 Oct 2026): Money opens on a calm view; its Money Report is one tap away and the
   // ledger itself (Yusr) one more. Yusr stays loaded behind them (hidden), so the box, a shared payment and the Zakāt figures work.
   const [view, setView] = React.useState("calm");          // calm | report | ledger
@@ -6264,18 +6264,24 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
   const [moreOpen, setMoreOpen] = React.useState(false);
   const [shareOpen, setShareOpen] = React.useState(false);   // v9.3 Share with family
   const [account, setAccount] = React.useState(null);      // the account pill: null = all accounts
-  const [ver, setVer] = React.useState(0);
+  const [ver0, setVer] = React.useState(0);
+  const ver = ver0 + "|" + fresh;   // (REPAIR 2 Dec: data saved elsewhere while Money was away → every sum is worked out again, the engine frame stays)
   const [boxBusy, setBoxBusy] = React.useState(false);
   const [boxRes, setBoxRes] = React.useState(null);
   const [listening, setListening] = React.useState(false);
+  const ledgerSeen = React.useRef(null);   // the ledger as Money last drew it — a message from the engine redraws only when it differs
+  const ledgerChanged = () => { let v = ""; try { v = localStorage.getItem("ledger.v3") || ""; } catch (e) {} if (v === ledgerSeen.current) return false; ledgerSeen.current = v; return true; };
+  const later = (f) => (React.startTransition ? React.startTransition(f) : f());
   React.useEffect(() => {
-    const on = (e) => { if (!e || !e.key || /ledger\.v3|attune:life|attune:guardian/.test(e.key)) setVer((x) => x + 1); };
+    // (REPAIR 2 Dec, "opening Money glitches": the money engine re-saves the ledger as it wakes, unchanged — that drew Money twice more)
+    const on = (e) => { if (e && e.key && e.oldValue === e.newValue) return; if (e && e.key === "ledger.v3" && e.newValue === ledgerSeen.current) return;
+      if (!e || !e.key || /ledger\.v3|attune:life|attune:guardian/.test(e.key)) later(() => setVer((x) => x + 1)); };
     const vis = () => { if (document.visibilityState === "visible") setVer((x) => x + 1); };
     window.addEventListener("storage", on); document.addEventListener("visibilitychange", vis);
     return () => { window.removeEventListener("storage", on); document.removeEventListener("visibilitychange", vis); };
   }, []);
   const arUI = getLang() === "ar";
-  const allRep = React.useMemo(() => moneyReport(loadLedger(), { ar: arUI }), [ver, view, arUI]);
+  const allRep = React.useMemo(() => moneyReport(loadLedger(), { ar: arUI }), [ver, view, arUI, fresh]);
   const moneyPanes = React.useMemo(() => { try { return panesFor(loadLedger()); } catch (e) { return MONEY_PANES; } }, [ver, view, pane]);
   const rep = React.useMemo(() => (account ? moneyReport(loadLedger(), { account, ar: arUI }) : allRep), [allRep, account]);
   // v9.9.8 P1 (Ali): the Money Report's own dates + category (‹ › months, From / To, a category); Home keeps this month
@@ -6315,6 +6321,20 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
   React.useEffect(() => { openPlanRef.current = openPlan; }, [openPlan]);
   React.useEffect(() => { proRef.current = proNow; if (bridgeRef.current) bridgeRef.current.sendEntitlement(proNow); }, [proNow]);
   const html = React.useMemo(yusrDocumentHtml, []);
+  // REPAIR (Ali, 2 Dec 2026: "opening Money page also glitches" — measured at phone speed: ~1.5 s of frozen frames in the 2 s after the
+  // first open). The hidden money engine (Yusr's frame) was built in the same moment as Money's first screen, and when it woke up it
+  // made Money read and draw everything again 2–3 times though nothing had changed. Now: the frame starts once Money's first screen is
+  // on the glass and the phone is idle (at once when a payment is waiting for it); what it sends redraws Money only when the money
+  // really changed, and as background work that lets the screen keep moving (startTransition). Same on phone and computer.
+  const [frameOn, setFrameOn] = React.useState(!!incoming);
+  React.useEffect(() => {
+    if (frameOn) return;
+    if (incoming) { setFrameOn(true); return; }
+    let idle = 0, raf = 0, t = 0; const ric = window.requestIdleCallback, cic = window.cancelIdleCallback;
+    const go = () => { idle = ric ? ric(() => setFrameOn(true), { timeout: 1500 }) : (t = setTimeout(() => setFrameOn(true), 600)); };
+    raf = requestAnimationFrame(() => { raf = requestAnimationFrame(() => { t = setTimeout(go, 250); }); });
+    return () => { cancelAnimationFrame(raf); clearTimeout(t); if (idle && cic) cic(idle); };
+  }, [frameOn, incoming]);
   // v6.27: the computer layout's tabs open Yusr's matching screen
   React.useEffect(() => { if (ready && screen && bridgeRef.current && bridgeRef.current.go) bridgeRef.current.go(screen); }, [ready, screen]);
 
@@ -6340,11 +6360,13 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
     const onMsg = (e) => bridge.receive(e.data);
     window.addEventListener("message", onMsg);
 
-    bridge.on("ready", () => { setReady(true); bridge.request("summary"); bridge.sendEntitlement(proRef.current); });
+    bridge.on("ready", () => { later(() => setReady(true)); bridge.request("summary"); bridge.sendEntitlement(proRef.current); });
     bridge.on("open-plan", () => { if (openPlanRef.current) openPlanRef.current(); });
     bridge.on("done", (d) => { const e = doQueue.current.shift(); if (e) { clearTimeout(e.t); e.resolve(d || { ok: false }); } setTimeout(() => setVer((x) => x + 1), 150); });
-    bridge.on("snapshot", (d) => { setSnapshot(d); snapRef.current = d; setVer((x) => x + 1);
-      if (d.share) setLinked(d.share === "on" ? true : d.share === "off" ? false : null); });
+    bridge.on("snapshot", (d) => { const same = snapRef.current && JSON.stringify(snapRef.current) === JSON.stringify(d); snapRef.current = d;
+      const moved = ledgerChanged();
+      later(() => { if (!same) setSnapshot(d); if (moved) setVer((x) => x + 1);
+        if (d.share) setLinked(d.share === "on" ? true : d.share === "off" ? false : null); }); });
     bridge.on("txn-added", (d) => {
       // A transaction the user confirmed inside Yusr. It goes into Attune's
       // memory as an ordinary record, so it is searchable alongside
@@ -6580,7 +6602,7 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
     try { if (NATIVE) { await nativeCall("saveFile", { name, mime, text }); flash(tr("Saved {n}", { n: name })); return; } } catch (e) {}
     try { const url = URL.createObjectURL(new Blob([text], { type: mime })); const a = document.createElement("a"); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1500); } catch (e) {}
   };
-  const ledgerNow = React.useMemo(() => loadLedger() || { accounts: [], txns: [] }, [ver, view, pane]);
+  const ledgerNow = React.useMemo(() => { try { ledgerSeen.current = localStorage.getItem("ledger.v3") || ""; } catch (e) {} return loadLedger() || { accounts: [], txns: [] }; }, [ver, view, pane, fresh]);
   const addFromSheet = (txn) => {
     const r = bridgeRef.current && bridgeRef.current.addTxns ? bridgeRef.current.addTxns([txn]) : null;
     if (r && r.ok === false) { flash(tr("Couldn't add it: {w}", { w: r.why })); return; }
@@ -6647,7 +6669,7 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
             <div className="flex gap-2"><button className={"min-h-[40px] px-3 rounded-[12px] border border-[var(--c-ln)] bg-[var(--c-surf)] text-[13px] font-bold hover:border-[var(--c-acc)]"} onClick={() => setSheet(true)} data-testid="money-tools">{tr("Import a payment")}</button>
               <button className={"min-h-[40px] px-3 rounded-[12px] border border-[var(--c-ln)] bg-[var(--c-surf)] text-[13px] font-bold hover:border-[var(--c-acc)]"} onClick={() => setMoreOpen(true)} data-testid="money-more">{tr("More")}</button></div></div> : null}
           {view === "calm" || view === "pane" ? <MoneyBar wide panes={moneyPanes} pane={pane} setPane={setPane} onAdd={() => setAddOpen(true)} dots={{ bills: billsLate, zakat: !!(zakNow && zakNow.due) }} /> : null}
-          {body}
+          <React.Fragment key={fresh}>{body}</React.Fragment>
         </>) : (
         <>
           <div className="shrink-0 px-3.5 pt-3">
@@ -6657,7 +6679,7 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
             <MoneyBar panes={moneyPanes} pane={pane} setPane={setPane} onAdd={() => setAddOpen(true)} dots={{ bills: billsLate, zakat: !!(zakNow && zakNow.due) }} />
             <div className="h-3" />
           </div>
-          <div className="att-scroll flex-1 min-h-0 overflow-y-auto px-3.5 pb-24">{body}</div>
+          <div className="att-scroll flex-1 min-h-0 overflow-y-auto px-3.5 pb-24"><React.Fragment key={fresh}>{body}</React.Fragment></div>
         </>)) : (
       <>
       <div className={"shrink-0 flex items-center gap-2 px-2 h-14 " + (wide ? "calm bg-[var(--c-surf)] border-b border-[var(--c-ln)]" : "bg-slate-950 border-b border-slate-800")}>
@@ -6682,7 +6704,7 @@ function MoneyTab({ remember, flash, modelState, myLang, tier, trialPro = false,
         : null}
       </>)}
       {/* Yusr: always loaded (hidden until the ledger is open), so the bridge, the box and the Zakāt figures work everywhere */}
-      <iframe ref={frameRef} srcDoc={html} title={tr("Money")} className="flex-1 min-h-0 w-full block bg-[#0F1218]" style={ledgerOn ? { border: 0 } : { border: 0, display: "none" }} data-testid="money-yusr" />
+      {frameOn ? <iframe ref={frameRef} srcDoc={html} onLoad={() => { if (bridgeRef.current && !bridgeRef.current.isReady) bridgeRef.current.connect(); }} title={tr("Money")} className="flex-1 min-h-0 w-full block bg-[#0F1218]" style={ledgerOn ? { border: 0 } : { border: 0, display: "none" }} data-testid="money-yusr" /> : null}
       {addOpen ? <AddSheet L={ledgerNow} prefill={addPrefill} onSave={(t) => { setAddPrefill(null); addFromSheet(t); }} onDebt={() => openLedger("debt")} onClose={() => { setAddOpen(false); setAddPrefill(null); }} /> : null}
       {msheet ? (() => { const close = (msg) => { window.__attuneMoneyWant = null; setMsheet(null); if (msg) flash(msg); setTimeout(() => setVer((x) => x + 1), 200); }; const P = { L: ledgerNow, run: runDo, onClose: close, id: msheet.id };
         return msheet.k === "account" ? <AccountSheet {...P} /> : msheet.k === "bill" ? <BillSheet {...P} /> : msheet.k === "tx" ? <TxSheet {...P} /> : msheet.k === "debt" ? <DebtSheet {...P} />
@@ -7862,7 +7884,7 @@ const MODE_TITLES = { tables: "Tables", timetable: "Timetable", errands: "Errand
 import { cleanAutoTodos } from "./autopilot.js";   // v9.9.39 the to-do junk, once
 const cleanTodo = (t) => K2.cleanTodo(t);   // v9.9.39 "Remind me to X" → "X"
 const ALERT_ONLY = new Set(["scout"]);   // v9.9.39 sources that only ring (never a to-do / reminder row)
-const PAGE_VERSION = "10.9.15";   // (kept equal to versionName in app/build.gradle.kts — tests/unit/v746version.test.mjs)
+const PAGE_VERSION = "10.9.16";   // (kept equal to versionName in app/build.gradle.kts — tests/unit/v746version.test.mjs)
 const devTaps = { n: 0, t: 0 };   // v6.11: tap the version number 7 times = developer mode (unlocks Pro for testing); again = off
 const APP_VERSION = (() => { try { return (new URLSearchParams(window.location.search).get("v") || "").split("-")[0]; } catch (e) { return ""; } })();
 
@@ -9308,7 +9330,10 @@ export default function App() {
     }
     // v10.9.10 (Ali, 28 Nov: "every time I open the app it's actually annoying"): even with the tester's switch, an ending while Attune
     // was NOT on screen (the phone's memory manager closing a resting app — signal 9 / LowMem) is only written to the Engine log
-    if (!x.fg) return;
+    // REPAIR (Ali, 2 Dec 2026, a screenshot: "still sends the log when it opens" — signal 9 while on screen): a signal from the system
+    // (2 = SIGNALED: the phone's memory / battery manager, or swiping Attune away) is not Attune breaking — Engine's log only. The tester
+    // sees the same as everyone: a crash, an engine crash, not responding, out of memory, while on screen.
+    if (!x.fg || ![3, 4, 5, 6].includes(x.reason)) return;
     const t = setTimeout(() => showToast(tr("Attune closed unexpectedly last time: {why}{m}.", { why: tr(x.why), m: x.model ? " (" + x.model + ")" : "" }) + tip + " " + tr("It's in the Engine log — send it from Engine."), 9000), 1500);
     return () => clearTimeout(t);
   }, []);
@@ -10857,7 +10882,8 @@ export default function App() {
         {/* v6.43: Business as its own app — its own icon on the home screen */}
         {mode === "business" && !wide && NATIVE && NATIVE.pinTool ? <div className="px-4 max-w-3xl mx-auto flex justify-end"><button onClick={() => { const ok = NATIVE.pinTool("business", tr("Business")); flash(ok ? tr("Android asks you to add it — then Business has its own icon") : tr("This phone's home screen can't add icons")); }}
           className="min-h-[40px] text-[12.5px] font-extrabold text-teal-300 py-1" data-testid="biz-pin">{tr("＋ Business icon on my home screen")}</button></div> : null}
-        {(() => { const pageFor = (mode) => (<Guard key={"g-" + mode + ((pageGen[mode] || 0) + (genRef.current[mode] || 0) ? "-" + ((pageGen[mode] || 0) + (genRef.current[mode] || 0)) : "")} name={mode}>{vaulted(mode, vaultCfg) && !stillOpen(vaultSess) ? (
+        {(() => { const gen = (m) => (pageGen[m] || 0) + (m === "money" ? 0 : genRef.current[m] || 0);   // (Money is refreshed in place — `fresh` — never rebuilt: its engine frame would start again)
+          const pageFor = (mode) => (<Guard key={"g-" + mode + (gen(mode) ? "-" + gen(mode) : "")} name={mode}>{vaulted(mode, vaultCfg) && !stillOpen(vaultSess) ? (
           <VaultGate unlock={(a) => nativeCall("vaultUnlock", a)} onOpen={() => setVaultSess({ open: true })} />
         ) : mode === "home" && !wide && dayset.simple ? (
           <SimpleHome navTo={navTo} openMenu={LEGACY_NAV ? null : () => setPhoneSide(true)} />
@@ -11534,7 +11560,7 @@ export default function App() {
             ask={modelState === "ready" ? (p) => callClaude(p, { maxTokens: 160, temperature: 0, think: false }) : null} />
         ) : mode === "money" ? (
           // v7.2: the same Money on a phone and a computer — the calm view first, the Money Report, then the ledger (Yusr)
-          <MoneyTab incoming={pendingPay} clearIncoming={() => setPendingPay(null)} remember={remember} flash={flash} modelState={modelState} myLang={myLang} tier={tier} trialPro={trialLeft > 0} openPlan={() => setShowUpgrade(true)}
+          <MoneyTab fresh={genRef.current.money || 0} incoming={pendingPay} clearIncoming={() => setPendingPay(null)} remember={remember} flash={flash} modelState={modelState} myLang={myLang} tier={tier} trialPro={trialLeft > 0} openPlan={() => setShowUpgrade(true)}
             wide={wide} navTo={navTo} onMenu={LEGACY_NAV || wide ? null : () => setPhoneSide(true)} tabs={LEGACY_NAV || wide ? null : hubTabsEl}
             tipBulb={wide ? null : <Guard name="tipbulb"><TipBulb mode="money" className="shrink-0" /></Guard>} tipSlot={wide ? null : <Guard name="coach"><CoachHost mode="money" hold={showOnboard || showUpgrade} inline /></Guard>} />
         ) : mode === "travel" ? (

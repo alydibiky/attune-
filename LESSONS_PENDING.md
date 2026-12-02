@@ -215,3 +215,123 @@ stores it reads, so an edit like 500 → 600 (same length) is still seen.
 **Practice task.** Why does the memo `clear()` itself when it has more than 20,000 entries? (Hint: the phone's memory.)
 
 Terms: memoize / حفظ النتيجة · cache / ذاكرة مؤقتة · fingerprint (hash) / بصمة.
+
+---
+
+## Lesson 9 — Ask what the plan is about, not one sentence for everyone (`askMode` / قرار واحد من الخطة نفسها)
+*Built in v10.9.16 (2 Dec 2026) — Ali's car wash screenshot: "it is not came today or not, it is whether I will pay him the new month"*
+
+**What we built and why.** Imagine a receptionist who asks every visitor "Did the plumber come today?", even the man who only came to pay
+his rent. Attune did that: every repeating payment got "Came today? / Didn't come", because it was first built for the maid. Now ONE small
+function looks at the plan Ali set up (how often, and whether someone *comes*) and picks the question: a monthly payment asks "Pay for
+December?", a visit asks "Came today?", a weekday payment asks "Paid today?". People & plans and Follow-ups both ask that one function.
+
+**The key code** (`web-src/life.js`):
+```js
+export function askMode(c) {
+  if (!c || c.kind !== "regular") return "";       // only repeating payments have this question
+  if (c.visit === true) return "visit";             // "the maid comes every Saturday" (set when the sentence is read)
+  if (c.every === "month" || c.every === "year") return c.every;   // a payment for a period
+  if (c.visit === false) return "day";              // "parking 1880 every Sunday"
+  return /maid|tutor|driver|شغاله|سواق/i.test(c.title || "") ? "visit" : "day";   // plans saved before: decide by the name
+}
+```
+- `return` = give back the answer and stop (إرجاع). `===` = exactly equal (يساوي بالظبط). `c.every` = a field of the plan (خاصية).
+- `visit` is decided ONCE, when the sentence is read: "comes" / «بييجي» = a visit; «اللي بينضف السلم كل شهر» only describes who is paid.
+
+**Security / safety.** A wrong question can record money wrongly: ticking "Came today" on a monthly payment wrote an expense on a day that
+was never a payment day. Now the question matches what really happens, and "Not this month" writes nothing to Money. Plans saved before
+this change (Ali's own car wash has no `visit` field) still work, because the function falls back to the period. No saved data was changed.
+
+**How it looks.**
+```
+ sentence ─► parseLife() ─► plan { every:"month", visit:false }
+                                   │
+                         askMode(plan) = "month"
+                    ┌──────────────┴──────────────┐
+             People & plans                  Follow-ups
+   "Car wash — December"             "Pay Car wash for December?"
+   [ ] Paid for December — 700 EGP    [Paid]  [Not this month]
+   [x Not this month]
+```
+
+**The test that keeps it.** `tests/askmode/gen.mjs` writes 10,000 different sentences (English + Egyptian, extra words like "by InstaPay",
+"since March", typing slips) and checks the question AND the name. It found 9 real bugs on the way, e.g. «يوم ٥ 500» read as 5,500,
+«كل سنه» read as 12 installments, "btw I pay" used as a bill's name, "LE 1,100" named "LE".
+
+**Practice task.** In `tests/askmode/gen.mjs`, add one more helper to `HELPERS` (for example `["the tutor", "المدرس", "بييجي"]`), run
+`node tests/askmode/gen.mjs 1` and tell me: did the score stay at 100 %? If not, what did Attune read wrong?
+
+Terms: function / دالة · field / خاصية · fallback / خطة بديلة · test generator / مولّد اختبارات.
+
+---
+
+## Lesson 10 — Refresh in place instead of rebuilding (re-render vs re-mount / تحديث مكانه بدل البناء من الأول)
+*Built in v10.9.16 — Ali: "opening Money page also glitches"*
+
+**What we built and why.** Think of a shop: when one price changes you change the price tag; you don't knock the shop down and build it
+again. Attune did knock it down. After ANY save anywhere (a reminder, a notification read), opening Money rebuilt the whole page, including
+its hidden money engine (an old app inside a frame, an `iframe`), which takes about a second to start on a phone. Measured at phone speed,
+that was ~1.2–1.5 s of frozen frames. Now Money keeps its engine and only works its numbers out again. The engine also starts after the first
+screen is drawn, and its messages redraw Money only when the money really changed.
+
+**The key code** (`web-src/attune.jsx`, simplified):
+```js
+// before: a new key = React throws the page away and builds a new one (and the engine frame restarts)
+<Guard key={"g-money-" + gen}> <MoneyTab /> </Guard>
+// now: Money keeps its key; it gets a number that says "your data changed"
+<MoneyTab fresh={gen} />
+// inside Money: every sum is worked out again when `fresh` changes; the frame is never touched
+const ver = ver0 + "|" + fresh;
+const ledgerNow = React.useMemo(() => loadLedger(), [ver, view, pane]);
+// a message from the engine: redraw only if the saved ledger is really different, as background work
+if (ledgerChanged()) React.startTransition(() => setVer((x) => x + 1));
+```
+- `key` = React's name tag for a part of the screen (مفتاح); a NEW key = build it from zero (re-mount / بناء من الأول).
+- `useMemo` = remember a result until its inputs change (حفظ النتيجة). `startTransition` = "this can wait", so taps and scrolling go first.
+
+**Security / safety.** The risk with keeping a page is showing OLD numbers. The test `tests/e2e_v10916moneyopen.py` saves a new payment
+while Money is closed, opens Money, and checks that the payment is there at once AND the engine was not restarted, at a phone size and a
+computer size. The old code fails it (the engine restarted every time); the new code passes.
+
+**How it looks.**
+```
+ tap Money ─► show kept page ─► `fresh` changed? ─yes─► sums again (≈60–120 ms at phone speed)
+                     │                              (engine frame stays alive)
+                     └─ before: throw away + rebuild page + restart engine (≈1.2–1.5 s of stutter)
+```
+
+**Practice task.** Open `tests/e2e_v10916moneyopen.py`. Which line checks that the engine was NOT restarted? (Hint: it marks the frame
+with `__kept = 1` first.) Explain in one sentence why a restarted frame would lose that mark.
+
+Terms: re-render / إعادة رسم · re-mount / بناء من الأول · iframe / إطار جوه الصفحة · transition / شغل في الخلفية.
+
+---
+
+## Lesson 11 — "Signal 9" is not a crash (exit reasons / أسباب قفل التطبيق)
+*Built in v10.9.16 — Ali's screenshot: "Attune closed unexpectedly last time: the system stopped it (signal 9)"*
+
+**What we built and why.** If the building's power is cut, you don't blame the shop for "closing unexpectedly". Android tells Attune why
+it ended last time; "signal 9" means Android itself stopped it (to free memory, or because Attune was swiped away). That is not Attune
+breaking, but the tester's switch still showed a pop-up on every opening. Now only real breaks (an app error, an engine crash, not
+responding, out of memory) are shown. Signal 9 goes only into the Engine log, and it is no longer kept as a "crash report" to send.
+
+**The key code**:
+```js
+// web-src/attune.jsx — 3 out of memory · 4 crash · 5 engine crash · 6 not responding; 2 = a system signal → log only
+if (!x.fg || ![3, 4, 5, 6].includes(x.reason)) return;
+```
+```kotlin
+// ExitWatch.kt — a system signal is not added to the crash report
+if (n.optBoolean("fg") && n.optInt("reason") != ApplicationExitInfo.REASON_CRASH
+    && n.optInt("reason") != ApplicationExitInfo.REASON_SIGNALED) CrashLog.add(...)
+```
+- `includes` = "is it in this list?" (موجود في القائمة؟). `!` = NOT. `fg` = foreground: Attune was on the screen (كان قدامك).
+
+**Security / safety.** Crash reports can contain private text from the screen, so sending fewer, real ones is safer as well as calmer. The
+full reason is still in the Engine log on the phone. Nothing is hidden from Ali; it just isn't pushed at him.
+
+**Practice task.** Android's numbers: `REASON_SIGNALED` = 2, `REASON_LOW_MEMORY` = 3, `REASON_CRASH` = 4, `REASON_CRASH_NATIVE` = 5,
+`REASON_ANR` = 6. Which of them would still show the pop-up for a tester? And which one is "the phone ran out of memory"?
+
+Terms: exit reason / سبب القفل · signal / إشارة من النظام · foreground / قدامك على الشاشة · crash report / تقرير عطل.

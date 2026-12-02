@@ -10,7 +10,7 @@
      every "month" | "week" | "year" | null (once)
    Pure logic; stored in localStorage "attune:life:v1" by the UI. Tests: tests/unit/v727life.test.mjs.                          */
 
-import { tidyOrder } from "./askwords.js";   // REPAIR P2
+import { tidyOrder, nameWords } from "./askwords.js";   // REPAIR P2
 import { ungroup } from "./numfmt.js";   // v10.8: "12.000" / "12 000" = twelve thousand
 import { easeDebt } from "./sense.js";
 import { tr } from "./i18n.js";
@@ -64,7 +64,7 @@ function countOf(t) {
   if (m) return WORDS_EN[m[1].toLowerCase()];
   m = new RegExp("(?:^|\\s)(" + Object.keys(WORDS_AR).join("|") + ")\\s+(?:اقساط|قسط|دفعات|شهور|اشهر)").exec(t);
   if (m) return WORDS_AR[m[1]];
-  if (/\b(for|over) (a|one) year\b|لمده سنه|علي سنه|لسنه|سنه كامله|(?:^|\s)سنه(?=\s|$)|durante un año|en un año|pendant un an|sur un an|durante um ano|em um ano|ein jahr lang|für ein jahr|per un anno|bir yıl boyunca|selama setahun/.test(t)) return 12;
+  if (/\b(for|over) (a|one) year\b|لمده سنه|علي سنه|لسنه|سنه كامله|(?:^|(?<!كل)\s)سنه(?=\s|$)|durante un año|en un año|pendant un an|sur un an|durante um ano|em um ano|ein jahr lang|für ein jahr|per un anno|bir yıl boyunca|selama setahun/.test(t)) return 12;
   if (/\b(for|over) two years\b|سنتين/.test(t)) return 24;
   if (/\b(for|over) (six|6) months\b|نص سنه/.test(t)) return 6;
   return 0;
@@ -225,12 +225,24 @@ const HELP = /\b(maid|housekeeper|cleaner|cleaning lady|nanny|babysitter|driver|
 const DAY_EVERY = /\b(every|each|on)\s+(sun|mon|tue|wed|thu|fri|sat)(?:day|s|sday|nesday|rsday|rs|urday)?s?\b|كل\s+(يوم\s+)?(احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربع|اربعاء|خميس|جمعه|سبت)|(?:كل|يوم)\s+(ال)?(احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربع|اربعاء|خميس|جمعه|سبت)/i;
 
 /** The name of a bill / subscription: the words before its amount («فاتورة الكهربا ٦٤٠» → «فاتورة الكهربا», "Netflix 200" → "Netflix"). */
-function nameBefore(raw, fallback) {
-  const lead = String(raw).split(/[\d\u0660-\u0669$€£]/)[0].replace(/[:،,\-–—]+\s*$/, "").replace(/\s+/g, " ").trim()
+function nameBefore(raw0, fallback) {
+  // v10.9.16 (tests/askmode: "btw I pay 1600 to the car insurance every year" was named "btw I pay", «ملاحظة: كل سنة بدفع ١٢٥٠ للجيم»
+  // «ملاحظة: كل سنة بدفع»): the words around the plan (askwords.nameWords), when it repeats and the payer's verb are never the name
+  const FREQ = /^(?:(?:every|each|once a|per)\s+(?:month|week|year)|monthly|yearly|annually|on the \d{1,2}(?:st|nd|rd|th)? of (?:every|each) month|كل\s+(?:اول\s+|أول\s+)?(?:شهر|الشهر|سنه|سنة)|سنويا|شهريا|اول كل شهر|أول كل شهر)[\s,،:]*/i;
+  const VERB = /^(?:(?:i|we)\s+(?:(?:usually|always|normally|also|just)\s+)?(?:pay|paid|am paying|spend|give|send|transfer|renew)\s*(?:for\s+|to\s+)?(?:the\s+|my\s+)?|(?:بدفع|بادفع|بندفع|دفعت|بحول|ببعت|بدي)\s*)/i;
+  let raw = nameWords(raw0);
+  for (let k = 0; k < 3; k++) raw = raw.replace(FREQ, "").replace(VERB, "").trim();
+  const lead = String(raw).split(/(?:(?<![\p{L}])(?:egp|le|l\.e\.?|usd|sar|aed)\s*)?[\d٠-٩$€£]/iu)[0]   // ("I pay LE 1,100 to …": the currency said first is not the name).replace(/[:،,\-–—]+\s*$/, "").replace(/\s+/g, " ").trim()
     // v9.8 ("I pay 1500 for the gym every month" was named "I pay"): the payer and the verb are not the name
-    .replace(/^(?:i|we)\s+(?:pay|paid|am paying|spend|give|send|transfer)\s*(?:for\s+|to\s+)?(?:the\s+|my\s+)?|^(?:بدفع|بادفع|بندفع|دفعت)\s*/i, "").trim();
+    .replace(VERB, "").trim();
   const words = lead.split(" ").filter(Boolean);
-  if (!words.length) { const after = /\b(?:for|to)\s+(?:the\s+|my\s+)?([\p{L}]+(?:\s+[\p{L}]+)?)/iu.exec(String(raw).replace(/\b(?:every|each|a|per)\s+(?:month|week|year)\b.*$/i, "")); if (after) return after[1][0].toUpperCase() + after[1].slice(1); }
+  if (!words.length) {
+    const rest = String(raw).replace(/\b(?:every|each|a|per|once a)\s+(?:month|week|year)\b.*$/i, "").replace(/(?:كل|اول|أول)\s+(?:شهر|الشهر|سنه|سنة).*$|(?:سنويا|شهريا).*$/, "");
+    const after = /\b(?:for|to)\s+(?:the\s+|my\s+)?([\p{L}]+(?:\s+[\p{L}]+)?)/iu.exec(rest);
+    if (after) return after[1][0].toUpperCase() + after[1].slice(1);
+    const ar = /(?:^|\s)(?:لل|ل)([ء-ي]+(?:\s+[ء-ي]+)?)/.exec(rest.replace(/جنيه|ج\.م|جم/g, " ").replace(/\s+/g, " "));
+    if (ar) return ar[1];
+  }
   return words.length && words.length <= 5 ? words.join(" ") : fallback;
 }
 
@@ -264,7 +276,9 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
   // persona 1: a bank loan — "loan 5000 from the bank, 12 months", "a loan of 60000 from CIB for 24 months", «قرض ١٠٠ الف من البنك
   // على ٣ سنين» — is money you owe the bank in monthly payments (the principal; interest can be added on its page)
   text = bankLoan(easeDebt(text));   // v9.9.17: "uncle Samir lent me 10000", «انا عليا 1000 لحسن» (sense.js)
-  const raw = String(text || "").trim(); if (!raw) return null;
+  // (v10.9.16, tests/askmode: two spaces typed between words — «كل  شهر», "each  month" — made the sentence unreadable; invisible
+  // direction marks a phone adds around numbers too)
+  const raw = String(text || "").replace(/[‎‏؜]/g, "").replace(/[ 	 ]{2,}/g, " ").trim(); if (!raw) return null;
   const t = fold(raw).toLowerCase();
   // v6.27: the currency as the payment reader sees it (any currency in the world), else the person's own
   const cur = payCurrency(raw, currency) || currency;
@@ -340,7 +354,9 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
     const all = [...t.matchAll(/(?:^|[\s,،و])(?:ال)?(احد|حد|اتنين|اثنين|تلات|ثلاثاء|اربعاء|اربع|خميس|جمعه|سبت)(?=$|[\s,،])|\b(sun|mon|tue|wed|thu|fri|sat)(?:day|s|sday|nesday|rsday|rs|urday)?s?\b/gi)].map((x) => W[(x[1] || x[2] || "").toLowerCase()]).filter((x) => x != null);
     const days = !DAY_EVERY.test(t) && DAILY.test(t) && !every ? [0, 1, 2, 3, 4, 5, 6] : [...new Set(all)].sort((a, b) => a - b);
     const dirR = dirIn || /\b(pays me|gives me|sends me|will (?:give|pay|send) me)\b/i.test(raw) ? "in" : "out";
-    return { ...base, ...(days.length > 1 && (every || "week") === "week" ? { days } : {}), kind: "regular", dir: dirR, amount: amts[0], count: 0, total: 0, every: every || "week", start: st || iso(new Date(now)), title: /^[a-z]/i.test(name) ? name[0].toUpperCase() + name.slice(1) : name, auto: true };
+    // (askMode: a helper who comes — every week / day, or "comes" said — is a visit; "the man who washes the car the 1st of every month" is a payment for the month)
+    const visit = every === "month" || every === "year" ? COME_WORDS.test(raw + " " + t) : true;
+    return { ...base, ...(days.length > 1 && (every || "week") === "week" ? { days } : {}), visit, kind: "regular", dir: dirR, amount: amts[0], count: 0, total: 0, every: every || "week", start: st || iso(new Date(now)), title: /^[a-z]/i.test(name) ? name[0].toUpperCase() + name.slice(1) : name, auto: true };
   }
   // REPAIR P3 (tests/bank10k/gen.mjs: "parking 1880 every Sunday", «الصيدلية 2690 كل سبت» were saved as ONE spend today): one amount paid on a
   // weekday again and again — "every <day>", "on <day>s", «كل <يوم>» — is a regular payment, like the maid's (one box on each day)
@@ -350,9 +366,10 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
       const w = W[String(ew[1] || ew[2] || ew[3]).toLowerCase()];
       const d = new Date(now); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + ((w - d.getDay() + 7) % 7));
       const isAr = /[\u0600-\u06FF]/.test(raw);
-      const title = raw.replace(/[\u200e\u200f]/g, "").replace(new RegExp(ew[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), " ").replace(/(?<![\p{L}\d])[\d٠-٩][\d٠-٩,.]*(?![\d])\s*(?:egp|le|pounds?|جنيه|ج)?/giu, " ")
-        .replace(/\b(?:paid|pay|i|for|the|my|a|btw|hey|ok|so|pls|please|attune|quick one|thanks|on)\b|بقولك|طب|يا\s*[اأ]تيون|بص|شكرا|دفعت|كل/gi, " ").replace(/\p{Extended_Pictographic}/gu, " ").replace(/[,،.!?؟]+/g, " ").replace(/\s+/g, " ").trim();
-      if (title && title.length <= 30) return { ...base, kind: "regular", dir: "out", amount: amts[0], count: 0, total: 0, every: "week", days: [w], start: iso(d), title: /^[a-z]/i.test(title) ? title[0].toUpperCase() + title.slice(1) : title, isAr };
+      const title0 = nameWords(raw).replace(/[\u200e\u200f]/g, "").replace(new RegExp(ew[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"), " ").replace(/(?:(?<![\p{L}])(?:egp|l\.?e\.?)\s*)?(?<![\p{L}\d])[\d٠-٩][\d٠-٩,.]*(?![\d])\s*(?:egp|l\.?e\.?|pounds?|جنيه(?:\s+مصري)?|ج\.م|ج)?/giu, " ")
+        .replace(/\b(?:paid|pay|i|for|the|my|a|btw|hey|ok|so|pls|please|attune|quick one|thanks|on)\b|بقولك|طب|يا\s*[اأ]تيون|بص|شكرا|دفعت|بدفع|بادفع|بندفع|كل/gi, " ").replace(/\p{Extended_Pictographic}/gu, " ").replace(/[,،.!?؟]+/g, " ").replace(/\s+/g, " ").trim();
+      const title = nameWords(title0).replace(/\s+(?:costs?|cost me|costs me)(?:\s+me)?$/i, "").trim();   // (v10.9.16: how it is paid, since when, "remember" — never part of the name)
+      if (title && title.length <= 30) return { ...base, kind: "regular", visit: VISIT_WORDS.test(raw + " " + t), dir: "out", amount: amts[0], count: 0, total: 0, every: "week", days: [w], start: iso(d), title: /^[a-z]/i.test(title) ? title[0].toUpperCase() + title.slice(1) : title, isAr };
     } }
   if (RENT.test(raw) || RENT.test(t)) return { ...base, kind: "rent", dir: dirIn && /tenant|المستاجر|بيدفعلي|inquilino|locataire|mieter|affittuario|kiracı|penyewa/.test(t) ? "in" : "out", amount: amts[0], count: count || 0, total: 0, every: every || "month", title: "Rent" };
   if (SUBS.test(raw) || SUBS.test(t)) { const m = SUBS.exec(raw) || SUBS.exec(t); return { ...base, kind: "subscription", dir: "out", amount: amts[0], count: 0, total: 0, every: every || "month", title: nameBefore(raw, m[0][0].toUpperCase() + m[0].slice(1)) }; }
@@ -366,11 +383,24 @@ export function parseLife(text, { now = Date.now(), currency = homeCurrency() } 
   }
   // v9.8 (Ali: "I pay 700 EGP to the man who washes the car the first day of each month" became a one-off expense): a payment I make
   // again and again (every month / week / year) is a regular — a box on each of its days, ticked = the expense in Money (like the maid)
-  if (every && !dirIn && amts.length === 1 && (PAY_V.test(t) || PAY_V.test(raw) || /\b(?:for|to)\s+(?:the|my)\b|\bi\s+(?:give|send|transfer)\b|بدفع|بادفع|بندفع|بدي|بديله|بديها|بيدفعله|ببعت|بحول/i.test(raw))) {
-    const who = /\b(?:for|to)\s+((?:the|my)\s+)?([\p{L}][\p{L}' -]{1,40}?)(?=\s+(?:on|every|each|the first|first|at|in|a month|per|\d)|[,.،]|$)/iu.exec(raw.replace(/[\d٠-٩][\d٠-٩,.]*\s*(?:egp|le|l\.e\.?|pounds?|جنيه|ج)?/gi, " ").replace(/\s+/g, " "));
-    const ar = /(?:^|\s)(?:ل|لل)([ء-ي]+(?:\s+[ء-ي]+){0,2})/.exec(raw.replace(/كل|اول|أول|الشهر|شهر|بدفع|بادفع/g, " "));
-    const title = (who && who[2].trim()) || (ar && ar[1].trim()) || nameBefore(raw, tr("Payment"));
-    return { ...base, kind: "regular", dir: "out", amount: amts[0], count: 0, total: 0, every, start: start || iso(new Date(now)), title: /^[a-z]/i.test(title) ? title[0].toUpperCase() + title.slice(1) : title, auto: true };
+  // (v10.9.16, tests/askmode: "my mother gets 590 from me every month" — the one paid is the subject)
+  const GETS = /^(?:(?:the|my)\s+)?([\p{L}][\p{L}' -]{1,40}?)\s+gets?\s+.*\bfrom\s+me\b/iu;
+  if (every && (!dirIn || GETS.test(nameWords(raw))) && amts.length === 1 && (PAY_V.test(t) || PAY_V.test(raw) || GETS.test(nameWords(raw)) || /\b(?:for|to)\s+(?:the|my)\b|\b(?:i|we)\s+(?:(?:usually|always|normally|also|still|just)\s+)?(?:give|send|transfer|renew)\b|بدفع|بادفع|بندفع|بدي|بديله|بديها|بيدفعله|ببعت|بحول/i.test(raw))) {
+    // ONE clean copy for every name reader below: the words around the plan (askwords.nameWords) and the money — "LE 1,100", "1,100 EGP",
+    // «٢٠٠٠ جنيه مصري» — taken out (v10.9.16: a currency said first became the name "LE")
+    const clean = nameWords(raw).replace(/(?:(?<![\p{L}])(?:egp|le|l\.e\.?)\s*)?[\d٠-٩][\d٠-٩,.]*\s*(?:egp|le|l\.e\.?|pounds?|جنيه(?:\s+مصري)?|ج\.م|جم|ج)?(?![\p{L}])/giu, " ").replace(/\s+/g, " ").trim();
+    const who = /\b(?:for|to)\s+((?:the|my)\s+)?([\p{L}][\p{L}' -]{1,40}?)(?=\s+(?:on|every|each|the first|first|at|in|a month|per|\d)|[,.،]|$)/iu.exec(clean);
+    // (v10.9.16: «ماما بدفعله ٩٠٠ كل شهر» — the name said first, then «بدفعله»; «بدفعله» itself is never «ه»)
+    const arPre = /^\s*([ء-ي]+(?:\s+[ء-ي]+){0,2})\s+(?:ب|با)دفعل(?:ه|ها|هم)(?![ء-ي])/.exec(clean);
+    const ar = /(?:^|\s)(?:لل|ل)([ء-ي]{2,}(?:\s+[ء-ي]+){0,2})/.exec(clean.replace(/(?:^|\s)(?:بدفع|بادفع|بندفع|بحول|ببعت|بدي)[ء-ي]*/g, " ").replace(/كل|اول|أول|الشهر|شهريا|شهر|سنويا|السنة|السنه|سنة|سنه/g, " ").replace(/\s+/g, " "));   // (v10.9.16: «للنادي كل سنه» → «نادي», never «لنادي سنه»)
+    // (v10.9.16, tests/askmode: "I usually give my mother 790 each month", "I renew the club for 950 once a year" — the one paid comes
+    // right after the verb; "for once a year" is never a name; "The building guard. I pay him …" — "him" is the one named before)
+    const obj = /\b(?:pay|give|send|transfer|renew)\s+(?!to\b|for\b|once\b|every\b|each\b)(?:(?:the|my)\s+)?([\p{L}][\p{L}' -]{1,40}?)(?=\s+(?:for|to|on|every|each|the first|first|at|in|a month|per|once|monthly|yearly|\d)\b|\s*[,.،:]|$)/iu.exec(clean);
+    const pron = (x) => !!x && /^(?:him|her|them|it)$/i.test(x.trim());
+    const prev = /^\s*(?:(?:the|my)\s+)?([^.:\n]{2,40}?)\s*[.:]\s/iu.exec(clean), gets = GETS.exec(clean);
+    const whoOk = who && !/^(?:once|every|each|a month|a year)\b/i.test(who[2].trim());
+    const title = (gets && gets[1].trim()) || (obj && !pron(obj[1]) && obj[1].trim()) || (obj && pron(obj[1]) && prev && prev[1].trim()) || (whoOk && who[2].trim()) || (arPre && arPre[1]) || (ar && ar[1].trim()) || nameBefore(raw, tr("Payment"));
+    return { ...base, kind: "regular", visit: (every === "month" || every === "year" ? COME_WORDS : VISIT_WORDS).test(raw + " " + t), dir: "out", amount: amts[0], count: 0, total: 0, every, start: start || iso(new Date(now)), title: /^[a-z]/i.test(title) ? title[0].toUpperCase() + title.slice(1) : title, auto: true };
   }
   return null;
 }
@@ -517,6 +547,23 @@ export function askToday(data, now = Date.now()) {
     for (const s of scheduleOf(c, now)) if (s.date === today && !s.paid && !(c.skip || []).includes(s.i)) out.push({ c, i: s.i, date: s.date, amount: s.amount });
   }
   return out;
+}
+/** REPAIR (Ali, 2 Dec 2026: "it is not came today or not, it is whether I will pay him the new month or not — it should be how I set
+ *  it, so it must understand everything individually"): what a regular's question is about, decided from the plan itself — never one
+ *  wording for all. ONE place; People & plans and Follow-ups both ask it.
+ *   "visit"  — someone comes and is paid each time (the maid every Saturday, the tutor): "Came today?" / "Didn't come"
+ *   "month" / "year" — a payment for a period ("700 to the car washer on the 1st of every month"): "Pay for December?" / "Not this month"
+ *   "day"    — a payment on a weekday that isn't a visit ("parking 1880 every Sunday"): "Paid today?" / "Not today"
+ *  c.visit (set when the sentence is read) wins; a plan saved before it has no flag → its period decides (a month / year = a payment). */
+// (for a month / a year only a COMING word makes it a visit — «للي بينضف السلم كل شهر» describes who is paid for the month)
+export const COME_WORDS = /\b(?:comes?|coming|visits?)\b|بيجي|بييجي|بتيجي|بيعدي|بتعدي/i;
+export const VISIT_WORDS = /\b(?:comes?|coming|works?|cleans?|visits?|teaches|tutors?)\b|بيجي|بييجي|بتيجي|بيشتغل|بتشتغل|بينضف|بتنضف|بيدرس|بتدرس/i;
+export function askMode(c) {
+  if (!c || c.kind !== "regular") return "";
+  if (c.visit === true) return "visit";
+  if (c.every === "month" || c.every === "year") return c.every;
+  if (c.visit === false) return "day";
+  return Array.isArray(c.days) && c.days.length > 1 || /maid|nanny|tutor|teacher|driver|cleaner|cook|nurse|gardener|شغاله|شغالة|الشغاله|مدرس|سواق|دادة|داده/i.test(String(c.title || "")) ? "visit" : "day";
 }
 /** "Didn't come" on day i: nothing is paid, and the day isn't asked again (untick with `on` = false). */
 export function skipDay(data, id, i, on = true) {

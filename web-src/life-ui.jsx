@@ -13,7 +13,7 @@ import * as E from "./entities.js";
 import { openPerson } from "./people-ui.jsx";
 import { tr, getLang, dateLocale } from "./i18n.js";
 import { paysMe } from "./life.js";
-import { parseLife, scheduleOf, paymentOn, progressOf, tickText, loadLife, saveLife, addCommitment, togglePaid, removeCommitment, dueSoon, payAmount, askToday, skipDay, lifeModelPrompt, readLifeModel, nextReminder, isOpenLoan } from "./life.js";
+import { parseLife, scheduleOf, paymentOn, progressOf, tickText, loadLife, saveLife, addCommitment, togglePaid, removeCommitment, dueSoon, payAmount, askToday, askMode, skipDay, lifeModelPrompt, readLifeModel, nextReminder, isOpenLoan } from "./life.js";
 import { fmt } from "./money-calm.js";
 import { missingAmounts } from "./numguard.js";
 import { loadGuardian, saveGuardian, collected } from "./guardian.js";
@@ -43,6 +43,8 @@ export function describe(c) {
       + (last > 0 && Math.abs(last - c.amount) >= 1 ? " · " + tr("the last one {l}", { l: fmt(last) }) : ""); }
   if (c.kind === "circle") return tr("{a} {cur}{per} · {n} months", { a: fmt(c.amount), cur: c.currency, per, n: c.count }) + (c.myTurn ? " · " + tr("your turn: {k}", { k: c.myTurn }) : "");
   if (c.kind === "debt") return fmt(c.amount) + " " + c.currency;
+  // (v10.9.16: a payment for a month / a year is not "each time" — the plan says what it is, as its question does: askMode)
+  if (c.kind === "regular" && ["month", "year"].includes(askMode(c))) return fmt(c.amount) + " " + c.currency + " " + tr(EVERY[c.every]) + " · " + tr("tick when it's paid — it goes into Money by itself");
   if (c.kind === "regular") return tr("{a} {cur} each time · {when}", { a: fmt(c.amount), cur: c.currency, when: c.every === "week" && c.start ? tr("every {d}", { d: new Date(c.start + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "long" }) }) : tr(EVERY[c.every] || "a week") }) + " · " + tr("tick the day — it goes into Money by itself");
   return fmt(c.amount) + " " + c.currency + per;
 }
@@ -311,14 +313,17 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
           <div className="flex gap-2 mt-3"><button className={U.btnP} onClick={save} data-testid="life-save">{tr("Save")}</button><button className={U.btnS} onClick={() => setDraft(null)}>{tr("Cancel")}</button></div>
         </div>) : null}
       {/* v7.9 (Ali): on their day, a plain question with a real checkbox — ticked = came and paid (in Money by itself) */}
-      {asks.map((x) => (
-        <div key={x.c.id + ":" + x.i} className={U.cardPad.replace("border-[var(--c-ln)]", "border-[var(--c-acc)]")} data-testid="life-ask-today">
-          <b className="block font-extrabold text-[15px]" dir="auto">{tr("{t} — today", { t: heading(x.c) })}</b>
+      {asks.map((x) => { const m = askMode(x.c), a = fmt(x.amount) + (x.c.currency ? " " + x.c.currency : ""),
+          p = m === "month" ? new Date(x.date + "T12:00:00").toLocaleDateString(dateLocale(), { month: "long" }) : m === "year" ? x.date.slice(0, 4) : "";
+        // REPAIR (Ali, 2 Dec): the question is the one the plan is about (askMode, life.js) — a visit asks "came?", a monthly payment "pay for December?"
+        return (
+        <div key={x.c.id + ":" + x.i} className={U.cardPad.replace("border-[var(--c-ln)]", "border-[var(--c-acc)]")} data-testid="life-ask-today" data-mode={m}>
+          <b className="block font-extrabold text-[15px]" dir="auto">{p ? tr("{t} — {p}", { t: heading(x.c), p }) : tr("{t} — today", { t: heading(x.c) })}</b>
           <label className="flex items-center gap-3 mt-2 min-h-[48px] cursor-pointer">
             <input type="checkbox" checked={false} onChange={() => tick(x.c, x.i, true)} className="w-6 h-6 shrink-0 accent-[var(--c-acc)]" data-testid="life-ask-came" />
-            <span className="text-[14px] font-bold" dir="auto">{tr("Came today — paid {a}", { a: fmt(x.amount) + (x.c.currency ? " " + x.c.currency : "") })}</span></label>
-          <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(tr("Noted — nothing paid today")); }} className={U.btnS + " mt-1 " + U.muted} data-testid="life-ask-skip"><X size={14} />{tr("Didn't come")}</button>
-        </div>))}
+            <span className="text-[14px] font-bold" dir="auto">{m === "visit" ? tr("Came today — paid {a}", { a }) : p ? tr("Paid for {p} — {a}", { p, a }) : tr("Paid today — {a}", { a })}</span></label>
+          <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(m === "month" ? tr("Noted — not paid this month") : m === "year" ? tr("Noted — not paid this year") : tr("Noted — nothing paid today")); }} className={U.btnS + " mt-1 " + U.muted} data-testid="life-ask-skip"><X size={14} />{m === "visit" ? tr("Didn't come") : m === "month" ? tr("Not this month") : m === "year" ? tr("Not this year") : tr("Not today")}</button>
+        </div>); })}
       {soon.length ? (
         <div className={U.cardPad.replace("border-[var(--c-ln)]", "border-[var(--c-warn)]")} data-testid="life-soon">
           <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-[14.5px]">⏰ {tr("Due this week")}</span>

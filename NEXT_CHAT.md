@@ -1,5 +1,28 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (2 Dec 2026 — v10.9.16: Ali's two screenshots + "opening Money glitches", each fixed in ONE shared place, with tests)
+> - **The car wash card** (Ali: "it is not came today or not, it is whether I will pay him the new month … it must understand everything
+>   individually"): life.askMode(c) decides what a regular plan's question is about, from the plan — "visit" (someone COMES: "Came today?" /
+>   "Didn't come"), "month" / "year" (a payment for the period: "Pay for December?" / "Not this month"), "day" (a weekday payment: "Paid
+>   today?" / "Not today"). c.visit is set when the sentence is read (COME_WORDS for a month / year; a weekly helper is a visit); plans saved
+>   before (Ali's car wash: no flag) fall back to the period. People & plans (the today card + the plan's own line) and Follow-ups ask it.
+>   tests/askmode/gen.mjs 10,000 HARD 100 % (seeds 1 4 7 11 13; 66–67 % shapes over typed sentences, 57–58 % incl. saved plans — both said),
+>   checks the question AND the name; 2,500 held-out (seed 99) in tests/unit/v10916askmode.test.mjs. Real bugs it found, fixed in the shared
+>   readers: numfmt.ungroup «يوم ٥ 500» → 5,500; «كل سنه» = 12 installments; two typed spaces hid a sentence; "I usually give …", "I renew …",
+>   "X gets 590 from me" not read; names "btw I pay", «ملاحظة: كل سنة بدفع», "LE", "Him", «ه», "Once a year" → askwords.nameWords (the words
+>   around a plan: how it is paid, since when, "remember" — for NAMES only; tidyOrder unchanged, "cash" still picks the Cash account) +
+>   nameBefore / the plan's name lines. Generator mistakes said openly: extras put inside "every month", "about my mother: 2000" (who pays?).
+> - **The crash pop-up** (signal 9 on every opening, tester's switch on): a system signal is never a pop-up, and ExitWatch.kt no longer keeps it
+>   as a crash report; only crash / engine crash / not responding / out of memory while on screen. (Kotlin — in the APK.)
+> - **Money opening** (measured at CPU ×6: ~1.2–1.5 s of frozen frames on the first open after start, and every open after ANY save rebuilt
+>   the whole page + restarted the hidden Yusr engine frame): Money is refreshed in place (`fresh` prop, its Guard key never changes), the
+>   engine frame starts after the first screen + idle, its messages redraw only when ledger.v3 really changed (startTransition), the
+>   "storage" echo of an unchanged save ignored. tests/e2e_v10916moneyopen.py (390 + 1366): after a save → shown at once, engine kept,
+>   60–120 ms frozen (old: 290–340 ms + engine restarted; the old code fails 6 checks). STILL OPEN: the very first open after starting, before
+>   the quiet prebuild ran, still boots the engine (~1 s of background stutter at phone speed) — the real fix is P5: Money without Yusr.
+> - Windows notes: build.sh needs `python3` → a shim (PATH in /c/... form, not C:\...); Playwright browsers aren't installed here → tests ran
+>   on the installed Edge (channel "msedge") with NO_ENGINE=1. Lessons 9–11 in LESSONS_PENDING.md (the doc still can't be opened from here).
+
 > ## START HERE (29 Nov 2026, evening — v10.9.15: P2 one router (Chat / Home box / voice ask the same readers; the bank 46/46 through Chat and Home at 390 + 1366; tests/unit/v10914router), P5 part 2 (per-page rebuild, lazy Mind index + suggestions, memoized serviceOf / merchantOf / subscriptions list — Follow-ups ~2× faster on a heavy phone), the health line counts freezes for D5A; OK-D1 OK-D5 logged; Ali's Learn While Building doc could not be reached → LESSONS_PENDING.md (8 lessons) to copy in next session)
 
 > ## (before) START HERE (29 Nov 2026, later — v10.9.14: REPAIR P2 part 1, P1 rest, P3, P4, P5 part 1, P6 checklist — waiting for Ali's phone test)

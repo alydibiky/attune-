@@ -45,6 +45,8 @@ export function ungroup(s, cur = "") {
   return t.replace(RE, (m, a, groups, sep, dec, at, whole) => {
     if (sep === "." && (THREE_CUR.test(String(cur).toUpperCase()) || THREE.test(whole.slice(at + m.length)) || THREE_BEFORE.test(whole.slice(Math.max(0, at - 8), at)))) return m;
     if (sep === " " && /\d\s*$/.test(whole.slice(Math.max(0, at - 3), at))) return m;   // "1 2 345" — a list of numbers, not one
+    // v10.9.16 (tests/askmode: «كل شهر يوم ٥ 500» became 5,500): after "day" / «يوم» a number is the date, the next one the money
+    if (sep === " " && /(?:يوم|(?<![\p{L}])(?:day|dia|día|jour|tag|giorno|gün|hari))\s*$/iu.test(whole.slice(Math.max(0, at - 12), at))) return m;
     return a + groups.replace(/[.\u00a0\u202f ]/g, "") + (dec ? "." + dec : "");
   });
 }

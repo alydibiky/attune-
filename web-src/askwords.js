@@ -32,3 +32,16 @@ export function tidyOrder(s0) {
   for (let k = 0; k < 6; k++) t = t.replace(/(?:[\s,]+|^)(?:please|pls|plz|thanks|thank you|thx|ok|okay|xx+|:\)|:-\)|;\)|<3|شكرا|شكراً|لو سمحت|تمام|بقى|!+|\.+)$/i, "").trim().replace(/[.!,]+$/, "").trim();
   return t;
 }
+
+/** v10.9.16 (tests/askmode/gen.mjs: "parking 300 every Sunday, by InstaPay, since we moved" was not read — what was left after the amount and
+ *  the day was too long to be a name) — the words around a plan that are never part of its NAME: how it is paid ("in cash", "by InstaPay",
+ *  «فودافون كاش»), since when ("since March", «من زمان», «من ساعة ما نقلنا»), "as usual" / «زي كل مرة» / «والحمد لله» / "no tips", and what
+ *  people say first ("remember", "note:", "fyi", "just so you know", «افتكر إن», «على فكرة», «ملاحظة», «عادي»). Only for building a name:
+ *  the money readers keep "cash" (it picks the Cash account). Pure. */
+export function nameWords(s0) {
+  let t = " " + tidyOrder(s0).replace(/\s*\n\s*/g, " ") + " ";
+  t = t.replace(/(?<![\p{L}])(?:and\s+|و)?(?:(?:paid\s+)?(?:in\s+cash|cash|by\s+card|by\s+(?:insta\s?pay|vodafone\s+cash|transfer)|through\s+(?:insta\s?pay|vodafone\s+cash)|via\s+(?:insta\s?pay|vodafone\s+cash)|insta\s?pay|vodafone\s+cash)|كاش|(?:على|علي)\s+(?:انستاباي|انستا\s?باي|insta\s?pay)|انستاباي|فودافون\s+كاش|بالفيزا|تحويل)(?![\p{L}])/giu, " ");
+  t = t.replace(/(?<![\p{L}])(?:and\s+|و)?(?:since\s+(?:we\s+moved|last\s+\w+|\w+)|as\s+usual|no\s+tips|from\s+now\s+on|من\s+زمان|من\s+ساع[ةه]\s+ما\s+[\p{L}]+|من\s+(?:يناير|فبراير|مارس|ابريل|أبريل|مايو|يونيو|يوليو|اغسطس|أغسطس|سبتمبر|اكتوبر|أكتوبر|نوفمبر|ديسمبر|الشهر\s+اللي\s+فات)|زي\s+كل\s+مر[ةه]|والحمد\s+لله|الحمد\s+لله)(?![\p{L}])/giu, " ");
+  t = t.replace(/^\s*(?:(?:remember|note|fyi|just\s+so\s+you\s+know|btw|so)\s*[:,]?\s+|(?:افتكر\s+(?:إن|ان|أن)|على\s+فكر[ةه]|علي\s+فكر[ةه]|ملاحظ[ةه]\s*:?|عادي|انا|احنا)\s+)+/iu, " ");
+  return t.replace(/[,،]\s*[,،]/g, ",").replace(/\s+/g, " ").replace(/^[\s,،:]+|[\s,،.:]+$/g, "").trim();
+}
