@@ -430,3 +430,46 @@ blocked → the same; Money opened after the warm-up → first freeze ~160 ms. T
 
 **Practice task.** In a browser console, time `Uint8Array.from("x".repeat(500000), c => c.charCodeAt(0))` against a `for` loop that fills
 `new Uint8Array(500000)`. Which is faster, and by how much? (Use `performance.now()` before and after.)
+
+## Lesson 15 — A message to a helper that isn't there yet (a queue / طابور انتظار)
+
+**What we built and why.** Imagine dropping a letter through the door of a shop before it opens: nobody is inside, so the letter is lost —
+but the shop's sign already said "Thank you, received!". Money has a hidden helper (the Yusr engine) that saves every payment. To make Money
+open faster, the helper starts a moment after the page appears. Measuring showed a real bug in that moment: a payment added in the first
+second was sent to a helper that wasn't there yet — lost, while the screen said "Expense added". Now every message waits in ONE queue
+(طابور), the helper is started at once, and when it says "ready" it gets everything that waited.
+
+**The key code** (`web-src/attune.jsx`, Money):
+```js
+const waitRef = React.useRef([]);                 // the queue: things waiting for the engine (طابور)
+const toYusr = (f) => {
+  const b = bridgeRef.current;                     // the line to the engine (الجسر)
+  if (b && b.isReady) return f(b);                 // ready → send now
+  waitRef.current.push(f);                         // not ready → wait in the queue
+  setFrameOn(true);                                // and start the engine now
+  return { ok: true, queued: true };
+};
+bridge.on("ready", () => {                         // the engine says "I'm here"
+  const w = waitRef.current; waitRef.current = [];
+  for (const f of w) f(bridge);                    // deliver everything that waited, in order
+});
+```
+Every sender (the + sheet, Money's box, settings) goes through `toYusr` — one place, not a fix on each button.
+
+**Security / safety.** This is about money records: a lost payment makes balances and budgets wrong without anyone noticing. Rules kept:
+nothing is sent twice (the queue is emptied before delivery), the order is kept, and a change that waits too long (15 s) says it failed
+instead of pretending it worked. The test `tests/e2e_v10916queue.py` holds the engine back on purpose: the old code loses the payment
+(4 FAIL), the new code saves it once.
+
+**How it looks.**
+```
+ tap Save ──► toYusr ──► engine ready? ── yes ──► engine saves it
+                              │ no
+                              ▼
+                       queue [payment] ──► start engine ──► "ready" ──► engine saves it
+```
+Also measured and cut in the same pass: the hidden Home was drawn twice behind Money (2 → 0), and Mind's search reader built ~35 patterns
+even with nothing typed (first call 37 ms → 0.4 ms). Biggest freeze on Money's very first open: ~0.5 s this morning → ~0.14 s.
+
+**Practice task.** In `toYusr`, what would happen if we forgot `waitRef.current = []` before delivering? Write down what the person would see
+in Money after adding one payment early. (Hint: count how many times the engine is asked to save it if "ready" came twice.)

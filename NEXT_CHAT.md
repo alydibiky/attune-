@@ -23,6 +23,14 @@
 >   due recurring bills on boot, so it can't just be dropped). The profiler named yusrDocumentHtml's per-character Uint8Array.from callback
 >   (~250 ms before the 3.5 s warm-up) → a plain loop, same bytes: biggest freeze 455–600 → 184–304 ms, total ~1.3 s → ~0.9 s. What is
 >   left is spread over many small tasks (layout / paint / the frame's ~400 ms parse + scripts); next step only if Ali still feels it.
+> - **The rest of the first open** (Ali: "do this"): every long task traced to its code (tests' own trace: CPU ×6, readable build
+>   ATTUNE_NOMIN=1). Fixed: a payment / change sent before the engine was ready was LOST (posted to a frame not there yet, screen said
+>   "Expense added") → one queue, MoneyTab toYusr, flushed on "ready" (tests/e2e_v10916queue.py — old code 4 FAIL); the engine document built
+>   when the frame starts, not in Money's first draw (biggest freeze 198 → 137 ms, median of 6); the hidden Home drawn twice behind Money
+>   (page-left closed a report that wasn't open; attune-open refreshed Home for any page) → 0; mind.parseQuery compiled ~35 Unicode
+>   patterns every call, even empty (Mind built in the background: 372 ms freeze) → empty answered at once + patterns kept, same answers
+>   (tests/unit/v10916mindq.test.mjs). Cold open now ~0.67 s frozen in 4 s (biggest ~0.14 s); warm ~0.2 s. Left: the engine's own parse
+>   (~120 ms once), layout of the page (~80–100 ms), the slide-in (Ali's look, OK-AN). Lesson 15 in LESSONS_PENDING.md.
 >   Full run on Linux: 709 results, 0 FAIL (270 browser tests). Lessons 9–14 in LESSONS_PENDING.md.
 > - Windows notes: build.sh needs `python3` → a shim (PATH in /c/... form, not C:\...); Playwright browsers aren't installed here → tests ran
 >   on the installed Edge (channel "msedge") with NO_ENGINE=1. Lessons 9–11 in LESSONS_PENDING.md (the doc still can't be opened from here).
