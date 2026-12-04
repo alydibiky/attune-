@@ -1,5 +1,22 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (4 Dec 2026 later — v10.9.18: Ali "do what's open, I want no mistakes … then a very very thorough recheck" + zakah + a stronger model)
+> - **The recheck**: LAUNCH_RECHECK.md (how, numbers, every finding). tests/launch_recheck.py: PART=sweep (31 pages; en + ar at 8 widths,
+>   18 more languages at 360 / 1366, new user, dark, glass) and PART=crawl (every visible button pressed at 390 and 1366). All 83 generators
+>   run; every one a fix touched re-run + held-out seeds. Fixed (each in its one module, with tests in tests/unit/v10918fast + v10918grids):
+>   life-ui grid at 320 px · ui-kit chipWrap (Guardian chip, Russian 360) · guardian.reminderText through tr() in 20 languages (was English in
+>   19: tr() was handed a function) · adverts.paidInvoice (an invoice with its total and nothing due is a receipt — tests/subs 99.62 → 100 %,
+>   seeds 99 / 2026 100 %) · subread: a renewal word with a date or a VAT receipt proves the screen is yours in any language (scan 99.67 →
+>   99.95 %, seed 777 99.99 %). Not mistakes, explained there: News empty state, MRZ double misreads (check-digit limit), notifmind code-only.
+> - **Open items done**: speed part 5 (phone start frozen 4.1 → 3.1–3.4 s, biggest freeze 1.1 → 0.6 s; computer 0.52–0.72 s); background
+>   memory: after the model is let go, bge-m3 released + nPurge (mallopt M_PURGE_ALL) + "Memory after letting go: X MB → Y MB" in the Engine log
+>   (real numbers need Ali's phone); the daily health line says when the notification reader last read something.
+> - **Zakah**: ZAKAH_CHECK.md — 17 rules all match Dār al-Iftāʾ / Islamweb / Ibn Bāz / al-Durar; 3 source links replaced; for Ali to decide:
+>   Ibn Bāz's 92 g niṣāb note, crops 7.5 % (mixed watering), Zakāt al-Fiṭr in cash note.
+> - **Model**: nothing to switch to before launch — the strongest new model of Blaze's size (LFM3-1.7B) needs a newer llama.cpp than the app's,
+>   has no LiteRT GPU build, a revenue-capped licence and unknown Arabic; worth a trial after launch (tests/trials/max.mjs).
+> - Lessons 17–21 in LESSONS_PENDING.md (the Learn doc still not reachable from here).
+
 > ## START HERE (4 Dec 2026 — v10.9.17: Ali's screenshot "the app still shows the log every time" + "I want the app much faster in every page")
 > - **The pop-up**: his log header says **10.9.15** — the "signal 9" pop-up came from the tester switch (7 taps on the version) that showed
 >   every ending; 10.9.16 removed that (only a crash / engine crash / not responding / out of memory while on screen). Nothing more to change:
