@@ -46,3 +46,4 @@ tests/convert/.cache/
 __pycache__/
 tests/onemillion/C-en/
 tests/onemillion/C-shard-*.json
+tests/launch_recheck.txt
