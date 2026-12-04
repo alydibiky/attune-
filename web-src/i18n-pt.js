@@ -15392,4 +15392,7 @@ export const PT = {
   "A strong AI that reads photos": "Uma IA forte que lê fotos",
   "The strongest AI a phone can run": "A IA mais forte que um celular roda",
   "Every AI, the biggest included": "Todas as IAs, até a maior",
+  "Zakāt in Money": "Zakāt em Dinheiro",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "A página e o cartão de Zakāt em Dinheiro. Ativos onde a maioria é muçulmana.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "A página e o cartão de Zakāt em Dinheiro. Desligados no seu país, a menos que você ative.",
 };

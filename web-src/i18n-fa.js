@@ -15391,4 +15391,7 @@ export const FA = {
   "A strong AI that reads photos": "هوش مصنوعی قوی که عکس می‌خواند",
   "The strongest AI a phone can run": "قوی‌ترین هوش مصنوعی که یک گوشی اجرا می‌کند",
   "Every AI, the biggest included": "همهٔ هوش‌های مصنوعی، حتی بزرگ‌ترین",
+  "Zakāt in Money": "زکات در پول",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "صفحه و کارت زکات در پول. جایی که بیشتر مردم مسلمان‌اند روشن است.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "صفحه و کارت زکات در پول. در کشور شما خاموش است مگر روشنش کنید.",
 };

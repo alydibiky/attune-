@@ -765,3 +765,51 @@ made FROM the same table. The real payment always goes through Google Play, and 
 
 **Practice task.** If you wanted Egypt at EGP 79 a month, which ONE line would you change, and which test would then tell you to update it
 (hint: tests/unit/v529.test.mjs)?
+
+## Lesson 26 — Fix a word once, everywhere ("See all → Agents report" → "Agents report ›")
+
+**What we built and why.** You picked 14 wording changes (W1A–W14A). Most were simple word swaps. One wasn't: "See all → … report"
+appeared on about ten pages, in 20 languages. Instead of changing ten pages × 20 languages, all report links already go through one
+shared piece, `SeeAll` in `web-src/dash-kit.jsx`. A small function there keeps only the part after the arrow, and every language
+already has that arrow (→, or ← in Arabic). One change fixed ten pages in every language.
+
+**The key code** (`web-src/dash-kit.jsx`):
+```js
+export const reportName = (t) => {
+  const p = String(t ?? "").split(/\s*[→←]\s*/);        // cut at the arrow, either direction
+  return p.length > 1 && p[p.length - 1] ? p[p.length - 1] : String(t ?? "");   // keep the last part ("Agents report")
+};
+// in SeeAll:  <span>{reportName(title)}</span> … <span>›</span>
+```
+
+**Security / safety.** A wording change must never change what a button DOES. The tests press each changed button (Web: Auto →
+Always → Never → Auto; Passwords: One by one / All at once) and check that it still does the same job.
+
+**How it looks.** Tools: "See all → Tools Report … Report →" became "Tools Report ›".
+
+**Practice task.** What would `reportName("See all")` return, with no arrow? Why is that the safe answer?
+
+## Lesson 27 — One module decides by country ("faith.js": Zakāt on or off)
+
+**What we built and why.** Like a shop that sets its window display per city, Attune now shows Zakāt where most people are Muslim, and
+hides it elsewhere until you switch it on. One small file, `web-src/faith.js`, makes that decision. Money's tab bar and Money's card
+both ask it, and Fit & Food's halal meals use the same list of countries. Before this, Fit had its own copy of the list, and two copies
+can drift apart.
+
+**The key code** (`web-src/faith.js`):
+```js
+export function faithOn(feature, store, cc) {
+  const v = store.getItem("attune:faith:" + feature);   // your own switch in Settings
+  if (v === "1") return true;  if (v === "0") return false;   // ← your choice always wins
+  return MUSLIM_MAJORITY.has(cc);                       // otherwise: what your country says
+}
+```
+Money: `if (!faithOn("zakat")) return null;`, so the card is simply not drawn.
+
+**Security / safety.** Hiding is not deleting: your Zakāt payments and history stay in the ledger. Turn the switch on and everything is
+back. The country only sets the starting point (the default); it never overrides what you chose.
+
+**How it looks.** Germany: Money tabs Home · Trends · Accounts · Goals · Bills (no Zakāt); Settings › Your day › "Zakāt in Money ○ —
+Off in your country unless you turn it on". Egypt: the Zakāt tab as before.
+
+**Practice task.** In `faith.js`, Nigeria is on the list. Find the comment that says why. Would you keep it? Write one sentence.

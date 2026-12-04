@@ -15391,4 +15391,7 @@ export const TH = {
   "A strong AI that reads photos": "AI ที่แรงและอ่านรูปได้",
   "The strongest AI a phone can run": "AI ที่แรงที่สุดที่โทรศัพท์รันได้",
   "Every AI, the biggest included": "AI ทุกตัว รวมถึงตัวใหญ่ที่สุด",
+  "Zakāt in Money": "ซะกาตในเงิน",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "หน้าและการ์ดซะกาตในเงิน เปิดในประเทศที่คนส่วนใหญ่เป็นมุสลิม",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "หน้าและการ์ดซะกาตในเงิน ปิดในประเทศของคุณ เว้นแต่คุณจะเปิด",
 };

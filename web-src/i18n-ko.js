@@ -15391,4 +15391,7 @@ export const KO = {
   "A strong AI that reads photos": "사진도 읽는 강력한 AI",
   "The strongest AI a phone can run": "휴대폰에서 돌아가는 가장 강력한 AI",
   "Every AI, the biggest included": "모든 AI, 가장 큰 것까지",
+  "Zakāt in Money": "돈의 자카트",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "돈 안의 자카트 페이지와 카드. 무슬림이 다수인 나라에서는 켜져 있어요.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "돈 안의 자카트 페이지와 카드. 직접 켜지 않으면 사용자의 나라에서는 꺼져 있어요.",
 };

@@ -12,7 +12,16 @@
 > - **Waiting for Ali's picks**: wording W1–W14 https://claude.ai/artifact/9ASCvuCup1vqnfq4uGirFn (docs/mockups/user-wording.html) and
 >   docs/mockups/prices.html). **Prices DONE — Ali picked P4 + L2**: billing.js REGION_PRICES ≈ 25–35 % lower everywhere (EGP 69 / 499,
 >   SAR 19.99 / 149.99, $5.99 / 44.99, ₺119.99 / 899.99), no lifetime (LIFETIME_UNTIL = ""); the Play Console list: PLAY_PRICES.md.
->   Lessons 22–25 in LESSONS_PENDING.md.
+>   **Wording DONE — Ali picked W1A–W14A (all recommended)**: AI on this phone + Advanced fold, "Ask or tell Attune anything…", "My report ›",
+>   first run 4 steps with progress + Skip, Planner "{n} left this month", My things / Read a chat / learned hidden at 0, Passwords title +
+>   One by one / All at once, report links via dash-kit reportName, Saved steps / Helpers, ChatGPT · Claude · Gemini · Other, Labs, "Search
+>   the web: Auto / Always / Never" (tap cycles), the country filled in from the phone — 33 lines × 20 languages (tests/unit/v10919user).
+> - **Per country (Ali, 4 Dec: "customized for each country — zakat closed in non-majority-Muslim countries unless opened in settings, etc")**:
+>   web-src/faith.js decides (MUSLIM_MAJORITY, the person's switch wins); Money tabs + card follow; Settings › Your day › "Zakāt in Money";
+>   Fit's halal list is the same set. Tests: tests/unit/v10919faith + tests/e2e_v10919faith (390 + 1366). The harness keeps Zakāt on for the
+>   older tests. **Waiting**: C1 example sentences per country, C2 prayer / Ramadan switches under "Faith", C3 Hijri date on Home —
+>   https://claude.ai/artifact/RjSEhgMK6cwBcXqBdkUmTE (docs/mockups/country.html). Nigeria (≈ half Muslim) is on — said to Ali.
+>   Lessons 22–27 in LESSONS_PENDING.md.
 
 > ## START HERE (4 Dec 2026 later — v10.9.18: Ali "do what's open, I want no mistakes … then a very very thorough recheck" + zakah + a stronger model)
 > - **The recheck**: LAUNCH_RECHECK.md (how, numbers, every finding). tests/launch_recheck.py: PART=sweep (31 pages; en + ar at 8 widths,

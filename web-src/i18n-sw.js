@@ -15392,4 +15392,7 @@ export const SW = {
   "A strong AI that reads photos": "AI yenye nguvu inayosoma picha",
   "The strongest AI a phone can run": "AI yenye nguvu zaidi ambayo simu inaweza kuendesha",
   "Every AI, the biggest included": "Kila AI, hata kubwa zaidi",
+  "Zakāt in Money": "Zaka kwenye Pesa",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "Ukurasa na kadi ya zaka kwenye Pesa. Imewashwa pale ambapo wengi ni Waislamu.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "Ukurasa na kadi ya zaka kwenye Pesa. Imezimwa nchini kwako isipokuwa ukiiwasha.",
 };

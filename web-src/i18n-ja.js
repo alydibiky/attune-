@@ -15391,4 +15391,7 @@ export const JA = {
   "A strong AI that reads photos": "写真も読める強力なAI",
   "The strongest AI a phone can run": "スマホで動く最強のAI",
   "Every AI, the biggest included": "すべてのAI（最大のものも）",
+  "Zakāt in Money": "お金のザカート",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "お金のザカートのページとカード。イスラム教徒が多い国ではオン。",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "お金のザカートのページとカード。お住まいの国ではオンにしない限りオフ。",
 };

@@ -15392,4 +15392,7 @@ export const IDN = {
   "A strong AI that reads photos": "AI kuat yang bisa membaca foto",
   "The strongest AI a phone can run": "AI terkuat yang bisa dijalankan ponsel",
   "Every AI, the biggest included": "Semua AI, termasuk yang terbesar",
+  "Zakāt in Money": "Zakat di Uang",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "Halaman dan kartu zakat di Uang. Aktif di negara yang mayoritas Muslim.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "Halaman dan kartu zakat di Uang. Nonaktif di negaramu kecuali kamu menyalakannya.",
 };

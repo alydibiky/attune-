@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attune in each country</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm proof sheet for Ali — every line a customer reads that needs his call, with today's words beside the new ones.
+   IDEA: an editor's marked-up proof — the old line struck through in the phone, the new line in its place.
+   PICTURE: small phone screens of each spot, before and each option.
+   COLOUR and TYPE: Attune's own — quiet burgundy on warm white, Nunito.
+   LAYOUT: what is already fixed (no pick needed), then 14 numbered choices, each a row of option phones; sticky pick bar. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f2,#141113);--surf:light-dark(#fff,#1f1a1d);--ink:light-dark(#1c1719,#f1ecee);--mut:light-dark(#6d6367,#b3a8ad);--ln:light-dark(#e6dfe2,#352d31);--acc:light-dark(#7a1f3d,#e58aa8);--soft:light-dark(#f5e6ec,#3a2530);--ok:light-dark(#1f6b45,#7fd4a6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:130px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:23px;margin:0 0 4px;font-weight:900;text-wrap:balance}
+h3{font-size:16px;margin:0;font-weight:900}
+p{margin:0 0 10px;max-width:72ch}.mut{color:var(--mut)}
+.fixed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.fx{background:var(--surf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.fx .was{text-decoration:line-through;color:var(--mut)}.fx .now{color:var(--ok);font-weight:800}
+.q{margin-top:34px;padding-top:22px;border-top:1px solid var(--ln)}
+.q .where{font-size:14px;color:var(--mut);margin:0 0 4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:14px}
+.opt{background:var(--surf);border:2px solid var(--ln);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.opt.on{border-color:var(--acc)}.opt.now{border-style:dashed}
+.head{display:flex;gap:10px;align-items:flex-start}
+.head input{width:24px;height:24px;margin-top:2px;accent-color:var(--acc);flex:none}
+.code{font-weight:900;color:var(--acc)}.rec{font-size:12px;font-weight:800;background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.why{font-size:14px;color:var(--mut);margin:0}
+.phone{border:8px solid #1d1a1c;border-radius:28px;background:#faf8f7;color:#1c1719;padding:12px 12px 14px;width:100%;max-width:280px;margin:0 auto;font-size:13px;line-height:1.4;box-shadow:0 12px 26px -18px #0007}
+.notch{width:60px;height:5px;border-radius:9px;background:#d8d2d4;margin:-4px auto 10px}
+.pt{font-weight:900;font-size:16px;margin-bottom:6px}
+.card{background:#fff;border:1px solid #e6dfe2;border-radius:12px;padding:8px 10px;margin-top:6px}
+.card small{display:block;color:#6d6367;font-size:11.5px}
+.box{border:1.5px solid #e3dcdf;border-radius:14px;padding:9px 10px;color:#8a8085;background:#fff}
+.btn{display:inline-block;background:#7a1f3d;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;margin-top:6px}
+.chip{display:inline-block;border:1px solid #e3dcdf;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;margin:4px 4px 0 0;background:#fff}
+.lnk{color:#7a1f3d;font-weight:800}
+.hl{background:#fff3b8;border-radius:5px;padding:0 3px}
+.bad{text-decoration:line-through;color:#a23b3b}
+.bar2{height:5px;border-radius:9px;background:#eee;margin:4px 0 8px}.bar2 i{display:block;height:100%;width:50%;background:#7a1f3d;border-radius:9px}
+textarea{width:100%;min-height:58px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);font:16px Nunito,sans-serif;padding:9px;resize:vertical}
+textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--surf);border-top:1px solid var(--ln);padding:10px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .picks{flex:1;font-weight:800;font-size:14px;overflow-wrap:anywhere;max-height:84px;overflow:auto}
+.bar button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:900 15px Nunito,sans-serif;cursor:pointer}
+#fallback{display:none;width:100%;min-height:70px}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Attune in each country: your calls</h1>
+  <p><b>Done already, as you asked:</b> Zakāt is <b>off by default</b> where most people aren't Muslim (Germany, the US, the UK, India…), and <b>on</b> in Egypt, the Gulf, Jordan, Lebanon, Türkiye, Malaysia, Pakistan, Indonesia, Morocco, Algeria, Tunisia and Nigeria. A new switch in Settings, <b>Zakāt in Money</b>, turns it on or off anywhere, and your own choice always wins. The same list now also decides halal meals in Fit &amp; Food.</p>
+  <p class="mut">Things that already follow the country: currency, VAT, weekend and week start, public holidays (Hijri and Coptic included), emergency numbers, the bank and wallet names Attune reads, shops for agents, food and ride apps, and government sites. Below are three more that don't follow it yet. Tick one option each, add a note if you like, then press <b>Copy my picks</b>.</p>
+  <p class="mut">One thing to check: <b>Nigeria</b> is about half Muslim, with no clear majority. I left Zakāt <b>on</b> there so no one has to look for it. Say so in a note if you want it off.</p>
+</section>
+<section class="band" style="padding-top:0" id="qs"></section>
+<div class="bar"><div class="picks" id="picks">Nothing ticked yet</div><button id="copy">Copy my picks</button><textarea id="fallback" readonly aria-label="Your picks to copy"></textarea></div>
+<script>
+{
+const P = (h) => `<div class="phone"><div class="notch"></div>${h}</div>`;
+const Q = [
+ { id: "C1", t: "Example sentences", where: "Home's empty day, the first run, the hints", why: "Everyone sees Egyptian examples: “lunch 150, taxi 60”, “Ahmed owes me 500”, “koshari for lunch, paid 85”. In the US, 150 for lunch looks wrong.", o: [
+   ["now", "Keep (Egyptian everywhere)", P(`<div class=pt>Your day starts here</div><span class=chip>“lunch 150, taxi 60”</span><span class=chip>“Ahmed owes me 500”</span>`)],
+   ["A", "Names and amounts from the country", P(`<div class=pt>Your day starts here</div><span class=chip>“lunch 15, Uber 12”</span><span class=chip>“Mike owes me 50”</span><small class=mut style="display:block;margin-top:6px">US · Germany: “Mittagessen 12, Taxi 18”, “Jonas schuldet mir 40” · Egypt: as today</small>`), "rec"],
+   ["B", "Only the amounts change", P(`<div class=pt>Your day starts here</div><span class=chip>“lunch 15, taxi 12”</span><span class=chip>“Ahmed owes me 50”</span>`)],
+ ]},
+ { id: "C2", t: "Prayer times and Ramadan mode in Settings", where: "Settings › Your day", why: "Both are off until switched on, but the two switches show to everyone, in every country.", o: [
+   ["now", "Keep (shown everywhere)", P(`<div class=pt>Your day</div><div class=card>Prayer times on Home <b style="float:right">○</b></div><div class=card>Zakāt in Money <b style="float:right">○</b></div><div class=card>Ramadan mode <b style="float:right">○</b></div>`)],
+   ["A", "Same rule as Zakāt: grouped under “Faith” where most aren't Muslim", P(`<div class=pt>Your day</div><div class=card>Use my notifications… <b style="float:right">●</b></div><div class=card>Faith ▸<small>Prayer times · Ramadan · Zakāt</small></div><small class=mut>(Egypt, the Gulf…: the three switches show as today)</small>`), "rec"],
+   ["B", "Hide them where most aren't Muslim", P(`<div class=pt>Your day</div><div class=card>Use my notifications… <b style="float:right">●</b></div><small class=mut>(reachable by asking: “turn on prayer times”)</small>`)],
+ ]},
+ { id: "C3", t: "The Hijri date on Home", where: "Home, under “Good morning”", why: "Attune knows the Hijri date (it uses it for holidays and Zakāt) but never shows it.", o: [
+   ["now", "Keep (not shown)", P(`<small class=mut>Friday, December 4</small><div class=pt>Good morning</div>`)],
+   ["A", "Shown where most people are Muslim", P(`<small class=mut>Friday, December 4 · 13 Jumada II 1448</small><div class=pt>Good morning</div><small class=mut>(Germany, the US…: not shown, a switch turns it on)</small>`), "rec"],
+   ["B", "A switch, off everywhere", P(`<small class=mut>Friday, December 4</small><div class=pt>Good morning</div><small class=mut>(Settings › Show the Hijri date)</small>`)],
+ ]},
+];
+let st = { ticks: {}, notes: {} };
+try { st = JSON.parse(localStorage.getItem("attune-country-picks") || "null") || st; } catch (e) {}
+const save = () => { try { localStorage.setItem("attune-country-picks", JSON.stringify(st)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const code = (q, k) => q.id + (k === "now" ? "-keep" : k);
+const draw = () => {
+  document.getElementById("qs").innerHTML = Q.map((q, i) => `<div class="q"><p class="where">${i + 1} of ${Q.length} · ${esc(q.where)}</p><h2>${esc(q.t)}</h2><p class="mut">${esc(q.why)}</p>
+    <div class="opts">${q.o.map(([k, label, ph, rec]) => { const c = code(q, k); return `<div class="opt ${st.ticks[c] ? "on" : ""} ${k === "now" ? "now" : ""}">
+      <label class="head"><input type="checkbox" data-id="${c}" data-q="${q.id}" ${st.ticks[c] ? "checked" : ""}><span><span class="code">${c}</span> ${esc(label)} ${k === "now" ? '<span class="rec" style="background:transparent;border:1px dashed var(--ln);color:var(--mut)">today</span>' : rec ? '<span class="rec">recommended</span>' : ""}</span></label>
+      ${ph}<textarea data-note="${c}" placeholder="Your note on this option" aria-label="Your note on ${c}">${esc(st.notes[c] || "")}</textarea></div>`; }).join("")}</div></div>`).join("");
+  bar();
+};
+const bar = () => {
+  const out = [];
+  for (const q of Q) for (const [k] of q.o) { const c = code(q, k), n = (st.notes[c] || "").trim(); if (st.ticks[c] || n) out.push(c + (st.ticks[c] ? "" : " (note only)") + (n ? " — " + n : "")); }
+  const text = out.join("\n"); document.getElementById("picks").textContent = out.length ? out.join(" · ") : "Nothing ticked yet"; return text;
+};
+document.addEventListener("change", (e) => {
+  const id = e.target.dataset.id; if (!id) return;
+  st.ticks[id] = e.target.checked;
+  if (e.target.checked) { const q = Q.find((x) => x.id === e.target.dataset.q); q.o.forEach(([k]) => { const c = code(q, k); if (c !== id) st.ticks[c] = false; }); }
+  save(); draw();
+});
+document.addEventListener("input", (e) => { const id = e.target.dataset.note; if (!id) return; st.notes[id] = e.target.value; save(); bar(); });
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = bar() || "(nothing picked)", b = document.getElementById("copy"), f = document.getElementById("fallback");
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy my picks"), 1500); }
+  catch (err) { f.style.display = "block"; f.value = text; f.focus(); f.select(); b.textContent = "Select and copy the text"; }
+});
+draw();
+}
+</script>
+</body>
+</html>

@@ -15392,4 +15392,7 @@ export const UR = {
   "A strong AI that reads photos": "تصویریں پڑھنے والا طاقتور AI",
   "The strongest AI a phone can run": "فون پر چلنے والا سب سے طاقتور AI",
   "Every AI, the biggest included": "ہر AI، سب سے بڑا بھی",
+  "Zakāt in Money": "پیسوں میں زکوٰۃ",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "پیسوں میں زکوٰۃ کا صفحہ اور کارڈ۔ جہاں زیادہ تر لوگ مسلمان ہیں وہاں آن۔",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "پیسوں میں زکوٰۃ کا صفحہ اور کارڈ۔ آپ کے ملک میں بند، جب تک آپ آن نہ کریں۔",
 };

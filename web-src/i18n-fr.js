@@ -15392,4 +15392,7 @@ export const FR = {
   "A strong AI that reads photos": "Une IA puissante qui lit les photos",
   "The strongest AI a phone can run": "L'IA la plus puissante qu'un téléphone peut faire tourner",
   "Every AI, the biggest included": "Toutes les IA, même la plus grande",
+  "Zakāt in Money": "Zakāt dans Argent",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "La page et la carte Zakāt dans Argent. Activées là où la plupart des gens sont musulmans.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "La page et la carte Zakāt dans Argent. Désactivées dans ton pays sauf si tu les actives.",
 };

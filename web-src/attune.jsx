@@ -6281,8 +6281,9 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
     const on = (e) => { if (e && e.key && e.oldValue === e.newValue) return; if (e && e.key === "ledger.v3" && e.newValue === ledgerSeen.current) return;
       if (!e || !e.key || /ledger\.v3|attune:life|attune:guardian/.test(e.key)) later(() => setVer((x) => x + 1)); };
     const vis = () => { if (document.visibilityState === "visible") setVer((x) => x + 1); };
-    window.addEventListener("storage", on); document.addEventListener("visibilitychange", vis);
-    return () => { window.removeEventListener("storage", on); document.removeEventListener("visibilitychange", vis); };
+    const faith = () => setVer((x) => x + 1);   // v10.9.19: Settings › Zakāt switched → the Money tabs and card follow at once
+    window.addEventListener("storage", on); document.addEventListener("visibilitychange", vis); window.addEventListener("attune-faith", faith);
+    return () => { window.removeEventListener("storage", on); document.removeEventListener("visibilitychange", vis); window.removeEventListener("attune-faith", faith); };
   }, []);
   const arUI = getLang() === "ar";
   const allRep = React.useMemo(() => moneyReport(loadLedger(), { ar: arUI }), [ver, view, arUI, fresh]);

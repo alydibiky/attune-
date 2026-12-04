@@ -4,6 +4,7 @@
    Money Report: where the money went (donut), the weeks against the target, six months of money in and out, Zakāt as Yusr
    calculated it, and the month's ledger with Excel / PDF export. Phone and computer. Every number is code (money-report.js);
    the ledger itself (Yusr) stays one tap away. The screens are driven by MoneyTab (attune.jsx), which keeps Yusr connected.  */
+import { faithOn } from "./faith.js";   // v10.9.19 per country
 import React, { useState } from "react";
 import { Camera, Mic, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, ChevronDown, X, FileDown, FileText, Upload, BookOpen, ShieldCheck, Loader2, Sparkles } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
@@ -289,6 +290,7 @@ function Cashflow({ rep, wide }) {
 }
 
 function ZakatCard({ zak, cur, openZakat }) {
+  if (!faithOn("zakat")) return null;   // v10.9.19 (Ali): Zakāt is off where most people are not Muslim, unless switched on in Settings
   return (
     <button className={U.cardPad + " w-full text-start hover:border-[var(--c-acc)]"} onClick={openZakat} data-testid="money-zakat">
       <div className="flex items-center justify-between gap-2 mb-2">

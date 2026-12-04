@@ -15391,4 +15391,7 @@ export const VI = {
   "A strong AI that reads photos": "AI mạnh, đọc được ảnh",
   "The strongest AI a phone can run": "AI mạnh nhất một chiếc điện thoại chạy được",
   "Every AI, the biggest included": "Mọi AI, kể cả lớn nhất",
+  "Zakāt in Money": "Zakat trong Tiền",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "Trang và thẻ zakat trong Tiền. Bật ở nơi phần lớn người dân theo đạo Hồi.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "Trang và thẻ zakat trong Tiền. Tắt ở nước bạn trừ khi bạn bật lên.",
 };

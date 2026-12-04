@@ -159,6 +159,7 @@ const F = [
   ["water", "Water", "مية|مياه|ماء", 0, 0, 0, 0, 0, { glass: 250, cup: 250, bottle: 500 }, "drinks"],
 ];
 import { tr } from "./i18n.js";
+import { MUSLIM_MAJORITY } from "./faith.js";
 import { MORE_FOODS, MORE_RECIPES } from "./fit-foods.js";
 import { EXTRA_RECIPES } from "./fit-recipes2.js";
 import * as CZ from "./fit-cuisines.js";
@@ -737,7 +738,7 @@ const SLOT_TAG = { breakfast: "breakfast", lunch: "lunch", dinner: "dinner", sna
  * (25/35/30/10 %), the recipe that fits the diet, portions scaled in quarters (0.5–2×).
  * seed changes the picks (day of the year → a different day each day). → { meals: {slot: {recipe, x, kcal, p, c, f}}, total }
  */
-const MUSLIM_CC = new Set(["eg", "sa", "ae", "kw", "qa", "bh", "om", "jo", "ps", "iq", "sy", "ye", "ly", "tn", "dz", "ma", "sd", "tr", "pk", "id", "my", "bd", "ir", "af", "lb", "mr", "so", "sn", "ml", "ne", "az", "uz", "kz", "tj", "kg", "tm"]);
+const MUSLIM_CC = MUSLIM_MAJORITY;   // v10.9.19: one list for the whole app (faith.js) — Zakāt and halal meals decide from the same place
 export function mealPlan(tg, { diet = "balanced", seed = 0, avoid = [], country = CZ.getCountry() } = {}) {
   if (!tg) return null;
   // v8.6: the plan never proposes pork in a Muslim-majority country (it can still be searched and logged)

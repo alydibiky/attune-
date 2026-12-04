@@ -10,6 +10,7 @@ import * as U from "./ui-kit.jsx";
 import * as Y from "./yourday.js";
 import { dayFromNotes, reminderFromAsk, kindOf } from "./daynotes.js";
 import { loadDayset, saveDayset } from "./dayset.js";
+import { faithOn, setFaith, faithDefault } from "./faith.js";   // v10.9.19 per country
 import { loadAgents } from "./agents.js";
 import * as NT from "./noteteach.js";
 import { labelOf, hiddenBy } from "./notelabels.js";   // v9.9.11
@@ -143,6 +144,7 @@ export function DaySettings() {
   const [ds, set] = useDayset();
   const [city, setCity] = useState(prayerCity());
   const [showApps, setShowApps] = useState(false);
+  const [zak, setZak] = useState(() => faithOn("zakat"));
   const putCity = (c) => { setCity(c); try { localStorage.setItem(PRAYER_KEY, JSON.stringify({ ...readJson(PRAYER_KEY, {}), city: c })); } catch (e) {} set({}); };
   const apps = useMemo(() => { const n = N(); let notes = []; try { notes = n && n.recallNotes ? JSON.parse(recallRaw(n) || "[]") : []; } catch (e) {}
     const m = new Map(); for (const x of notes) if (x && x.pkg && !m.has(x.pkg)) m.set(x.pkg, { pkg: x.pkg, app: x.app || x.pkg, kind: kindOf(x.pkg, x.app) }); return [...m.values()].sort((a, b) => a.app.localeCompare(b.app)); }, [showApps]);
@@ -152,6 +154,7 @@ export function DaySettings() {
     <Switch on={ds.prayers} onChange={(v) => set({ prayers: v })} label={tr("Prayer times on Home")} sub={tr("The five prayers for your city, and a day planned around them. Off unless you want it.")} testid="set-prayers" />
     {ds.prayers ? <label className="flex items-center gap-2 ps-1 pb-2 text-[13px] font-bold"><span className="c-sub">{tr("City")}</span>
       <select value={city} onChange={(e) => putCity(e.target.value)} className={U.inp + " !w-auto !min-h-[40px] !h-10 text-[13px]"} data-testid="set-prayer-city">{Object.entries(CITIES).map(([k, v]) => <option key={k} value={k}>{tr(v.en)}</option>)}</select></label> : null}
+    <Switch on={zak} onChange={(v) => { setFaith("zakat", v); setZak(v); }} label={tr("Zakāt in Money")} sub={faithDefault("zakat") ? tr("The Zakāt page and card in Money. On where most people are Muslim.") : tr("The Zakāt page and card in Money. Off in your country unless you turn it on.")} testid="set-zakat" />
     <Switch on={ds.ramadan} onChange={(v) => set({ ramadan: v })} label={tr("Ramadan mode")} sub={tr("Only during Ramadan: the countdown to iftar on Home and a day planned around the fast.")} testid="set-ramadan" />
     <Switch on={ds.notes} onChange={(v) => set({ notes: v })} label={tr("Use my notifications to plan my day")} sub={tr("Who wrote, what someone asked for at a time, what arrives today — read on this phone only.")} testid="set-notes" />
     {ds.notes ? <div className="ps-1 pb-2 space-y-1.5">

@@ -15392,4 +15392,7 @@ export const TRK = {
   "A strong AI that reads photos": "Fotoğraf okuyan güçlü bir yapay zekâ",
   "The strongest AI a phone can run": "Bir telefonun çalıştırabildiği en güçlü yapay zekâ",
   "Every AI, the biggest included": "Her yapay zekâ, en büyüğü dahil",
+  "Zakāt in Money": "Parada zekât",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "Paradaki zekât sayfası ve kartı. Halkın çoğu Müslüman olan yerlerde açık.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "Paradaki zekât sayfası ve kartı. Sen açmadıkça ülkende kapalı.",
 };

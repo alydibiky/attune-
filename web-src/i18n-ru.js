@@ -15391,4 +15391,7 @@ export const RU = {
   "A strong AI that reads photos": "Мощный ИИ, который читает фото",
   "The strongest AI a phone can run": "Самый мощный ИИ для телефона",
   "Every AI, the biggest included": "Любой ИИ, даже самый большой",
+  "Zakāt in Money": "Закят в «Деньгах»",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "Страница и карточка закята в «Деньгах». Включены там, где большинство — мусульмане.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "Страница и карточка закята в «Деньгах». В вашей стране выключены, пока вы их не включите.",
 };

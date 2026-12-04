@@ -15392,4 +15392,7 @@ export const HI = {
   "A strong AI that reads photos": "फ़ोटो पढ़ने वाला मज़बूत AI",
   "The strongest AI a phone can run": "फ़ोन पर चलने वाला सबसे मज़बूत AI",
   "Every AI, the biggest included": "हर AI, सबसे बड़ा भी",
+  "Zakāt in Money": "पैसे में ज़कात",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "पैसे में ज़कात का पेज और कार्ड। जहाँ ज़्यादातर लोग मुसलमान हैं वहाँ चालू।",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "पैसे में ज़कात का पेज और कार्ड। आपके देश में बंद, जब तक आप चालू न करें।",
 };

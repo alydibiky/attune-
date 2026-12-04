@@ -15391,4 +15391,7 @@ export const BN = {
   "A strong AI that reads photos": "ছবি পড়তে পারে এমন শক্তিশালী AI",
   "The strongest AI a phone can run": "ফোনে চলা সবচেয়ে শক্তিশালী AI",
   "Every AI, the biggest included": "সব AI, সবচেয়ে বড়টিও",
+  "Zakāt in Money": "টাকায় যাকাত",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "টাকার ভেতরে যাকাতের পাতা ও কার্ড। যেখানে বেশিরভাগ মানুষ মুসলিম সেখানে চালু।",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "টাকার ভেতরে যাকাতের পাতা ও কার্ড। আপনার দেশে বন্ধ, যদি না আপনি চালু করেন।",
 };

@@ -132,6 +132,9 @@ def new_page(br, env, errors, native=True, extra_init=None, release=False, deskt
     # it comes back for them only (attune:legacy-nav); legacy_nav=False = exactly what people see (tests/e2e_v734sidebar.py)
     if legacy_nav: ctx.add_init_script("try{localStorage.setItem('attune:legacy-nav','1')}catch(e){}")
     ctx.add_init_script("try{localStorage.setItem('attune:onboarded','1')}catch(e){}")
+    # v10.9.19 (Ali): Zakāt follows the country (off where most people are not Muslim); the test browser has no country, so the older
+    # tests — written with Zakāt in Money — keep it switched on unless they set it themselves (tests/e2e_v10919faith.py checks the default)
+    ctx.add_init_script("try{if(localStorage.getItem('attune:faith:zakat')===null&&localStorage.getItem('attune:test:faith-default')!=='1')localStorage.setItem('attune:faith:zakat','1')}catch(e){}")
     # v9.6: the Agents page opens on the board (Ali picked A3 + A4); the older tests read the cards in the list view — a test of the
     # board sets 'board' itself
     ctx.add_init_script("try{if(localStorage.getItem('attune:agents:view2')===null)localStorage.setItem('attune:agents:view2','list')}catch(e){}")

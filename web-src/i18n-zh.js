@@ -15391,4 +15391,7 @@ export const ZH = {
   "A strong AI that reads photos": "能读照片的强大 AI",
   "The strongest AI a phone can run": "手机能运行的最强 AI",
   "Every AI, the biggest included": "所有 AI，包括最大的",
+  "Zakāt in Money": "「钱」里的天课",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "「钱」里的天课页面和卡片。在多数人是穆斯林的国家默认开启。",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "「钱」里的天课页面和卡片。在你的国家默认关闭，除非你打开。",
 };

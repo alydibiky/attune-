@@ -12613,4 +12613,7 @@ export const AR = {
   "A strong AI that reads photos": "ذكاء اصطناعي قوي بيقرا الصور",
   "The strongest AI a phone can run": "أقوى ذكاء اصطناعي يشتغل على موبايل",
   "Every AI, the biggest included": "كل أنواع الذكاء الاصطناعي، حتى الأكبر",
+  "Zakāt in Money": "الزكاة في الفلوس",
+  "The Zakāt page and card in Money. On where most people are Muslim.": "صفحة وكارت الزكاة في الفلوس. شغّالة في البلاد اللي أغلبها مسلمين.",
+  "The Zakāt page and card in Money. Off in your country unless you turn it on.": "صفحة وكارت الزكاة في الفلوس. مقفولة في بلدك إلا لو شغّلتها.",
 };

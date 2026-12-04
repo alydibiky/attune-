@@ -6,6 +6,7 @@ import { photoOk, askRetake } from "./photogate.js";
 import React, { useState, useMemo } from "react";
 import { House as HomeIc, Wallet, Plus, RefreshCw as Repeat, Moon, X, ChevronRight, ArrowLeft, Target, TrendingUp, FileText, Zap, BookOpen, SlidersHorizontal as Settings, Download, Check, Users } from "lucide-react";
 import { tr, getLang } from "./i18n.js";
+import { faithOn } from "./faith.js";   // v10.9.19 per country: Zakāt by the person's country / their own switch
 import { KINDS as ZC_KINDS, ANIMALS } from "./zakatcalc.js";
 import { sharePdf } from "./share-pdf.js";
 import { fmt } from "./money-calm.js";
@@ -58,6 +59,10 @@ export const PANES = [["home", "Home", HomeIc], ["trends", "Trends", TrendingUp]
 /** v8.0 (Ali: Yusr's "Tabs to show" did nothing): the bar follows Money → Ledger settings → Tabs to show — its order, and a tab
  *  switched off is left out. Home always comes first. L = the ledger (ledger.v3). */
 export function panesFor(L) {
+  const z = faithOn("zakat"), out = panesFor0(L);
+  return z ? out : out.filter((p) => p[0] !== "zakat");   // v10.9.19 (Ali): no Zakāt tab where it is off (a non-Muslim-majority country, or switched off)
+}
+function panesFor0(L) {
   const ui = (L && L.ui) || {}, by = Object.fromEntries(PANES.map((p) => [p[0], p]));
   if (!ui.tabsSet) return PANES;   // never changed there: the bar Ali picked (a new ledger starts with some tabs off)
   const order = [...(Array.isArray(ui.tabOrder) ? ui.tabOrder : []).filter((k) => by[k] && k !== "home"), ...PANES.map((p) => p[0]).filter((k) => k !== "home")];
