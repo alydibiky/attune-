@@ -339,10 +339,10 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
       </div><div className={groups.length || gold.items.length || car.log.length ? RIGHT : "min-w-0"}>
       {groups.map(([g, items]) => (
         <div key={g} className="space-y-2"><span className={U.label}>{tr(g)}</span>
-          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>{(g === "People" ? byPerson(items) : items.map((c) => [c])).map((list) => (list.length > 1
+          <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>{(g === "People" ? byPerson(items) : items.map((c) => [c])).map((list) => (list.length > 1
             ? <PersonCard key={list[0].id} list={list} onWho={setWho} />
             : <Item key={list[0].id} c={list[0]} onTick={tick} onRemove={remove} onPay={pay} onWho={setWho} onPayer={() => setData(loadLife())} />))}</div></div>))}
-      {gold.items.length || car.log.length ? <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))" }}>
+      {gold.items.length || car.log.length ? <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 320px), 1fr))" }}>
         {gold.items.length ? <GoldCard data={gold} put={putGold} flash={flash} /> : null}
         {car.log.length ? <CarCard car={car} put={putCar} /> : null}</div> : null}
       {!groups.length && !gold.items.length && !car.log.length ? <DeskEmpty icon={Users} title={tr("Your people and plans appear here")} testid="life-desk-empty" /> : null}
