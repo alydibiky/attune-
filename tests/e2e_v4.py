@@ -171,7 +171,7 @@ with sync_playwright() as pw:
     check(nav.locator("button").count() == 6, "bottom bar has 6 places (v5.17: Memory added)")
 
     # install a model via Engine chip
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     rec = page.locator("text=Recommended for this device").locator("xpath=..")
     rec.get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)

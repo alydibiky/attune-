@@ -15,7 +15,8 @@ import * as U from "./ui-kit.jsx";
 export const WRITING_KEY = "attune:writing:v1";
 export const TABS = [["improve", "Improve", Wand2], ["shorten", "Shorten", Scissors], ["humanize", "Humanize", PenLine], ["copilot", "Copilot", MessageSquare], ["recipes", "Recipes", BookOpen]];
 /** The AIs shown first (the rest are under "More…"). */
-export const MAIN_AIS = ["claude", "chatgpt", "gemini", "grok", "deepseek", "qwen", "mistral", "kimi", "copilot", "perplexity"];
+// v10.9.19 W11A (Ali's pick): a short list — ChatGPT · Claude · Gemini, and every other AI under "Other"
+export const MAIN_AIS = ["chatgpt", "claude", "gemini"];
 export const TONES = [["natural", "Natural"], ["warmer", "Warmer"], ["firmer", "Firmer"], ["formal", "More formal"], ["casual", "Casual"]];
 export const words = (t) => (String(t || "").trim().match(/\S+/g) || []).length;
 const load = () => { try { const v = JSON.parse(localStorage.getItem(WRITING_KEY) || "null"); return v && Array.isArray(v.versions) ? v : { text: "", versions: [], tab: "improve", target: "chatgpt" }; } catch (e) { return { text: "", versions: [], tab: "improve", target: "chatgpt" }; } };
@@ -57,8 +58,8 @@ export function WritingStudio({ engine = {}, targets = [], flash }) {
   const goStyle = { background: "var(--c-acc)", color: "var(--c-on-acc, #fff)" };
   const forRow = <div className="flex flex-wrap items-center gap-1.5" data-testid="writing-for"><span className={"text-[12px] font-extrabold uppercase tracking-[0.06em] me-1 " + U.muted}>{tr("For")}</span>
     {MAIN_AIS.filter((k) => targets.some(([x]) => x === k)).map((k) => <button key={k} onClick={() => put({ ...st, target: k })} className={chip(target === k)} data-testid={"writing-for-" + k}>{label(k)}</button>)}
-    {more.length ? <select value={more.some(([k]) => k === target) ? target : ""} onChange={(e) => e.target.value && put({ ...st, target: e.target.value })} className={chip(more.some(([k]) => k === target)) + " pe-2"} aria-label={tr("More…")} data-testid="writing-for-more">
-      <option value="">{tr("More…")}</option>{more.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : null}</div>;
+    {more.length ? <select value={more.some(([k]) => k === target) ? target : ""} onChange={(e) => e.target.value && put({ ...st, target: e.target.value })} className={chip(more.some(([k]) => k === target)) + " pe-2"} aria-label={tr("Other")} data-testid="writing-for-more">
+      <option value="">{tr("Other")}</option>{more.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : null}</div>;
   const box = <textarea value={text} onChange={(e) => put({ ...st, text: e.target.value })} dir="auto" rows={7} placeholder={tab === "copilot" ? tr("What do you want to do next with that AI?") : tr("Your text — a prompt, an email, a message, a paragraph…")}
     className={U.area + " min-h-[150px]"} data-testid="writing-text" />;
   const versions = [...st.versions].reverse();

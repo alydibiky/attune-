@@ -207,7 +207,7 @@ def fake(o):
 def sec_actions(br):
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     page.evaluate("window.__attuneBack()"); page.wait_for_timeout(200)
@@ -321,7 +321,7 @@ def sec_actions(br):
 def sec_speed(br):
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     sp = page.locator("[data-testid=speed-panel]")
@@ -446,7 +446,7 @@ def sec_crane(br):
 def sec_fast(br):
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     page.evaluate("window.__attuneBack()")
@@ -513,7 +513,7 @@ def sec_fastengine(br):
     """v5.7: the fast engine (LiteRT-LM, Gemma 4 on the GPU) — recommended first, one tap from Speed."""
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     rec = page.locator("text=Recommended for this device").locator("xpath=..")
     name = rec.locator("p.text-base").inner_text()
     check(name == "Blaze · ⚡ fast engine", "the Android app recommends the fast engine first: " + name)

@@ -18,7 +18,7 @@ with sync_playwright() as p:
     page.click("[data-testid=lib-add-paste] >> visible=true"); page.fill("[data-testid=lib-paste-title] >> visible=true", "The Crane Keeper"); page.fill("[data-testid=lib-paste-text] >> visible=true", BOOK)
     page.click("[data-testid=lib-paste-save] >> visible=true"); page.wait_for_selector("[data-testid=lib-item] >> visible=true", timeout=5000)
     check("3 chapters" in page.inner_text("[data-testid=lib-item] >> visible=true"), "remembered with its 3 chapters")
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     page.evaluate("window.__attuneBack()"); page.wait_for_timeout(250)

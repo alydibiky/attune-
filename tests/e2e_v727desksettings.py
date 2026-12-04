@@ -9,7 +9,7 @@ with sync_playwright() as p:
     page.goto(env.url); page.wait_for_selector("[data-testid=side]", timeout=15000)
     page.click("[data-testid=side-settings]"); page.wait_for_selector("[data-testid=desk-settings]")
     t = page.locator("[data-testid=desk-settings]").inner_text()
-    check("appearance" in t.lower() and "Engine & privacy" in t and "Backup" in t and page.locator("[data-testid=desk-settings] [data-testid=more-group]").count() == 0, "computer: Settings is a settings window (appearance, engine, profile, plan, backup) — no tool list")
+    check("appearance" in t.lower() and "AI on this phone" in t and "Backup" in t and page.locator("[data-testid=desk-settings] [data-testid=more-group]").count() == 0, "computer: Settings is a settings window (appearance, engine, profile, plan, backup) — no tool list")
     pass
     page.click("[data-testid=desk-settings-close]")
     # (v9.1: 'Plans over Fit & Food' is archived with Fit — archive/fit/tests/mixed/e2e_v727desksettings.py)

@@ -48,5 +48,5 @@ ok(ask("which accounts use my outlook email?") === "list:Microsoft,Xbox", "Home 
 ok(ask("باسورد ديسكورد") !== "null" || ask("باسورد discord") === "account:discord account", "Home chat in Arabic: «باسورد discord»");
 ok(ask("remind me to change my netflix password tomorrow") === "null" && ask("my wifi password is 1234") === "null", "an order that mentions a password is not a lookup (a reminder / saving stays an order)");
 ok(ask("pin this note") === "null" && ask("what time is it") === "null", "\"pin this\" and other questions are not about passwords");
-const lines = ["Passwords", "All together", "▸ Toggles", "Paste a page", "Import file", "Saved {n} accounts — each password locked", "Never in sync or any AI — only in your locked backup. Each password opens with your fingerprint."];
+const lines = ["Passwords", "All at once", "One by one", "Paste a page", "Import file", "Saved {n} accounts — each password locked", "Never in sync or any AI — only in your locked backup. Each password opens with your fingerprint."];
 for (const l of "ar arb es fr de pt it ru tr id hi ur fa bn sw th vi zh ja ko".split(" ")) { const d = (await import("fs")).readFileSync(new URL("../../web-src/i18n-" + l + ".js", import.meta.url), "utf8"); ok(lines.every((x) => d.includes(JSON.stringify(x) + ":")), "the Passwords lines are in " + l); }

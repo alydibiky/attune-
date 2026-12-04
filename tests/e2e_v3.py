@@ -167,7 +167,7 @@ with sync_playwright() as pw:
     check(page.locator("nav button:has-text('Cycle')").count() == 0, "Cycle is kept off the bottom bar (it lives in More)")
 
     # 2. engine: speed-first recommendation
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.wait_for_selector("text=Engine on this phone", timeout=5000)
     rec = page.locator("text=Recommended for this device").locator("xpath=..")
     rec_name = rec.locator("p.text-base").inner_text()

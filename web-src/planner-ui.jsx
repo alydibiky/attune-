@@ -163,10 +163,12 @@ function NetCard({ plan, ledger, cur, settled, undo }) {
   return <div className={U.cardPad + " space-y-2.5"} data-testid="planner-split">
     <Row l={tr("Income")} v={income} c="var(--c-pos)" w={income} />
     <Row l={tr("Expenses")} v={-expenses} c="var(--c-neg)" w={expenses} />
-    <Row l={tr("Net")} v={net} c="var(--c-acc)" w={Math.abs(net)} b />
-    <p className="m-0 text-[13px] font-bold rounded-[12px] bg-[var(--c-soft)] px-3 py-2" data-testid="planner-net-goes">{net > 0
-      ? tr("Net {n} → goals {g} · free {f}", { n: fmt(net), g: fmt(toGoals), f: fmt(Math.max(0, net - toGoals)) })
-      : tr("No net yet this month — the goals wait for the month's end.")}</p>
+    <Row l={tr("Left")} v={net} c="var(--c-acc)" w={Math.abs(net)} b />
+    {/* v10.9.19 W6A (Ali's pick): three plain numbers, not "Net 15,595 → goals 0 · free 15,595" */}
+    <div className="m-0 text-[13px] rounded-[12px] bg-[var(--c-soft)] px-3 py-2" data-testid="planner-net-goes">{net > 0
+      ? <><b className="block text-[14px]">{tr("{n} left this month", { n: fmt(net) })}</b>
+          <span className={U.muted}>{tr("For goals: {g} · Free to spend: {f}", { g: fmt(toGoals), f: fmt(Math.max(0, net - toGoals)) })}</span></>
+      : <b>{tr("Nothing left over yet this month — your goals wait for the month's end.")}</b>}</div>
     {settled ? <div className="flex items-center gap-2 text-[12.5px]" data-testid="planner-settled">
       <span className="flex-1 min-w-0" dir="auto">{settled.short > 0
         ? tr("{m}: {p} went to your goals, {s} short — spread over the months left.", { m: new Date(settled.month + "-15").toLocaleDateString(dateLocale(), { month: "long" }), p: fmt(settled.put), s: fmt(settled.short) })

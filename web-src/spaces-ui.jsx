@@ -251,7 +251,7 @@ export function ProjectsPage({ startChat, openChat, openArtifact, openPage, flas
   );
 
   if (cur && sub) {
-    const head = { tasks: "Tasks", files: "Files", saved: "Saved", repeats: "Repeats", answers: "Answers as", chats: "Earlier chats" }[sub];
+    const head = { tasks: "Tasks", files: "Files", saved: "Saved", repeats: "Saved steps", answers: "Helper", chats: "Earlier chats" }[sub];
     const mine = artifactsFor(cur.id, arts);
     return (
       <div className="calm att-in space-y-3 lg:max-w-3xl" data-testid={"project-sub-" + sub}>
@@ -400,8 +400,8 @@ export function ProjectsPage({ startChat, openChat, openArtifact, openPage, flas
       ["tasks", "Tasks", tp.of ? tr("{a} of {b} done", { a: tp.done, b: tp.of }) : tr("None yet")],
       ["files", "Files", nFiles ? String(nFiles) : tr("None yet")],
       ["saved", "Saved", nSaved ? String(nSaved) : tr("None yet")],
-      ["repeats", "Repeats", due ? tr("{n} due", { n: due }) : nRep ? String(nRep) : tr("None yet"), !!due],
-      ["answers", "Answers as", asst ? asst.emoji + " " + tr(asst.name) : tr("Just Attune")],
+      ["repeats", "Saved steps", due ? tr("{n} due", { n: due }) : nRep ? String(nRep) : tr("None yet"), !!due],
+      ["answers", "Helper", asst ? asst.emoji + " " + tr(asst.name) : tr("Just Attune")],
     ].filter((r) => !phone || r[0] === "tasks");
     const [bEdit, setBEdit] = [budgetEdit, setBudgetEdit];
     const sec = "text-[11.5px] font-extrabold tracking-[0.06em] uppercase text-[var(--c-mut)] m-0";
@@ -467,7 +467,7 @@ export function ProjectsPage({ startChat, openChat, openArtifact, openPage, flas
   if (wideD1 && list.length) return split(null);   // v10.2 D1: the first project opens on the right
 
   // v9.2 (Ali picked 6 = A + B): the list is never empty — your works with their progress, starters that make one in one tap, and
-  // your assistants and skills one tap away (they work inside a project: "Answers as" and "Repeats")
+  // your assistants and skills one tap away (they work inside a project: "Helper" and "Saved steps" — v10.9.19 W10A)
   const nAssist = assistants.filter((a) => !isBuiltinAssistant(a.id)).length || assistants.length, nSkills = loadUserSkills().length;
   const startFrom = (st) => { const p = save({ emoji: st.emoji, name: tr(st.name), instructions: tr(st.instructions), knowledge: [], due: "", tasks: st.tasks.map((t) => ({ text: tr(t), col: "todo" })) }); if (p) { setOpenId(p.id); flash && flash(tr("Project started — its first tasks are on its board")); } };
   return (
@@ -494,7 +494,7 @@ export function ProjectsPage({ startChat, openChat, openArtifact, openPage, flas
         </div>
       </div>
       {openPage ? <div className={card + " p-1.5"} data-testid="project-helpers">
-        {[["assistants", "🧑‍🏫", "Your assistants", nAssist, "They answer inside a project — “Answers as”"], ["skills", "🔁", "Your skills", nSkills, "Your own recipes — a project runs them as “Repeats”"]].map(([id, em, l, n, sub], i) =>
+        {[["assistants", "🧑‍🏫", "Helpers", nAssist, "Attune answers in a set way, e.g. as your tutor"], ["skills", "🔁", "Saved steps", nSkills, "Things Attune can do again for you"]]   /* v10.9.19 W10A (Ali's pick) */.map(([id, em, l, n, sub], i) =>
           <button key={id} onClick={() => openPage(id)} className={"w-full min-h-[56px] flex items-center gap-3 px-3 rounded-[12px] text-start hover:bg-[var(--c-surf-2)] " + (i ? "border-t border-[var(--c-ln)]" : "")} data-testid={"project-open-" + id}>
             <span className="text-[20px] w-8 text-center">{em}</span>
             <span className="flex-1 min-w-0"><b className="block text-[14.5px] text-[var(--c-ink)]">{tr(l)} · <span className="tabular-nums">{n}</span></b><span className="block text-[12px] text-[var(--c-mut)] leading-snug">{tr(sub)}</span></span>

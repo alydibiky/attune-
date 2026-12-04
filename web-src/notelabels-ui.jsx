@@ -161,6 +161,7 @@ export function LearnedList({ flash }) {
 export function LearnedButton({ flash }) {
   const [open, setOpen] = useState(false);
   let n = 0; try { n = NL.learned(NT.loadTeach(), loadDir()).length; } catch (e) {}
+  if (!n && !open) return null;   // v10.9.19 W7A (Ali's pick): shown once Attune has learned something — never "What Attune learned (0)"
   return <>
     <button onClick={() => setOpen(true)} className="min-h-[34px] px-3 rounded-full border border-[var(--c-ln)] bg-[var(--c-surf)] text-[12px] font-bold text-[var(--c-ink)] inline-flex items-center gap-1.5" data-testid="learned-open"><GraduationCap size={13} />{tr("What Attune learned ({n})", { n })}</button>
     {open ? <div className="fixed inset-0 z-[80] bg-black/60 flex items-end" onClick={() => setOpen(false)}>

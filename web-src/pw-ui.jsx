@@ -70,7 +70,7 @@ export function PasswordsPage({ native, flash, wide }) {
     <div className="flex items-center gap-2"><h2 className={U.pageH1 + " flex items-center gap-2 flex-1 min-w-0"}><KeyRound size={20} className="text-[var(--c-acc)] shrink-0" /><span className="truncate">{tr("Passwords")}</span></h2>
       <span className="text-[13px] c-sub tabular-nums" data-testid="pw-count">{data.items.length}</span></div>
     <p className="m-0 text-[12.5px] c-sub" dir="auto">{tr("Synced to your other devices and kept in your backup — always locked, never sent to any AI. Each password opens with your fingerprint.")}</p>
-    <div className="flex gap-1.5" role="tablist" data-testid="pw-views">{[["toggles", tr("▸ Toggles")], ["all", tr("All together")]].map(([v, l]) =>
+    <div className="flex gap-1.5" role="tablist" data-testid="pw-views">{[["toggles", tr("One by one")], ["all", tr("All at once")]]   /* v10.9.19 W8A (Ali's pick) */.map(([v, l]) =>
       <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} className={"flex-1 h-10 rounded-full text-[13px] font-extrabold border " + (view === v ? "border-[var(--c-acc)] bg-[var(--c-soft)] text-[var(--c-acc)]" : "border-[var(--c-ln)]")} data-testid={"pw-view-" + v}>{l}</button>)}</div>
     {data.items.length > 3 ? <label className="flex items-center gap-2 h-11 px-3 rounded-full border border-[var(--c-ln)] bg-[var(--c-bg)]"><Search size={16} className="c-sub shrink-0" />
       <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={tr("Search accounts")} className="flex-1 min-w-0 bg-transparent outline-none text-[14px]" data-testid="pw-search" />

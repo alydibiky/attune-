@@ -25,7 +25,7 @@ with sync_playwright() as p:
     br = p.chromium.launch()
     ctx, page = new_page(br, env, errors, extra_init=INIT)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
 

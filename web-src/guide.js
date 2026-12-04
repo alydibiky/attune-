@@ -207,7 +207,7 @@ export function chapters(hubs = HUBS) {
 }
 
 /** Where a tool lives, as the app's own labels: ["Money", "Follow-ups", "Dates"]. */
-const PART = { guardian: "Payments", radar: "Dates", reminders: "Reminders", life: "People & plans", xray: "Chat X-Ray" };
+const PART = { guardian: "Payments", radar: "Dates", reminders: "Reminders", life: "People & plans", xray: "Read a chat" };
 const TOOL_CHOICES = ["write", "improve", "compress", "humanize", "copilot", "library", "video", "ask"];
 export function whereOf(id, hubs = HUBS) {
   if (id === "privacy" || id === "guide") return [];

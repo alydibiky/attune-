@@ -26,7 +26,7 @@ GARBLED = "**Winner Sky V10 is a strong scooter [1].**\n* It features 0-inch pne
 WITH_PRICE = "**Winner Sky V10 costs EGP 45,000 [2].**\n* It features 0-inch pneumatic dirt tires [1].\n* It has a range of 4 km on a single charge [1].\n* It reaches 45 km/h [1].\n* The sources don't mention the warranty."
 
 def install(page):
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     page.evaluate("window.__attuneBack()"); page.wait_for_timeout(200)

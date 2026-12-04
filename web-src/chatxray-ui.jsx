@@ -122,7 +122,7 @@ export function ChatXRay({ llm, flash, openEngine, modelReady, pro, openPlan, sc
   return (
     <div className={page + " space-y-4 max-w-2xl mx-auto"} data-testid="xray">
       <div className="px-1">
-        <h2 className={h1 + " text-[var(--c-ink)] flex items-center gap-2"}><MessageCircle size={20} className="text-[var(--c-acc)]" />{tr("Chat X-Ray")}</h2>
+        <h2 className={h1 + " text-[var(--c-ink)] flex items-center gap-2"}><MessageCircle size={20} className="text-[var(--c-acc)]" />{tr("Read a chat")}</h2>
         <p data-intro="" className="text-[12.5px] text-[var(--c-mut)] leading-relaxed mt-1 lg:max-w-[75ch]">{tr("Who owes whom, what was promised, which dates were agreed and which questions got no answer — read from a WhatsApp chat on your phone. The chat never leaves the phone.")}</p>
       </div>
 

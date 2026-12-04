@@ -146,7 +146,7 @@ const HUB_ICON = { create: Wand2, projects: Folder, home: House, chat: MessageCi
 // every other page is one tap away under "More (early)" (early-ui.jsx), still there for anyone who uses it, until it passes the checklist
 const SIDE_PLACES = [["@", "Your life"], ["home", "Home", House], ["money", "Money", Wallet], ["timeline", "Follow-ups", Bell], ["lists", "To-dos & lists", ListChecks],
   ["radar", "Dates & papers", CalendarDays], ["life", "People & plans", Users], ["memory", "Mind", Brain], ["passwords", "Passwords", KeyRound],
-  ["early", "More (early)", LayoutGrid]];
+  ["early", "Labs", LayoutGrid]];   // v10.9.19 W12A (Ali's pick): "More (early)" → "Labs"
 /** v9.2 round 3: the places of the side menu (and what they open) — their header shows ☰; every other page shows ‹ back. */
 const TOP_PLACES = new Set(["early", "radar", "life", "home", "passwords", "lists", "money", "timeline", "care", "agents", "shelf", "travel", "projects", "tools", "memory", "booklib", "people", "coach", "learn"]);
 // v9.1: archived / folded tools leave the sidebar (and a group heading with nothing under it goes too)
@@ -7883,12 +7883,12 @@ const OWN_TITLE = new Set(["groups", "planner", "health", "scout", "lifeask", "s
 function BackHome({ go }) { useEffect(() => { go(); }, []); return null; }
 const AI_MODES = new Set(["chat", "ask", "instant", "write", "improve", "compress", "library", "humanize", "copilot", "code", "studio", "pdfchat", "booklib", "knowledge", "cv", "skills", "assistants", "projects", "artifacts", "slides", "convert", "learn", "news", "recall", "remember", "translate", "coach", "deal", "xray"]);
 // v9.9.16 OK1: the pages that had no name for the top bar (Agents said "Attune")
-const BAR_TITLES = { early: "More (early)", agents: "Agents", timeline: "Follow-ups", life: "People & plans", radar: "Dates & papers", guardian: "Money Guardian", family: "Family", reminders: "Reminders", write: "Writing", people: "People", projects: "Projects", missions: "Missions", automations: "Automations", recall: "Recall", donefor: "Done for you", salary: "Salary plan", split: "Split with anyone",
+const BAR_TITLES = { passwords: "Passwords", early: "Labs", agents: "Agents", timeline: "Follow-ups", life: "People & plans", radar: "Dates & papers", guardian: "Money Guardian", family: "Family", reminders: "Reminders", write: "Writing", people: "People", projects: "Projects", missions: "Missions", automations: "Automations", recall: "Recall", donefor: "Done for you", salary: "Salary plan", split: "Split with anyone",
   privacy: "Privacy", guide: "How to use Attune", slides: "Slides & Reports", convert: "File Converter", pdfchat: "Ask a PDF", cv: "CV / Resume", memory: "Mind", care: "Family health", translate: "Translate", travel: "Travel" };
 const MODE_TITLES = { tables: "Tables", timetable: "Timetable", errands: "Errands", lists: "To-dos & lists", booklib: "Documents", privacy: "Privacy", health: "Health", scout: "Scout", lifeask: "Ask your life", guide: "How to use Attune", home: "Home", tools: "Tools", knowledge: "Knowledge", pdfchat: "Ask a PDF", cv: "CV / Resume", skills: "Skills", chat: "Attune", ask: "Ask", instant: "Instant", travel: "Travel", map: "Maps", money: "Money & Zakāt",
   cycle: "Cycle", memory: "Mind", people: "People", improve: "Improve a prompt", compress: "Compress", library: "Prompt lab", write: "Writing", fleet: "Fleet", timeline: "Follow-ups", remember: "Remember", metro: "Cairo Metro", missions: "Missions", recall: "Recall", automations: "Automations",
   field: "Site reports", humanize: "Humanize", copilot: "Copilot", reminders: "Follow-ups", crane: "Crane toolkit", code: "Code", studio: "Studio", business: "Business", learn: "Learn daily", news: "Daily news",
-  assistants: "Assistants", projects: "Projects", artifacts: "Artifacts", deal: "Deal Check", xray: "Chat X-Ray", groups: "WhatsApp groups", convert: "File Converter", video: "Video Downloader", slides: "Slides & Reports", fit: "Fit & Food" };
+  assistants: "Assistants", projects: "Projects", artifacts: "Artifacts", deal: "Deal Check", xray: "Read a chat", groups: "WhatsApp groups", convert: "File Converter", video: "Video Downloader", slides: "Slides & Reports", fit: "Fit & Food" };
 // v5.17: the page's own version, and the installed app's (from the page
 // address MainActivity loads). Shown at the bottom of More — if they ever
 // differ, the phone is showing an old copy of the page.
@@ -10089,9 +10089,10 @@ export default function App() {
     parsePayment: (t) => typedPayment(t, { now: Date.now(), ...payOpts() }),   // v9.9.17: a typed sentence — negations, who paid whom, the amount that is money (sense.js)
     canUseAI, aiReady: willRunLocal, spend: spendIfFree, deepThink: () => ENGINE_PREFS.deepThink,
     webOn,
-    toggleWeb: () => {   // On / Off; while Off, Auto (a setting, on by default) still searches when a question needs fresh facts
+    // v10.9.19 W13A (Ali's pick): one button, three plain states — "Search the web: Auto" (Attune decides) → Always → Never → Auto
+    toggleWeb: () => {
       if (NATIVE && airGap) { flash(tr("Offline lock is on — turn it off in Engine to search the web")); return; }
-      setWebOn((v) => !v);
+      if (webOn) { setWebOn(false); setWebAuto(false); } else if (webAuto) setWebOn(true); else setWebAuto(true);
     },
     setWebAuto,
     webAuto: !webOn && webAuto && !(NATIVE && airGap),
@@ -10762,7 +10763,7 @@ export default function App() {
 
   // In-app Back: closes the top-most open panel, otherwise returns to the Ask
   // home tab. Shown only when there is somewhere to go back to.
-  const engineText = modelState === "ready" ? (runningTier ? brandOf(runningTier).brand : tr("Ready")) : modelState === "starting" ? tr("Loading…") : modelState === "downloading" ? "Installing " + dlPct + "%" : (NATIVE && (installedModels || []).length ? tr("Asleep — wakes when needed") : tr("No model"));
+  const engineText = modelState === "ready" ? (runningTier ? brandOf(runningTier).brand : tr("Ready")) : modelState === "starting" ? tr("Loading…") : modelState === "downloading" ? "Installing " + dlPct + "%" : (NATIVE && (installedModels || []).length ? tr("Asleep — wakes when needed") : tr("AI not downloaded"));
   const _anyOverlay = showBackup || showEngine || showProfile || showUpgrade || showMemory || showOrg || showSource || showCustom || drawerOpen || moreOpen || phoneSide;
   const rootMode = wide ? "home" : startMode.current;         // v6.25: the screen Back ends at (v6.28: the phone's start page — Home, or Chat for the old start)
   const canGoBack = _anyOverlay || mode !== rootMode || modeHist.current.length > 0;
@@ -10872,7 +10873,7 @@ export default function App() {
           : <button onClick={() => setShowEngine(true)} data-testid="header-model" aria-label={tr("Engine") + ": " + engineText}
               className={`${wide ? "hidden " : ""}flex items-center gap-1.5 text-[12.5px] font-bold h-10 min-h-[40px] px-3.5 rounded-full bg-slate-900 border border-slate-800 text-slate-200 shrink-0 max-w-[45%]`}>
             <span className={"w-2 h-2 rounded-full shrink-0 " + (modelState === "ready" ? "bg-teal-400" : modelState === "starting" || modelState === "downloading" ? "bg-amber-400 animate-pulse" : "bg-slate-600")} />
-            <span className="truncate">{modelState === "ready" || modelState === "starting" || modelState === "downloading" ? engineText : NATIVE && (installedModels || []).length ? tr("Asleep") : tr("No model")}</span></button>}
+            <span className="truncate">{modelState === "ready" || modelState === "starting" || modelState === "downloading" ? engineText : NATIVE && (installedModels || []).length ? tr("Asleep") : tr("AI not downloaded")}</span></button>}
           {NATIVE && airGap ? <button onClick={() => setShowEngine(true)} className="w-11 h-11 grid place-items-center rounded-[12px] text-teal-300" aria-label={tr("Offline lock on")}><Lock size={15} /></button> : null}
           {mode === "chat" ? <button onClick={() => { setNewChatSignal((n) => n + 1); navTo("home"); }} className="att-icon-btn h-11! min-w-[44px]! rounded-[12px]! border-transparent! bg-transparent! text-slate-200!" aria-label={tr("New chat")} data-testid="chat-new-home"><Plus size={20} /></button> : null}
         </header>
@@ -12084,7 +12085,7 @@ export default function App() {
             <section>
               <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-0 mb-3">{tr("Account and this device")}</p>
               <div className="grid grid-cols-4 gap-3" data-testid="more-settings">
-                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><Cpu size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{tr("Engine & privacy")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("The AI model on this device")}</span></button>
+                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><Cpu size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{tr("AI on this phone")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("Works offline — nothing leaves your phone")}</span></button>
                 <button onClick={() => { setShowProfile(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><User size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{tr("Your profile")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("Name, country, how Attune talks to you")}</span></button>
                 <button onClick={() => { setShowUpgrade(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-acc-2)]/15 text-[var(--c-acc-2)]"><Crown size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{isPro(tier) ? tr("Pro") : trialLeft > 0 ? tr("Pro trial") : tr("Plan")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5 tabular-nums">{!isPro(tier) && trialLeft > 0 ? tr("{n} days left", { n: trialLeft }) : tr(creditLabel)}</span></button>
                 {(() => { const nb = backupNudge(); return (
@@ -12136,7 +12137,7 @@ export default function App() {
               </>}
               <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-4 mb-2 px-0.5">{tr("Settings")}</p>
               <div className="grid grid-cols-3 gap-2" data-testid="more-settings">
-                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Cpu size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{tr("Engine & privacy")}</span></button>
+                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Cpu size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{tr("AI on this phone")}</span></button>
                 <button onClick={() => { setShowProfile(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><User size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{tr("Your profile")}</span></button>
                 <button onClick={() => { setShowUpgrade(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Crown size={18} className="text-[var(--c-acc-2)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{isPro(tier) ? tr("Pro") : trialLeft > 0 ? tr("Pro trial") : tr("Plan")}</span><span className="block text-[11px] text-[var(--c-mut)] tabular-nums">{!isPro(tier) && trialLeft > 0 ? tr("{n} days left", { n: trialLeft }) : tr(creditLabel)}</span></button>
                 {(() => { const nb = backupNudge(); return (
@@ -12528,17 +12529,20 @@ function FirstMinute({ close, navTo }) {
   // back here to the typing screens (the Home box does the same: Organise this)
   const [money, setMoney] = useState(false);
   const [pick, setPick] = useState("list");
+  // v10.9.19 W14A (Ali's pick): the country is asked here, filled in from the phone (its time zone) and saved at once — Money never shows USD to a new person
+  const [guessed] = useState(() => { try { return localStorage.getItem("attune:country") ? "" : countryOfPerson() || ""; } catch (e) { return ""; } });
   const [ctry, setCtry] = useState(() => countryOfPerson() || "eg");
   const [text, setText] = useState("");
   const countryList = useMemo(() => Object.keys(COUNTRY_LIST).map((k) => [k, countryLabel(k)]).sort((a, b) => a[1].localeCompare(b[1])), []);
   useEffect(() => { setCountrySaved(ctry); }, []);
   const ex = (FIRST_THINGS.find((x) => x[0] === pick) || FIRST_THINGS[0])[3];
   const doIt = () => { const t = (text || tr(ex)).trim(); close(); navTo("home"); setTimeout(() => { try { window.dispatchEvent(new CustomEvent("attune-box-say", { detail: t })); } catch (e) {} }, 400); };
-  const bar = (i) => <i key={i} className={"h-1.5 flex-1 rounded-full " + (i <= step ? "bg-[var(--c-acc)]" : "bg-[var(--c-ln)]")} />;
-  if (money) return <MoneyFirstMinute native={NATIVE} nativeCall={nativeCall} onClose={close} onType={() => { setMoney(false); setStep(1); }} navTo={navTo} />;
+  const at = step === 0 ? 0 : step + 1;   // v10.9.19 W4A: four steps — welcome · money (MoneyFirstMinute) · what first · try it
+  const bar = (i) => <i key={i} className={"h-1.5 flex-1 rounded-full " + (i <= at ? "bg-[var(--c-acc)]" : "bg-[var(--c-ln)]")} />;
+  if (money) return <MoneyFirstMinute native={NATIVE} nativeCall={nativeCall} onClose={close} onType={() => { setMoney(false); setStep(1); }} navTo={navTo} progress={{ at: 1, of: 4 }} />;
   return <div role="dialog" aria-modal="true" className="calm fixed inset-0 z-[60] bg-[var(--c-bg)] flex items-stretch sm:items-center justify-center" data-testid="first-minute" data-step={step}>
     <div className="calm w-full max-w-lg flex flex-col p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(20px,env(safe-area-inset-bottom))] text-[var(--c-ink)]">
-      <div className="flex items-center gap-3"><div className="flex gap-1 flex-1">{[0, 1, 2].map(bar)}</div>
+      <div className="flex items-center gap-3"><div className="flex gap-1 flex-1">{[0, 1, 2, 3].map(bar)}</div><span className="text-[12.5px] c-sub font-bold whitespace-nowrap">{tr("Step {n} of {m}", { n: at + 1, m: 4 })}</span>
         <button onClick={close} className="min-h-[44px] px-3 text-[13.5px] font-bold c-sub" data-testid="first-skip">{tr("Skip")}</button></div>
       {step === 0 ? <div className="flex-1 flex flex-col gap-4 pt-6">
         <h2 className="m-0 text-[28px] font-black leading-tight">{tr("Welcome to Attune")}</h2>
@@ -12547,7 +12551,7 @@ function FirstMinute({ close, navTo }) {
         <div><span className="block text-[12px] font-extrabold uppercase tracking-[0.08em] c-sub mb-2">{tr("Your country")}</span>
           <select value={ctry} onChange={(e) => { setCtry(e.target.value); setCountrySaved(e.target.value); }} className="w-full min-h-[48px] rounded-[12px] border border-[var(--c-ln)] bg-[var(--c-surf)] px-3 text-[14px] font-semibold" data-testid="first-country">
             {countryList.map(([k, nm]) => <option key={k} value={k}>{nm}</option>)}</select>
-          <span className="block text-[12px] c-sub mt-1">{tr("Money, VAT, holidays and the weekend follow it")}</span></div>
+          <span className="block text-[12px] c-sub mt-1">{guessed && ctry === guessed ? tr("From your phone — tap to change.") + " " : ""}{tr("Money, VAT, holidays and the weekend follow it")}</span></div>
       </div> : step === 1 ? <div className="flex-1 flex flex-col gap-3 pt-6">
         <h2 className="m-0 text-[26px] font-black leading-tight">{tr("What should Attune do first?")}</h2>
         <p className="m-0 text-[14px] c-sub">{tr("Pick one. You can do the rest later.")}</p>
@@ -12555,8 +12559,8 @@ function FirstMinute({ close, navTo }) {
           className={"min-h-[60px] rounded-[16px] border px-4 flex items-center gap-3 text-start text-[15.5px] font-extrabold " + (pick === k ? "border-[var(--c-acc)] bg-[var(--c-soft)]" : "border-[var(--c-ln)] bg-[var(--c-surf)]")}>
           <span className="text-[24px]">{ic}</span>{tr(l)}</button>)}
       </div> : <div className="flex-1 flex flex-col gap-3 pt-6">
-        <h2 className="m-0 text-[26px] font-black leading-tight">{tr("Say it the way you would say it")}</h2>
-        <p className="m-0 text-[14px] c-sub">{tr("Change the example or keep it — Attune does it now.")}</p>
+        <h2 className="m-0 text-[26px] font-black leading-tight">{tr("Try it: tell Attune something")}</h2>
+        <p className="m-0 text-[14px] c-sub">{tr("Keep this or write your own, then press Do it.")}</p>
         <textarea value={text || tr(ex)} onChange={(e) => setText(e.target.value)} dir="auto" rows={3} className="w-full rounded-[16px] border-2 border-[var(--c-acc)] bg-[var(--c-surf)] p-3.5 text-[16px] font-semibold" data-testid="first-text" />
         <p className="m-0 text-[12.5px] c-sub">{tr("You can always do this from the box on Home, by typing or by voice.")}</p>
       </div>}
@@ -12824,6 +12828,8 @@ function NativeEnginePanel({ n, modelState, dlPct, flash }) {
         <p className="text-[11px] text-slate-400 mt-3 mb-1">{tr("Standing instructions for every answer")}</p>
         <textarea value={sys} onChange={(ev) => setSys(ev.target.value)} onBlur={() => { n.updateEnginePrefs({ systemPrompt: sys }); }} rows={3}
           className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-xs text-slate-200 resize-none focus:outline-none focus:border-teal-500" />
+        {/* v10.9.19 W1A (Ali's pick): the technical tools under one fold — customers see plain settings first */}
+        <details className="mt-3 rounded-[12px] border border-slate-800 px-3 py-2" data-testid="engine-advanced"><summary className="cursor-pointer min-h-[40px] flex items-center text-[13px] font-bold text-slate-300">{tr("Advanced")} <span className="ms-2 text-[11.5px] font-normal text-slate-500">{tr("for people who know models")}</span></summary>
         <div className="flex flex-wrap gap-1.5 mt-2">
           <button className={small} onClick={() => setNet(net ? null : nativeJSON("netLog"))}>{net ? tr("Hide network log") : tr("Network log")}</button></div>
         {net ? <div className="mt-2 max-h-52 overflow-auto">{(net.entries || []).length === 0 ? <p className="text-[11px] text-slate-500">{tr("Nothing has left the phone.")}</p> : (net.entries || []).map((x, i) => (
@@ -12836,6 +12842,7 @@ function NativeEnginePanel({ n, modelState, dlPct, flash }) {
         <div className="mt-3">{NATIVE && NATIVE.speed ? <SpeedPanel native={NATIVE} nativeCall={nativeCall} runBench={runBench} flash={flash} box={box} head={head} row={row} engineReady={e.state === "ready"}
         busy={!!busy} fastTier={MODEL_TIERS.find((t) => t.id === "fast-e2b")}
         onFast={(t) => n.installNative({ id: t.id, label: brandOf(t).brand, url: t.url, ctx: t.ctx || 8192 }, t)} /> : null}</div>
+        </details>
       </details>
     </div>);
 

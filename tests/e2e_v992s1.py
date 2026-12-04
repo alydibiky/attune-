@@ -9,7 +9,7 @@ MEM = [{"id": "n1", "ts": 1762000000000, "kind": "note", "title": "Crane notes",
        {"id": "n2", "ts": 1762000001000, "kind": "note", "title": "Groceries", "text": "milk, eggs, bread", "output": "", "tags": [], "meta": {"book": "mybook"}, "pinned": False}]
 INIT = "try{localStorage.setItem('attune:memory:v1', %s)}catch(e){}" % json.dumps(json.dumps(MEM))
 def install(page):
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
     page.wait_for_selector("text=Running now", timeout=10000)
     page.evaluate("window.__attuneBack()"); page.wait_for_timeout(200)

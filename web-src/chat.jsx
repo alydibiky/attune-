@@ -6,6 +6,8 @@
 // needed. Everything else goes to the model with the whole conversation, and
 // the answer streams in formatted (lists, tables, code) with its thinking
 // shown when Think is on.
+// v10.9.19 W13A (Ali's pick): the web button says what it does — "Search the web: Auto / Always / Never"
+const webLabel = (api) => (api.webOn ? tr("Search the web: Always") : api.webAuto ? tr("Search the web: Auto") : tr("Search the web: Never"));
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import { whoLines } from "./cmdrun.js";
 import * as FT from "./features.js";   // v10.1 F1 + F3
@@ -2939,14 +2941,14 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
                 {trMode ? <button onClick={() => setTrMode(false)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 bg-[var(--c-soft)] text-[var(--c-acc)]" data-testid="chip-translate"><Languages size={13} />{tr("Translate")}<X size={12} /></button> : null}
                 {deep ? <button onClick={() => setDeep(false)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 bg-[var(--c-soft)] text-[var(--c-acc)]" data-testid="chip-deep"><Sparkles size={13} />{tr("Deep answer")}<X size={12} /></button> : null}
                 {think ? <button onClick={() => setThink(false)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 bg-[var(--c-soft)] text-[var(--c-acc)]" data-testid="chip-think"><Brain size={13} />{tr("Think")}<X size={12} /></button> : null}
-                {api.webOn || api.webAuto ? <button onClick={api.toggleWeb} data-testid="web-toggle" className={"h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 " + (api.webOn ? "bg-[var(--c-soft)] text-[var(--c-acc)]" : "bg-[var(--c-soft)] text-[var(--c-acc)]")}><Globe size={13} />{api.webAuto ? tr("Web · Auto") : tr("Web")}</button> : null}
+                {api.webOn || api.webAuto ? <button onClick={api.toggleWeb} data-testid="web-toggle" className={"h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 " + (api.webOn ? "bg-[var(--c-soft)] text-[var(--c-acc)]" : "bg-[var(--c-soft)] text-[var(--c-acc)]")}><Globe size={13} />{webLabel(api)}</button> : null}
                 {plusOpen ? createPortal(
                   <div className="calm fixed start-3 bottom-[calc(var(--kb,0px)+7.5rem)] z-[70] pointer-events-auto w-64 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)]! text-[var(--c-ink)] p-1.5 shadow-[0_6px_24px_rgba(0,0,0,0.18)]" data-testid="composer-menu" onClick={() => setPlusOpen(false)}>
                     <label htmlFor="att-pick-photo" className="flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)] cursor-pointer"><ImagePlus size={17} className="text-[var(--c-mut)]" />{tr("Photo")}</label>
                     <label htmlFor="att-pick-file" className="flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)] cursor-pointer"><Paperclip size={17} className="text-[var(--c-mut)]" />{tr("File")}</label>
                     <button onClick={() => setThink((v) => !v)} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)]" data-testid="menu-think"><Brain size={17} className="text-[var(--c-mut)]" /><span className="flex-1 text-start">{tr("Think first")}</span>{think ? <CheckCircle2 size={15} className="text-[var(--c-acc)]" /> : null}</button>
                     <button onClick={() => setDeep((v) => !v)} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)]" data-testid="menu-deep"><Sparkles size={17} className="text-[var(--c-mut)]" /><span className="flex-1 text-start">{tr("Deep answer")}<span className="block text-[11px] text-[var(--c-mut)]">{tr("Your strongest model, slow and careful")}</span></span>{deep ? <CheckCircle2 size={15} className="text-[var(--c-acc)]" /> : null}</button>
-                    <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)]" data-testid="menu-web"><Globe size={17} className="text-[var(--c-mut)]" /><span className="flex-1 text-start">{tr("Search the web")}</span><span className="text-[11px] text-[var(--c-mut)]">{api.webOn ? tr("On") : api.webAuto ? tr("Auto") : tr("Off")}</span></button>
+                    <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)]" data-testid="menu-web"><Globe size={17} className="text-[var(--c-mut)]" /><span className="flex-1 text-start">{tr("Search the web")}</span><span className="text-[11px] text-[var(--c-mut)]">{api.webOn ? tr("Always") : api.webAuto ? tr("Auto") : tr("Never")}</span></button>
                     <button onClick={() => setTrMode((v) => !v)} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hover:bg-[var(--c-surf-2)] active:bg-[var(--c-surf-2)]" data-testid="menu-translate"><Languages size={17} className="text-[var(--c-mut)]" /><span className="flex-1 text-start">{tr("Translate my messages")}</span>{trMode ? <CheckCircle2 size={15} className="text-[var(--c-acc)]" /> : null}</button>
                   </div>, document.body) : null}
               </>
@@ -2955,7 +2957,7 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
             <button onClick={() => setThink((v) => !v)} className={`h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 border ${think ? "border-transparent bg-[var(--c-soft)] text-[var(--c-acc)]" : "border-[var(--c-ln)] text-[var(--c-mut)]"}`} title={tr("Think first")}>
               <Brain size={14} /> {tr("Think")}</button>
             <button onClick={api.toggleWeb} data-testid="web-toggle" className={`h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 border ${api.webOn ? "border-transparent bg-[var(--c-soft)] text-[var(--c-acc)]" : api.webAuto ? "border-[var(--c-acc)]/40 text-[var(--c-acc)] bg-[var(--c-soft)]" : "border-[var(--c-ln)] text-[var(--c-mut)]"}`} title={tr("Search the web")}>
-              <Globe size={14} /> {api.webAuto ? tr("Web · Auto") : tr("Web")}</button>
+              <Globe size={14} /> {webLabel(api)}</button>
               </>
             )}
             <div className="flex-1" />

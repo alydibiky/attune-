@@ -40,7 +40,7 @@ async function phoneMessages(N, askSms) {
   return out;
 }
 
-export function MoneyFirstMinute({ native: N, nativeCall, onClose, onType, navTo }) {
+export function MoneyFirstMinute({ native: N, nativeCall, onClose, onType, navTo, progress = null }) {
   const home = useMemo(() => { try { return homeCurrency(null) || "EGP"; } catch (e) { return "EGP"; } }, []);
   const canSms = !!(N && (N.smsInboxMoney || payReader(N))), canGmail = !!(N && typeof N.gmailRead === "function" && nativeCall);
   const [useSms, setUseSms] = useState(canSms), [useGmail, setUseGmail] = useState(canGmail);
@@ -98,6 +98,11 @@ export function MoneyFirstMinute({ native: N, nativeCall, onClose, onType, navTo
 
   const shell = (body, foot) => <div role="dialog" aria-modal="true" className="calm fixed inset-0 z-[61] bg-[var(--c-bg)] flex items-stretch sm:items-center justify-center" data-testid="fm" data-step={step}>
     <div className="calm w-full max-w-lg flex flex-col p-5 pt-[max(20px,env(safe-area-inset-top))] pb-[max(16px,env(safe-area-inset-bottom))] text-[var(--c-ink)] min-h-0">
+      {/* v10.9.19 W4A (Ali's pick): inside the first run this step shows where you are ("2 of 4") and a Skip, like the others */}
+      {progress && step === "ask" ? <div className="flex items-center gap-3" data-testid="fm-progress"><div className="flex gap-1 flex-1">{Array.from({ length: progress.of }, (_, i) =>
+        <i key={i} className={"h-1.5 flex-1 rounded-full " + (i <= progress.at ? "bg-[var(--c-acc)]" : "bg-[var(--c-ln)]")} />)}</div>
+        <span className="text-[12.5px] c-sub font-bold whitespace-nowrap">{tr("Step {n} of {m}", { n: progress.at + 1, m: progress.of })}</span>
+        <button onClick={onClose} className="min-h-[44px] px-3 text-[13.5px] font-bold c-sub" data-testid="fm-skip">{tr("Skip")}</button></div> : null}
       <div className="flex-1 min-h-0 overflow-y-auto space-y-3">{body}</div>
       {foot ? <div className="pt-3 space-y-2">{foot}</div> : null}
     </div></div>;
@@ -115,9 +120,9 @@ export function MoneyFirstMinute({ native: N, nativeCall, onClose, onType, navTo
   if (step === "ask") return shell(<>
     <h2 className="m-0 text-[26px] font-black leading-tight pt-4">{tr("Let Attune organise your money?")}</h2>
     <p className="m-0 text-[14px] c-sub">{tr("Read on this phone only. Nothing is sent anywhere.")}</p>
-    {[["sms", MessageSquare, "Bank & wallet messages", "CIB, InstaPay, Vodafone Cash…", useSms, setUseSms, canSms], ["gmail", Mail, "Gmail receipts & bills", "Google Play, PayPal, Stripe, invoices. Only money emails are kept.", useGmail, setUseGmail, canGmail]].map(([k, I, t, d, on, set, can]) =>
+    {[["sms", MessageSquare, "Bank & wallet messages", "Your spending added by itself — read on this phone only", useSms, setUseSms, canSms], ["gmail", Mail, "Gmail receipts & bills", "Subscriptions and bills found for you — only money emails are kept", useGmail, setUseGmail, canGmail]]   /* v10.9.19 W4A: say what each does */.map(([k, I, t, d, on, set, can]) =>
       <button key={k} onClick={() => can && set(!on)} disabled={!can} aria-pressed={on && can} data-testid={"fm-src-" + k} className={card + " w-full text-start flex items-center gap-3 " + (can ? "" : "opacity-60")}>
-        <I size={22} className="c-acc shrink-0" /><span className="flex-1 min-w-0"><b className="block text-[15px]">{tr(t)}</b><span className="block text-[12.5px] c-sub">{can ? tr(d) : tr("On your phone, in the Attune app")}</span></span>
+        <I size={22} className="c-acc shrink-0" /><span className="flex-1 min-w-0"><b className="block text-[15px]">{tr(t)}</b><span className="block text-[12.5px] c-sub">{can ? tr(d) : tr("Only in the Attune app on your phone")}</span></span>
         <span className={"text-[13px] font-extrabold " + (on && can ? "text-[var(--c-pos,#2F6B4F)]" : "c-sub")}>{on && can ? "● " + tr("On") : tr("Off")}</span></button>)}
   </>, <>
     <button onClick={read} disabled={!(useSms && canSms) && !(useGmail && canGmail)} className={solid + " w-full disabled:opacity-50"} data-testid="fm-go">{tr("Show my month")}</button>

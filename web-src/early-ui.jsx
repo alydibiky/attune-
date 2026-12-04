@@ -17,7 +17,7 @@ export function EarlyPage({ navTo, wide }) {
     <div className={"mx-auto w-full px-4 pt-3 pb-24 " + (wide ? "max-w-2xl" : "")} data-testid="early-page">
       <div className="rounded-[16px] border border-[var(--c-ln)] bg-[var(--c-soft)] p-3.5 flex gap-2.5 items-start mb-3" data-testid="early-note">
         <Hourglass size={18} className="text-[var(--c-acc)] shrink-0 mt-0.5" />
-        <p className="m-0 text-[13.5px] text-[var(--c-ink)]">{tr("Still being finished. They work, but may have rough edges — tell Attune if something is wrong.")}</p>
+        <p className="m-0 text-[13.5px] text-[var(--c-ink)]">{tr("New things to try — tell us what you think.")}</p>
       </div>
       <div className="rounded-[16px] border border-[var(--c-ln)] bg-[var(--c-surf)] overflow-hidden">
         {EARLY.map(([id, label, Icon]) => (

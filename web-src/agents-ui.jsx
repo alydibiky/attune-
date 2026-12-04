@@ -2,6 +2,7 @@
    agent as one calm card (what it watches, the last check, what it found) — Scout and Message alerts among them — and
    "See all → Agents report". Any app opens by its name ("open Uber", «افتح طلبات»). Agents never sign in, book or pay: a price
    is read, an order is copied into the app, a delivery is read from the store app's own notification. Logic: agents.js. */
+import { reportName } from "./dash-kit.jsx";   // v10.9.19 W9A
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import * as G from "./guardian.js";
 import { noteProUse } from "./trialuse.js";
@@ -767,7 +768,7 @@ export function AgentsPage({ native: N, nativeCall, navTo, flash, onScout, onRes
       </>}
       {!r.running ? <p className={U.card + " p-4 m-0 text-[13.5px] c-sub"} data-testid="agents-empty">{tr("No agents yet. Tap an example above, or write your own — a price to watch, a delivery to track, your usual order, or any app to open.")}</p> : null}
       <button onClick={() => setRep(true)} className={U.card + " w-full text-start p-4 flex items-center justify-between font-extrabold"} data-testid="agents-open-report">
-        <span>{tr("See all → Agents report")}</span><span className="c-sub text-[12.5px] font-bold">{T("Checks this week: {n}", { n: r.checks })}</span></button>
+        <span>{reportName(tr("See all → Agents report"))} <span className="c-acc" aria-hidden="true">›</span></span><span className="c-sub text-[12.5px] font-bold">{T("Checks this week: {n}", { n: r.checks })}</span></button>
     </div>);
 }
 

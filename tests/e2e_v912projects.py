@@ -22,7 +22,7 @@ with sync_playwright() as p:
         ctx, page = new_page(br, env, errors, legacy_nav=False, extra_init=INIT)
         page.set_viewport_size({"width": 390, "height": 844})
         page.goto(env.url); page.wait_for_timeout(1300)
-        page.locator("header button:has-text('No model')").first.click()      # the model is installed on the phone layout, then the window grows
+        page.locator("header button:has-text('AI not downloaded')").first.click()      # the model is installed on the phone layout, then the window grows
         page.locator("text=Recommended for this device").locator("xpath=..").get_by_role("button", name="Install").first.click()
         page.wait_for_selector("text=Running now", timeout=10000)
         page.evaluate("window.__attuneBack()"); page.wait_for_timeout(250)
@@ -107,7 +107,7 @@ with sync_playwright() as p:
     if page.locator("[data-testid=project-item]").count(): page.click("[data-testid=project-item]")   # (a computer opens the first project by itself — v10.2 D1)
     page.wait_for_selector("[data-testid=project-ask]", timeout=5000)
     t = page.locator("[data-testid=project-page]").inner_text()
-    check("التكرارات" in t and "بيرد بصفته" in t and "اسأل عن الشغل ده" in page.locator("[data-testid=project-ask-input]").get_attribute("placeholder"), "[ar] the page reads in Egyptian Arabic")
+    check("خطوات محفوظة" in t and "مساعد" in t and "اسأل عن الشغل ده" in page.locator("[data-testid=project-ask-input]").get_attribute("placeholder"), "[ar] the page reads in Egyptian Arabic")
     ctx.close()
     check(real_errors(errors) == [], "no page errors: " + str(real_errors(errors)[:3]))
     br.close()

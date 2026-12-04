@@ -25,7 +25,7 @@ with sync_playwright() as p:
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
     page.evaluate("localStorage.setItem('attune:ram', '16')"); page.reload(); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     caps = page.locator("[data-testid=caps]")
     txt_all = " || ".join(caps.nth(i).inner_text() for i in range(caps.count()))
     check(page.locator(".line-through").count() == 0, "no crossed-out tools on the model cards any more")

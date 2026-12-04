@@ -339,7 +339,7 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
         /* v6.43 option 1 (Ali): one big box — say anything, Attune does it in every app it touches */
         <div className="rounded-[20px] p-4 space-y-3" style={{ background: "var(--c-surf)", border: "1.5px solid var(--c-acc)", boxShadow: "0 2px 10px rgba(16,32,28,.10)" }} data-testid="home-box">
           <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (enterSends(e)) { e.preventDefault(); send(); } }} dir="auto" data-testid="home-ask" rows={2}
-            placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : cmd ? tr("Type / for a command, or just say it…") : tr("Say anything — «koshari for lunch, paid 85», «remind me at 9», «find a Tucson 2022»")} className="w-full resize-none bg-transparent focus:outline-none text-[16.5px] font-semibold leading-snug placeholder:font-normal" style={{ color: "var(--c-ink)" }} />
+            placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : cmd ? tr("Ask or tell Attune anything…") : tr("Say anything — «koshari for lunch, paid 85», «remind me at 9», «find a Tucson 2022»")} className="w-full resize-none bg-transparent focus:outline-none text-[16.5px] font-semibold leading-snug placeholder:font-normal" style={{ color: "var(--c-ink)" }} />
           {cmd ? <Attached files={files} onRemove={(i) => setFiles((f) => f.filter((_, k) => k !== i))} /> : null}
           {cmd ? <input ref={fileRef} type="file" multiple className="hidden" data-testid="box-file-input" onChange={(e) => { const add = [...(e.target.files || [])].slice(0, 20); e.target.value = ""; if (add.length) setFiles((f) => [...f, ...add].slice(0, 20)); }} /> : null}
           <BoxModes mode={boxMode} setMode={(m) => { setBoxMode(m); setLife(null); }} />
@@ -525,8 +525,9 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
           : <p className="c-sub text-[13px] m-0" data-testid="home-line-empty">{tr("Nothing yet today — tell the box what you spent or need to remember.")}</p>}
       </div> : null}
       {!rep ? <button onClick={() => setRep(true)} className="w-full min-h-[50px] rounded-[20px] px-4 flex items-center justify-between gap-2" style={{ background: "var(--c-surf)", border: "1px solid var(--c-ln)", color: "var(--c-ink)" }} data-testid="home-see-report">
-        <span className="font-extrabold text-[14px]">{tr("See all")}</span>
-        <span className="c-sub text-[12.5px] inline-flex items-center gap-1.5">{tr("My report")}<ChevronRight size={16} className="c-acc rtl:rotate-180" /></span></button> : null}
+        {/* v10.9.19 W3A (Ali's pick): one name for one link — "My report ›" (it said "See all · My report") */}
+        <span className="font-extrabold text-[14px]">{tr("My report")}</span>
+        <ChevronRight size={16} className="c-acc rtl:rotate-180" /></button> : null}
       {/* v9.9.18 AU2 (Ali picked A): a habit Attune can do for you — one at a time */}
       {!rep ? <div className="home-one" data-testid="home-noticed">
         {minimal ? <PeopleHomeCard /> : null}

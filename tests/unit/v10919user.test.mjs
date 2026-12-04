@@ -43,4 +43,30 @@ const gui = fs.readFileSync(new URL("../../web-src/guardian-ui.jsx", import.meta
 ok(gui.includes('tr("Act now · 1 quiet catch")'), "'1 quiet catch', not '1 quiet catches'");
 for (const f of fs.readdirSync(new URL("../../web-src/", import.meta.url)).filter((f) => /^i18n-[a-z]+\.js$/.test(f)))
   ok(fs.readFileSync(new URL("../../web-src/" + f, import.meta.url), "utf8").includes('"Act now · 1 quiet catch"'), f + " has 'Act now · 1 quiet catch'");
+
+// 6. Ali's wording picks W1A–W14A (4 Dec 2026) — each one in the screen's source, and every new line in all 20 languages
+const src = (f) => fs.readFileSync(new URL("../../web-src/" + f, import.meta.url), "utf8");
+const picks = [
+  ["W1A", app.includes('tr("AI on this phone")') && app.includes('tr("AI not downloaded")') && app.includes('data-testid="engine-advanced"') && !app.includes('tr("No model")') && !/Zenith\+|Everest/.test(src("device.js").match(/what: "[^"]*"/g).join(" "))],
+  ["W2A", src("home-ui.jsx").includes('tr("Ask or tell Attune anything…")') && !src("home-ui.jsx").includes("Type / for a command")],
+  ["W3A", !/tr\("See all"\)\}<\/span>\s*<span[^>]*>\{tr\("My report"\)\}/.test(src("home-ui.jsx"))],
+  ["W4A", src("firstmin-ui.jsx").includes('data-testid="fm-progress"') && src("firstmin-ui.jsx").includes("Your spending added by itself") && !src("firstmin-ui.jsx").includes('tr("On your phone, in the Attune app")')],
+  ["W5A", app.includes('tr("Try it: tell Attune something")') && !app.includes('tr("Say it the way you would say it")')],
+  ["W6A", src("planner-ui.jsx").includes('tr("{n} left this month"') && !src("planner-ui.jsx").includes('"Net {n} → goals')],
+  ["W7A", src("timeline-ui.jsx").includes('tr("My things")') && src("notelabels-ui.jsx").includes("if (!n && !open) return null") && !/"Chat X-Ray"/.test(src("timeline-ui.jsx") + src("hub-ui.jsx") + app)],
+  ["W8A", src("pw-ui.jsx").includes('tr("One by one")') && /BAR_TITLES = \{ passwords: "Passwords"/.test(app)],
+  ["W9A", src("dash-kit.jsx").includes("reportName(title)")],
+  ["W10A", src("spaces-ui.jsx").includes('"Saved steps"') && src("spaces-ui.jsx").includes('"Helpers"') && !src("spaces-ui.jsx").includes('"Answers as"')],
+  ["W11A", /MAIN_AIS = \["chatgpt", "claude", "gemini"\]/.test(src("writing-ui.jsx")) && src("writing-ui.jsx").includes('tr("Other")')],
+  ["W12A", app.includes('["early", "Labs", LayoutGrid]') && src("early-ui.jsx").includes("New things to try")],
+  ["W13A", src("chat.jsx").includes('tr("Search the web: Auto")') && !src("chat.jsx").includes('"Web · Auto"') && app.includes("if (webOn) { setWebOn(false); setWebAuto(false); }")],
+  ["W14A", app.includes('tr("From your phone — tap to change.")')],
+];
+for (const [c, good] of picks) ok(good, c + " is built");
+const lines19 = ["Ask or tell Attune anything…", "Labs", "Search the web: Auto", "One by one", "Read a chat", "{n} left this month", "Saved steps", "Step {n} of {m}",
+  "Try it: tell Attune something", "AI on this phone", "AI not downloaded", "for people who know models", "The strongest AI a phone can run", "From your phone — tap to change."];
+for (const f of fs.readdirSync(new URL("../../web-src/", import.meta.url)).filter((f) => /^i18n-[a-z]+\.js$/.test(f))) {
+  const t = fs.readFileSync(new URL("../../web-src/" + f, import.meta.url), "utf8");
+  ok(lines19.every((k) => t.includes(JSON.stringify(k) + ":")), f + " has the W1A–W14A lines");
+}
 if (fails) { console.log(fails + " FAILED"); process.exit(1); } else console.log("ALL PASSED");

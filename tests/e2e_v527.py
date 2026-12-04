@@ -31,7 +31,7 @@ with sync_playwright() as p:
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
     page.evaluate("localStorage.setItem('attune:ram', '4')"); page.reload(); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click()
+    page.locator("header button:has-text('AI not downloaded')").click()
     page.locator("[data-testid=tier-sm]").click(); page.wait_for_timeout(300)
     page.locator("button:has-text('Download Glow')").first.click()
     page.wait_for_selector("text=Running · Glow", timeout=15000)

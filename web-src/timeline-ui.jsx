@@ -28,7 +28,7 @@ const ICON = { reminders: Bell, radar: Radar, life: Users, money: Wallet, xray: 
 // v8.2 (Ali picked 1A): the chips on top — All · Money · Reminders · Dates · Guardian
 const CHIPS = [["all", "All"], ["money", "Money"], ["reminders", "Reminders"], ["dates", "Dates"], ["guardian", "Guardian"]];
 // the parts' own pages [page, name, the chip it belongs to]
-const PAGES = [["life", "People & plans", "money"], ["reminders", "Reminders", "reminders"], ["errands", "Errands", "reminders"], ["radar", "Dates", "dates"], ["xray", "Chat X-Ray", ""], ["guardian", "Guardian", "guardian"]];
+const PAGES = [["life", "People & plans", "money"], ["reminders", "Reminders", "reminders"], ["errands", "Errands", "reminders"], ["radar", "Dates", "dates"], ["xray", "Read a chat", ""], ["guardian", "Guardian", "guardian"]];
 const KIND = { errand: "Errand", reminder: "Reminder", trial: "Free trial", renewal: "Renewal", return: "Return window", warranty: "Warranty", expiry: "Document expiry", other: "Date",
   pay: "You pay", collect: "Comes in", bill: "Bill", owe: "You owe", owed: "Owed to you", promise: "Promise", guardian: "Guardian" };
 const T2 = (k, v) => tr(k, v);
@@ -242,7 +242,7 @@ export function TimelinePage({ navTo, doIt, flash }) {
           linked to its payment in Money */}
       <section className={U.card + " p-3"} data-testid="fu-things">
         <button onClick={() => setThingsOpen(!thingsOpen)} className="w-full min-h-[40px] text-start text-[13.5px] flex items-center gap-2" aria-expanded={thingsOpen} data-testid="fu-things-toggle">
-          <b className="flex-1 min-w-0">{tr("Things I own")}{thingsN ? " · " + thingsN : ""}</b><span className={U.muted}>{thingsOpen ? tr("Hide") : tr("See")}</span></button>
+          <b className="flex-1 min-w-0">{tr("My things")}{thingsN ? " · " + thingsN : ""}</b><span className={thingsOpen ? U.muted : "c-acc text-[17px] font-extrabold rtl:-scale-x-100"}>{thingsOpen ? tr("Hide") : "›"}</span></button>
         {thingsOpen ? <div className="pt-2"><MyThings flash={flash} navTo={navTo} /></div> : null}
       </section>
       {doIt ? <U.PageBox value={say} setValue={setSay} onSend={(t) => say2(t)} hint={tr("Say or type it — “the maid is now 700”")} sendLabel={tr("Send")}

@@ -13,7 +13,7 @@ with sync_playwright() as p:
     ctx, page = new_page(br, env, errors)
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
     # a 12 GB phone (the test phone)
-    page.locator("header button:has-text('No model')").click(); page.wait_for_timeout(300)
+    page.locator("header button:has-text('AI not downloaded')").click(); page.wait_for_timeout(300)
     ids = page.evaluate("[...document.querySelectorAll('[data-testid^=tier-]')].map(e => e.dataset.testid)")
     check("tier-xs" not in ids and "tier-sm" not in ids, "12 GB phone: Spark (0.8B) and Glow (2B) are not offered (%s)" % ", ".join(i[5:] for i in ids))
     # v6.35 (Ali: "remove Core Max and higher from the mobile version"): the big models are computer-only, never listed on a phone
@@ -29,7 +29,7 @@ with sync_playwright() as p:
     ctx.close()
     ctx, page = new_page(br, env, errors, extra_init="Object.defineProperty(navigator, 'userAgentData', { get: () => ({ mobile: true }) }); try { localStorage.setItem('attune:ram', '4'); } catch (e) {}")
     page.goto(env.url); page.wait_for_selector("nav", timeout=15000)
-    page.locator("header button:has-text('No model')").click(); page.wait_for_timeout(300)
+    page.locator("header button:has-text('AI not downloaded')").click(); page.wait_for_timeout(300)
     ids = page.evaluate("[...document.querySelectorAll('[data-testid^=tier-]')].map(e => e.dataset.testid)")
     check("tier-sm" in ids and "tier-xs" not in ids and "tier-xl" not in ids, "4 GB phone: Glow offered, Spark and Zenith (12 GB) not (%s)" % ", ".join(i[5:] for i in ids))
     page.evaluate("window.__attuneBack()"); page.wait_for_timeout(200)

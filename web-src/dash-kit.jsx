@@ -38,9 +38,12 @@ export function Bars({ rows, bars, line, label, height = 168, testid, hiColor })
       {rows.map((r, i) => <text key={i} x={step * i + step / 2} y={height - 4} textAnchor="middle" fontSize="11" fontWeight={r.hi ? 800 : 600} fill={r.hi ? "var(--c-ink)" : "var(--c-mut)"}>{label(r)}</text>)}
     </svg></div>;
 }
+/** v10.9.19 W9A (Ali's pick): "See all → Agents report" → "Agents report ›" — the part after the arrow, in every language (each keeps
+ *  its → / ←). The one place every report link's name goes through. */
+export const reportName = (t) => { const p = String(t == null ? "" : t).split(/\s*[→←]\s*/); return p.length > 1 && p[p.length - 1] ? p[p.length - 1] : String(t == null ? "" : t); };
 export function SeeAll({ title, sub, cta, onClick, testid }) {
   return <button onClick={onClick} data-testid={testid} className={card + " w-full text-start p-4 min-h-[56px] flex items-center gap-3 hover:border-[var(--c-acc)] transition-colors duration-150"}>
-    <span className="min-w-0 flex-1"><span className="block text-[14px] font-extrabold">{title}</span>{sub ? <span className="block text-[12px] text-[var(--c-mut)] leading-snug">{sub}</span> : null}</span>
-    <span className="text-[13px] font-extrabold text-[var(--c-acc)] inline-flex items-center gap-1 shrink-0">{cta}<ArrowRight size={15} className="rtl:rotate-180" /></span>
+    <span className="min-w-0 flex-1"><span className="block text-[14px] font-extrabold">{reportName(title)}</span>{sub ? <span className="block text-[12px] text-[var(--c-mut)] leading-snug">{sub}</span> : null}</span>
+    <span className="text-[17px] font-extrabold text-[var(--c-acc)] shrink-0 rtl:-scale-x-100" aria-hidden="true">›</span>
   </button>;
 }
