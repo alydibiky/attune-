@@ -156,7 +156,7 @@ export function reminderText(c, s, days, lang) {
   // (v10.9.18 launch recheck: `tr(REMIND.en)` translated a function — nothing — so the message stayed English in 19 languages; now the
   // sentence itself goes through tr(), placeholders kept, in all 20 languages)
   const which = c.kind === "installment" ? (ar ? ` (القسط ${s.i + 1} من ${c.count})` : tr(" (installment {i} of {c})", { i: s.i + 1, c: c.count })) : "";
-  return ar ? REMIND.ar(c.person, amt, which, showDay(s.date)) : tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏", { n: c.person, a: amt, w: which, d: showDay(s.date) });
+  return ar ? REMIND.ar(c.person, amt, which, showDay(s.date)) : tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏", { n: c.person, a: amt, w: which, d: showDay(s.date) }).replace(/\.\.(?=\s|$)/g, ".");   // (Russian "5 нояб." + the full stop → one dot)
 }
 
 // ---- the honest counter ----

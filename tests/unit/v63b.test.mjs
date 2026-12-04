@@ -43,10 +43,10 @@ for (const [k, c] of Object.entries(P.CITIES)) for (let d = 0; d < 365; d += 1) 
   const t = P.fastTimes(date, c.lat, c.lon, P.zoneOffset(date, c.tz));
   if (t.fajrMin == null || t.maghribMin == null) { rBad.push(`${k} ${d}: no time`); continue; }
   if (!(t.hours >= 10.3 && t.hours <= 17.6)) rBad.push(`${k} day ${d}: a ${t.hours} h fast`);
-  if (!(t.fajrMin >= 3 * 60 && t.fajrMin <= 7 * 60)) rBad.push(`${k} day ${d}: Fajr ${t.fajr}`);
-  if (!(t.maghribMin >= 16.5 * 60 && t.maghribMin <= 21 * 60)) rBad.push(`${k} day ${d}: Maghrib ${t.maghrib}`);
+  if (!(t.fajrMin >= 2.75 * 60 && t.fajrMin <= 7 * 60)) rBad.push(`${k} day ${d}: Fajr ${t.fajr}`); /* v10.9.19: Tunis / Algiers (east in their zone) ≈ 02:57 in June */
+  if (!(t.maghribMin >= 16.25 * 60 && t.maghribMin <= 21 * 60)) /* v10.9.19: Beirut (added for the country default) has a real 16:29 sunset in December */ rBad.push(`${k} day ${d}: Maghrib ${t.maghrib}`);
 }
-eq(rBad.slice(0, 5), [], "16 cities × 365 days: Fajr 03:00–07:00 (Istanbul winter ≈ 06:40), Maghrib 16:30–21:00, fasts 10–17.5 h, never missing");
+eq(rBad.slice(0, 5), [], "16 cities × 365 days: Fajr 02:45–07:00 (Istanbul winter ≈ 06:40), Maghrib 16:15–21:00, fasts 10–17.5 h, never missing");
 
 // ---- body fat, score, search, reader: behave as they should when inputs change ----
 const bf = [80, 90, 100, 110, 120].map((w) => P.bodyFat({ sex: "m", height: 178, waist: w, neck: 40 }));

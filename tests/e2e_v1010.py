@@ -36,7 +36,7 @@ with sync_playwright() as p:
     page.set_viewport_size({"width": 390, "height": 844}); page.goto(env.url); page.wait_for_timeout(1500)
     # ---- T1
     open_mode(page, "timeline", "[data-testid=fu-things]")
-    check("Things I own · 1" in page.inner_text("[data-testid=fu-things-toggle] >> visible=true"), "Follow-ups has “Things I own · 1”")
+    check("My things · 1" in page.inner_text("[data-testid=fu-things-toggle] >> visible=true"), "Follow-ups has “My things · 1” (W picks: the name)")
     page.click("[data-testid=fu-things-toggle] >> visible=true"); page.wait_for_selector("[data-testid=thing-row] >> visible=true", timeout=3000)
     check("24,999 · in Money" in page.inner_text("[data-testid=thing-money] >> visible=true"), "the TV's price is its payment in Money: " + page.inner_text("[data-testid=thing-money] >> visible=true"))
     page.click("[data-testid=thing-money] >> visible=true"); page.wait_for_selector("[data-testid=money-tx-sheet] >> visible=true", timeout=5000)

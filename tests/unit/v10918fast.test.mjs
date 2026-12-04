@@ -69,7 +69,7 @@ ok(JSON.stringify(a.filter((x) => x.k !== "newName")) === JSON.stringify(b.filte
   I.setLang("ru", { save: false }); const ru = G.reminderText(c, s, 30, "ru");
   I.setLang("de", { save: false }); const de = G.reminderText(c, s, 30, "de");
   I.setLang("en", { save: false }); const en = G.reminderText(c, s, 30, "en");
-  ok(/Привет, Laila/.test(ru) && /2,000 EGP/.test(ru) && /платёж 2 из 6/.test(ru) && /2026-11-05/.test(ru), "Russian reminder: " + ru);
+  ok(/Привет, Laila/.test(ru) && /2,000 EGP/.test(ru) && /платёж 2 из 6/.test(ru) && /5 нояб\.(?!\.)/.test(ru) && !/\.\./.test(ru), "Russian reminder (v10.9.19: the date the people's way, one dot): " + ru);
   ok(/Hallo Laila/.test(de) && /Rate 2 von 6/.test(de), "German reminder: " + de);
   ok(/^Hi Laila/.test(en) && /installment 2 of 6/.test(en), "English unchanged");
   ok(/القسط 2 من 6/.test(G.reminderText({ ...c, person: "ليلى" }, s, 30, "fr")), "an Arabic name still gets the Arabic message");
