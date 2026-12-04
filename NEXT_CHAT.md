@@ -19,9 +19,18 @@
 > - **Per country (Ali, 4 Dec: "customized for each country — zakat closed in non-majority-Muslim countries unless opened in settings, etc")**:
 >   web-src/faith.js decides (MUSLIM_MAJORITY, the person's switch wins); Money tabs + card follow; Settings › Your day › "Zakāt in Money";
 >   Fit's halal list is the same set. Tests: tests/unit/v10919faith + tests/e2e_v10919faith (390 + 1366). The harness keeps Zakāt on for the
->   older tests. **Waiting**: C1 example sentences per country, C2 prayer / Ramadan switches under "Faith", C3 Hijri date on Home —
->   https://claude.ai/artifact/RjSEhgMK6cwBcXqBdkUmTE (docs/mockups/country.html). Nigeria (≈ half Muslim) is on — said to Ali.
->   Lessons 22–27 in LESSONS_PENDING.md.
+>   older tests. **C1A C2A C3A DONE (Ali's picks)**: C1A web-src/examples.js — names + amounts for all 30 countries (US "Mike owes me 50",
+>   Germany "Mittagessen 12, Taxi 18"), 25 sentences × 20 languages, used by Home (hint, empty-state chips, computer box), first minute,
+>   Money, Safe to spend, People & plans, Follow-ups, People, message alerts. The test runs every country × 21 languages through the real
+>   Home reader (26,495 checks) — it found reader bugs, fixed in their one module: «обед 150, такси 60» / «almoço» / «makan siang» recorded
+>   nothing (logtext WORLD_CAT + doit), «午饭 15，打车 12» (the CJK comma), "spent 45,000 on lunch" = "Fried egg on toast" (fitread / doit
+>   thousands comma), "I lent José 50" = "Jos" (life.js accents), «Mike عليه 50», "Emre'nin bana … borcu var" (worldlang), "öğle yemeği"
+>   cut to "öğ yemeğ" (logtext noteOf). C2A (Ali's note: Muslim-majority → on by themselves, elsewhere off): dayset.js prayers + Ramadan
+>   follow faithDefault until the person touches them (`own`); Settings › Your day keeps them in the list there, elsewhere under a closed
+>   "Faith ▸" (Prayer times · Ramadan · Zakāt + the Hijri switch); prayer city follows the country (fitplus homeCity, 21 new cities).
+>   C3A: faith.hijriLine — "Friday, December 4 · 24 Jumada II 1448 AH" under the date on phone + computer Home, month names by Intl in the
+>   app's language. Tests: tests/unit/v10919examples + tests/e2e_v10919faith (390 + 1366). Nigeria (≈ half Muslim) is on — said to Ali.
+>   Lessons 22–30 in LESSONS_PENDING.md.
 
 > ## START HERE (4 Dec 2026 later — v10.9.18: Ali "do what's open, I want no mistakes … then a very very thorough recheck" + zakah + a stronger model)
 > - **The recheck**: LAUNCH_RECHECK.md (how, numbers, every finding). tests/launch_recheck.py: PART=sweep (31 pages; en + ar at 8 widths,

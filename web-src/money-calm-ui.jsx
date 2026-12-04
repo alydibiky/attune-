@@ -4,6 +4,7 @@
    Money Report: where the money went (donut), the weeks against the target, six months of money in and out, Zakāt as Yusr
    calculated it, and the month's ledger with Excel / PDF export. Phone and computer. Every number is code (money-report.js);
    the ledger itself (Yusr) stays one tap away. The screens are driven by MoneyTab (attune.jsx), which keeps Yusr connected.  */
+import { ex } from "./examples.js";   // v10.9.19 C1A: amounts from the person's country
 import { faithOn } from "./faith.js";   // v10.9.19 per country
 import React, { useState } from "react";
 import { Camera, Mic, ArrowRight, ArrowLeft, ChevronLeft, ChevronRight, ChevronDown, X, FileDown, FileText, Upload, BookOpen, ShieldCheck, Loader2, Sparkles } from "lucide-react";
@@ -31,7 +32,7 @@ const Arrow = ({ back, size = 15 }) => back ? <ArrowLeft size={size} className="
 /** The one box: write payments ("lunch 150, taxi 60") or ask ("how much on food this week?"). */
 export function MoneyBox({ onSubmit, busy, onReceipt, onVoice, listening, wide }) {
   // v8.7 (Ali picked P5-C): the same box as Home and every page — only the hint is Money's
-  return <U.PageBox hint={wide ? tr("Write a payment or ask… «lunch 150, taxi 60»") : tr("Write or ask… lunch 150, taxi 60")} label={tr("Write a payment or ask a question")}
+  return <U.PageBox hint={wide ? ex("moneyWide") : ex("moneyNarrow")} label={tr("Write a payment or ask a question")}
     onSend={onSubmit} busy={busy} onPhoto={onReceipt} photoLabel={tr("Receipt")} onVoice={onVoice} listening={listening} sendLabel={tr(wide ? "Record" : "Add")}
     ids={{ box: "money-box", input: "money-box-input", photo: "money-box-receipt", voice: "money-box-voice", go: "money-box-go" }} />;
 }
@@ -115,7 +116,7 @@ function Recent({ rep, openLedger, title }) {
         <button onClick={() => openLedger("home")} className={U.tag("gray") + " tabular-nums min-h-[28px]"} data-testid="money-recent-count">{T("{n} this month", { n: rep.month.count })}</button>
       </div>
       {rep.recent.length ? <div className="flex flex-col gap-2">{rep.recent.map((t) => <TxRow key={t.id} t={t} cur={rep.cur} onClick={() => openLedger("tx:" + t.id)} />)}</div>
-        : <p className={"m-0 text-[13px] " + U.muted}>{tr("Nothing logged yet — write it in the box above: “lunch 150, taxi 60”.")}</p>}
+        : <p className={"m-0 text-[13px] " + U.muted}>{ex("moneyEmpty")}</p>}
     </div>);
 }
 
@@ -166,7 +167,7 @@ export function MoneyCalm({ rep, all, account, setAccount, wide, box, result, cl
             <button onClick={() => openLedger("home")} className="min-h-[36px] px-2.5 rounded-[12px] text-[12.5px] font-bold text-[var(--c-acc)] hover:bg-[var(--c-soft)] inline-flex items-center gap-1" data-testid="money-recent-count">{tr("Full ledger")}<Arrow size={13} /></button>
           </div>
           {rep.recent.length ? <div className="flex flex-col gap-2">{rep.recent.map((t) => <TxRow key={t.id} t={t} cur={rep.cur} onClick={() => openLedger("tx:" + t.id)} />)}</div>
-            : <p className={"m-0 text-[13px] " + U.muted}>{tr("Nothing logged yet — write it in the box above: “lunch 150, taxi 60”.")}</p>}
+            : <p className={"m-0 text-[13px] " + U.muted}>{ex("moneyEmpty")}</p>}
         </div>
       </div>
       <div className="flex flex-col gap-3.5 min-w-0">

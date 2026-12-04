@@ -1,6 +1,7 @@
 /* ---- v9.9: FU6 — Attune asks, you answer (the FU1 page is in archive/followups-fu1/). Before: v6.38 (upgrade M3) — Follow-ups → Timeline: everything coming up on one list by day — reminders, dates, People & plans
    payments, bills, debts and the promises people made in chats — each with "what slips if you skip this" and a tap that opens
    the page that owns it. Code only (timeline.js), from the same stores those pages keep. */
+import { ex } from "./examples.js";   // v10.9.19 C1A: names and amounts from the person's country
 import { loadSubs } from "./subslist.js";   // v10.9.13 D6A: the one subscriptions list
 const subsLines = () => { try { return loadSubs().lines; } catch (e) { return []; } };
 import { projectDates } from "./projlinks.js";   // v10.1 P1
@@ -103,7 +104,7 @@ export function TimelinePage({ navTo, doIt, flash }) {
     if (!r && /\b(today|tonight|tomorrow|mon|tue|wed|thu|fri|sat|sun)\w*\b|\b\d{1,2}\s*(am|pm)\b|\d{1,2}:\d{2}|النهارده|بكره|بكرة|الساعه|الساعة|السبت|الحد|الاتنين|التلات|الاربع|الخميس|الجمعه|الجمعة/i.test(text)) { try { r = doIt((/[\u0600-\u06ff]/.test(text) ? "فكرني " : tr("remind me ")) + text); } catch (e) {} }
     if (r && r.lines && r.lines.length) { flash && flash(r.lines.map((x) => x.text).join(" · ")); setSay(""); setV((x) => x + 1); }
     else if (r && r.answer) flash && flash(r.answer);
-    else { flash && flash(tr("I couldn't read that — try: “Ahmed owes me 12,000, 1,000 a month” or “remind me Sunday at 5 to call the client”")); return false; }
+    else { flash && flash(ex("tryEither")); return false; }
   };
   // a payment with someone: tick it here when it is paid
   // (Ali, 16 Nov: "why it's You pay, not Baba pays — although inside it says Baba pays, in Claude and Gemini") a payment someone else

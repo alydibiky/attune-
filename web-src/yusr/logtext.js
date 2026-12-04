@@ -69,7 +69,8 @@ export function amountsIn(text) {
 /** Split "lunch 150, taxi 60 and got salary 30000" into one piece per item. */
 export function clauses(text) {
   const t = normDigits(text).replace(/\r/g, "");
-  return t.split(/\n|[;؛،]|,(?!\d{3}\b)|\s+(?:and|then|also|plus|ثم|وبعدين|وكمان|كمان)\s+|\s+و(?=\s*\S*\s*\d)|\s+و(?=(?:قبضت|دفعت|صرفت|اشتريت|استلمت|جالي|اخدت|خدت|بنزين|تاكسي|اوبر|أوبر|غدا|عشا|فطار|قهوة|شاي)\b)/)
+  // v10.9.19: the Chinese / Japanese comma and list mark («午饭 15，打车 12», 「昼食 12、タクシー 18」) part items too
+  return t.split(/\n|[;؛،，、；]|,(?!\d{3}\b)|\s+(?:and|then|also|plus|ثم|وبعدين|وكمان|كمان)\s+|\s+و(?=\s*\S*\s*\d)|\s+و(?=(?:قبضت|دفعت|صرفت|اشتريت|استلمت|جالي|اخدت|خدت|بنزين|تاكسي|اوبر|أوبر|غدا|عشا|فطار|قهوة|شاي)\b)/)
     .map((x) => (x || "").trim()).filter(Boolean);
 }
 
@@ -101,9 +102,18 @@ export function dateIn(text, today) {
 }
 
 const NOT_TYPO = new Set(["charged", "charges", "charge", "debited", "credited", "balance", "account", "accounts", "purchase", "payment", "payments", "transaction", "approved", "available", "total", "order", "orders", "receipt", "invoice", "transfer", "transferred", "received", "refund", "refunded", "deposit", "withdrawal", "card", "cards", "ending", "amount", "limit", "dear", "customer", "thank", "thanks", "successful", "successfully", "your", "with", "from", "that", "this", "have", "been", "will", "date", "time"]);
+// v10.9.19 C1A (the examples per country, tests/unit/v10919examples.test.mjs: «обед 150, такси 60», «almoço 15, táxi 12», «makan siang
+// 15, taksi 12» were not recorded at all — no word in them was a known kind of spending): meals and rides in the other 18 languages.
+// Words in scripts with spaces are whole words; Chinese / Japanese / Thai have no spaces, so there the word itself is enough.
+const W_ = (list) => new RegExp("(?<![\\p{L}])(?:" + list + ")(?![\\p{L}])", "iu");
+export const WORLD_CAT = {
+  food: new RegExp(W_("almuerzo|comida|cena|desayuno|restaurante|déjeuner|dîner|petit[- ]déjeuner|resto|restaurant|mittagessen|abendessen|frühstück|essen|almoço|jantar|café da manhã|lanche|pranzo|colazione|ristorante|обед|ужин|завтрак|еда|ресторан|кафе|öğle yemeği|akşam yemeği|kahvaltı|yemek|restoran|makan siang|makan malam|sarapan|makan|दोपहर का खाना|रात का खाना|खाना|नाश्ता|دوپہر کا کھانا|کھانا|ناشتہ|ناهار|شام|صبحانه|رستوران|দুপুরের খাবার|খাবার|নাস্তা|chakula cha mchana|chakula|mgahawa|ăn trưa|bữa trưa|ăn tối|ăn sáng|점심|저녁|아침|식사").source + "|午饭|午餐|晚饭|晚餐|早餐|吃饭|昼食|ランチ|夕食|朝食|昼ご飯|อาหารกลางวัน|อาหารเย็น|อาหาร", "iu"),
+  transport: new RegExp(W_("taxis?|táxi|taksi|такси|метро|автобус|métro|u-bahn|autobús|ônibus|autobus|otobüs|ojek|टैक्सी|ٹیکسی|تاکسی|ট্যাক্সি|teksi|xe ôm|택시").source + "|出租车|打车|タクシー|แท็กซี่", "iu"),
+};
 /** The category id for a piece of text (one of `ids`, else "other"). */
 export function catOf(text, ids = Object.keys(CAT_WORDS).concat("other")) {
   for (const [id, re] of Object.entries(CAT_WORDS)) if (ids.includes(id) && re.test(text)) return id;
+  for (const [id, re] of Object.entries(WORLD_CAT)) if (ids.includes(id) && re.test(text)) return id;
   // REPAIR P2 (tests/p2/gen.mjs: «الصيدليه» was Other, «الصيدلية» Health): ه / ة at a word's end and the alef forms are the same word —
   // the way people really type them
   { const v = String(text || "").replace(/ه(?=$|[\s,،.!؟?\d])/g, "ة").replace(/[أإآ]/g, "ا"), v2 = String(text || "").replace(/ة(?=$|[\s,،.!؟?\d])/g, "ه");
@@ -144,8 +154,8 @@ export function accountIn(text, accounts = []) {
 // (persona 1: notes kept "last friday", "da3et 3ala el", a "-" — the words that say when / paid are not what it was)
 const noteOf = (clause, amountRaw) => clause.replace(amountRaw, " ").replace(/(^|\s)[-–−](?=\s|$)/g, " ")
   .replace(/\b(last|this|next) (sun|mon|tue|wed|thu|fri|sat)[a-z]*\b|\b(last|this) (week|month|night)\b|\b\d+ days? ago\b|\b(on )?(sun|mon|tues?|wed(nes)?|thu(rs)?|fri|satur)day\b/gi, " ")
-  .replace(/\b(da3et|dafa3t|dafa3et|saraft|sraft|shtaret|eshtaret|3ala|3la|el|fe|f|b)\b/gi, " ").replace(/\b(EGP|LE|L\.E\.?|pounds?|egp|usd|\$|sar|aed|جنيه|ج\.م|جم|ج|ريال|درهم|دولار)\b/gi, " ")
-  .replace(/\b(spent|paid|bought|for|on|today|yesterday|got|received|i|my|the|a)\b|صرفت|دفعت|اشتريت|النهارده|امبارح|على|في|ب(?=\s)/gi, " ")
+  .replace(/(?<![\p{L}\p{N}_])(da3et|dafa3t|dafa3et|saraft|sraft|shtaret|eshtaret|3ala|3la|el|fe|f|b)(?![\p{L}\p{N}_])/giu, " ").replace(/(?<![\p{L}\p{N}_])(EGP|LE|L\.E\.?|pounds?|egp|usd|\$|sar|aed|جنيه|ج\.م|جم|ج|ريال|درهم|دولار)(?![\p{L}\p{N}_])/giu, " ")
+  .replace(/(?<![\p{L}\p{N}_])(spent|paid|bought|for|on|today|yesterday|got|received|i|my|the|a)(?![\p{L}\p{N}_])|صرفت|دفعت|اشتريت|النهارده|امبارح|على|في|ب(?=\s)/giu, " ")   // (v10.9.19: whole words in every script — "öğle yemeği" was "öğ yemeğ")
   .replace(/\s+/g, " ").trim().slice(0, 80);
 
 /**

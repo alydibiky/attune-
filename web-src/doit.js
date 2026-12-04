@@ -17,7 +17,7 @@ import { numWords, notSpent, splitOrders, tidy } from "./sense.js";   // v9.9.17
 import { tr } from "./i18n.js";
 import { readMealText } from "./fitread.js";
 import { makerOf } from "./makers.js";
-import { readLocal, CAT_WORDS, catOf, fixTypos, isQuestion } from "./yusr/logtext.js";
+import { readLocal, CAT_WORDS, WORLD_CAT, catOf, fixTypos, isQuestion } from "./yusr/logtext.js";
 import { potIntent, addPot, loadPots, planMonth, POTS_KEY } from "./planner.js";
 import { morningCard } from "./morning.js";
 import { billsIntent, billsAnswer } from "./bills.js";
@@ -248,7 +248,7 @@ function understand1(text, opts = {}) {
   // the money was lost — a meal word made it "food", and food left with Fit): a short list of "thing amount" / "amount thing" where
   // at least one thing is a known kind of spending is money (anything unsure in it is asked, never guessed — doSure)
   if (!actions.length && !u.ask) {
-    const t0 = fixTypos(String(text || "").trim()), parts = t0.split(/\s*(?:,|،|;|\band\b|\s+و\s*)\s*/i).filter(Boolean);
+    const t0 = fixTypos(String(text || "").trim()), parts = t0.split(/\s*(?:,(?!\d{3}\b)|،|;|\band\b|\s+و\s*)\s*/i).filter(Boolean);
     const PART = /^\s*(?:[\p{L}][\p{L}\s'’-]{1,30}\s+[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج|cash|كاش)?|[\d٠-٩][\d٠-٩,.]*\s*(?:k|egp|le|pounds?|جنيه|ج)?\s+[\p{L}][\p{L}\s'’-]{1,30})(?:\s+(?:with|for|at|from|to|in|on|مع|عند|في|من|يوم)\s+[\p{L}][\p{L}\s'’-]{1,30})?\s*$/iu;   // (REPAIR P2: "lunch 150 with omar" — who it was with / where)
     if (parts.length && parts.length <= 6 && parts.every((x) => PART.test(x)) && !QUESTION.test(t0) && !REQ.test(t0) && !NOT_A_LOG.test(t0) && !/\b(ate|eaten|drank)\b|اكلت|أكلت|كلت|شربت/i.test(t0)) {
       const r = readLocal(t0, { today: isoDay(opts.now || Date.now()) }), items = (r.items || []).filter((x) => x.amount >= 1);
@@ -457,7 +457,8 @@ function understandAllRaw(text, { now = Date.now(), stores = {} } = {}) {
   const rest = ml ? fold(t).replace(WATER, " ") : t;
   // v6.43 (Ali's "I had koshari for lunch and paid 85 pounds"): the part about money is not food — the food reader reads only
   // the other parts (it said "Not found: paid pounds")
-  const parts = rest.split(/\s*(?:,|،|;|\band then\b|\bthen\b|\band\b|\s+و(?=\s*(?:دفعت|صرفت|اشتريت|بـ?\d))|\s+و\s+)\s*/i).filter(Boolean);
+  // (v10.9.19 C1A: "spent 45,000 on lunch" was split at the thousands comma and saved as "Fried egg on toast" — a comma before three digits is part of the number)
+  const parts = rest.split(/\s*(?:,(?!\d{3}\b)|،|;|\band then\b|\bthen\b|\band\b|\s+و(?=\s*(?:دفعت|صرفت|اشتريت|بـ?\d))|\s+و\s+)\s*/i).filter(Boolean);
   const isMoney = (x) => MONEY_VERB.test(x) || (CURRENCY.test(x) && /\d/.test(latin(x)));
   const foodText = parts.length > 1 && parts.some(isMoney) && parts.some((x) => !isMoney(x)) ? parts.filter((x) => !isMoney(x)).join(", ") : rest;
   const meal = readMealText(foodText);
@@ -482,7 +483,7 @@ function understandAllRaw(text, { now = Date.now(), stores = {} } = {}) {
       const all = r.items.filter((x) => x.amount >= 1);
       if (all.length > 1) actions.push({ kind: "money", items: all.map((x) => ({ ...x, cat: x.cat === "other" && x === all[0] ? "food" : x.cat })) });
       else if (it) actions.push({ kind: "money", items: [{ ...it, amount: it.amount, cat: it.cat === "other" ? "food" : it.cat, note: foodText !== rest && named ? named : it.note }] }); }
-  } else if (money || Object.entries(CAT_WORDS).some(([k, re]) => k !== "food" && re.test(rest))
+  } else if (money || Object.entries(CAT_WORDS).some(([k, re]) => k !== "food" && re.test(rest)) || Object.entries(WORLD_CAT).some(([k, re]) => k !== "food" && re.test(rest))   // v10.9.19: «обед 150, такси 60»
     // v9.0 (the sentence bank: "lunch 150" and «غدا 150» — the examples on Home itself — went to Chat): a meal or a label with an
     // amount and no food named is money spent on food
     // (the 1M test: "lunch for 250 at the mall", "breakfast for 95 at Zooba" — the place after the amount kept it from money)

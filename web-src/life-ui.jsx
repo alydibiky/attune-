@@ -3,6 +3,7 @@
    read by code (life.js parseLife; the phone's model only if the rules can't, and only when one is loaded) → a preview to
    check → saved. Each commitment shows its payments as checkboxes; ticking one offers to add it to Money (the same
    sentence Money reads from a bank message, confirmed there). Tests: tests/e2e_v727life.py.                                    */
+import { ex } from "./examples.js";   // v10.9.19 C1A
 import { showDay } from "./when.js";   // v10.9.19: dates the way people write them
 import { PayerAsk, PayerRow } from "./payer-ui.jsx";
 import React, { useMemo, useState } from "react";
@@ -232,7 +233,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
     if (!c) { const h = parseHolding(t); if (h) { setDraft({ kind: "holding", holding: h, source: t }); return; } }
     if (!c) { const e = parseCar(t); if (e) { setDraft({ kind: "car", entry: e, source: t }); return; } }
     if (!c && ask) { setBusy(true); try { c = readLifeModel(await ask(lifeModelPrompt(t))); } catch (e) { c = null; } setBusy(false); }
-    if (!c) { flash && flash(tr("I couldn't read an amount and who — try: “Ahmed owes me 12,000, 1,000 a month for a year”")); return; }
+    if (!c) { flash && flash(ex("tryLoan")); return; }
     setDraft({ ...c, source: t });
   };
   // v6.27: one reminder per commitment — 9:00 on the day its next payment is due; moved on every tick
@@ -293,7 +294,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
         <div className="flex items-end gap-2">
           <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} dir="auto" data-testid="life-input"
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); read(); } } /* v9.8: one sentence — Enter reads it (the long boxes keep Enter = new line on phones) */}
-            placeholder={tr("“Ahmed owes me 500”")}
+            placeholder={ex("owesQ")}
             className={U.area + " flex-1 resize-none"} />
           <button className={U.btnP} onClick={read} disabled={busy || !text.trim()} data-testid="life-read">{busy ? "…" : tr("Read")}</button>
         </div>

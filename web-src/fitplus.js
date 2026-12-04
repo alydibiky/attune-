@@ -125,7 +125,29 @@ export const CITIES = {
   riyadh: { en: "Riyadh", ar: "الرياض", lat: 24.7136, lon: 46.6753, tz: "Asia/Riyadh" }, jeddah: { en: "Jeddah", ar: "جدة", lat: 21.4858, lon: 39.1925, tz: "Asia/Riyadh" },
   dubai: { en: "Dubai", ar: "دبي", lat: 25.2048, lon: 55.2708, tz: "Asia/Dubai" }, kuwait: { en: "Kuwait", ar: "الكويت", lat: 29.3759, lon: 47.9774, tz: "Asia/Kuwait" },
   doha: { en: "Doha", ar: "الدوحة", lat: 25.2854, lon: 51.531, tz: "Asia/Qatar" }, istanbul: { en: "Istanbul", ar: "إسطنبول", lat: 41.0082, lon: 28.9784, tz: "Europe/Istanbul" },
+  // v10.9.19 (Ali: prayer times on by themselves in every Muslim-majority country) — each of Attune's Muslim-majority countries has its cities
+  ankara: { en: "Ankara", ar: "أنقرة", lat: 39.9334, lon: 32.8597, tz: "Europe/Istanbul" }, mecca: { en: "Mecca", ar: "مكة المكرمة", lat: 21.3891, lon: 39.8579, tz: "Asia/Riyadh" },
+  medina: { en: "Medina", ar: "المدينة المنورة", lat: 24.5247, lon: 39.5692, tz: "Asia/Riyadh" }, abudhabi: { en: "Abu Dhabi", ar: "أبوظبي", lat: 24.4539, lon: 54.3773, tz: "Asia/Dubai" },
+  manama: { en: "Manama", ar: "المنامة", lat: 26.2285, lon: 50.586, tz: "Asia/Bahrain" }, muscat: { en: "Muscat", ar: "مسقط", lat: 23.588, lon: 58.3829, tz: "Asia/Muscat" },
+  amman: { en: "Amman", ar: "عمّان", lat: 31.9454, lon: 35.9284, tz: "Asia/Amman" }, beirut: { en: "Beirut", ar: "بيروت", lat: 33.8938, lon: 35.5018, tz: "Asia/Beirut" },
+  kl: { en: "Kuala Lumpur", ar: "كوالالمبور", lat: 3.139, lon: 101.6869, tz: "Asia/Kuala_Lumpur" },
+  karachi: { en: "Karachi", ar: "كراتشي", lat: 24.8607, lon: 67.0011, tz: "Asia/Karachi" }, lahore: { en: "Lahore", ar: "لاهور", lat: 31.5204, lon: 74.3587, tz: "Asia/Karachi" },
+  islamabad: { en: "Islamabad", ar: "إسلام آباد", lat: 33.6844, lon: 73.0479, tz: "Asia/Karachi" }, jakarta: { en: "Jakarta", ar: "جاكرتا", lat: -6.2088, lon: 106.8456, tz: "Asia/Jakarta" },
+  surabaya: { en: "Surabaya", ar: "سورابايا", lat: -7.2575, lon: 112.7521, tz: "Asia/Jakarta" }, casablanca: { en: "Casablanca", ar: "الدار البيضاء", lat: 33.5731, lon: -7.5898, tz: "Africa/Casablanca" },
+  rabat: { en: "Rabat", ar: "الرباط", lat: 34.0209, lon: -6.8416, tz: "Africa/Casablanca" }, algiers: { en: "Algiers", ar: "الجزائر", lat: 36.7538, lon: 3.0588, tz: "Africa/Algiers" },
+  tunis: { en: "Tunis", ar: "تونس", lat: 36.8065, lon: 10.1815, tz: "Africa/Tunis" }, lagos: { en: "Lagos", ar: "لاغوس", lat: 6.5244, lon: 3.3792, tz: "Africa/Lagos" },
+  abuja: { en: "Abuja", ar: "أبوجا", lat: 9.0765, lon: 7.3986, tz: "Africa/Lagos" }, kano: { en: "Kano", ar: "كانو", lat: 12.0022, lon: 8.592, tz: "Africa/Lagos" },
 };
+/** v10.9.19: each country's first city (prayer times when nothing is chosen yet) — Pakistan never gets Cairo's times. */
+export const COUNTRY_CITY = { eg: "cairo", sa: "riyadh", ae: "dubai", kw: "kuwait", qa: "doha", tr: "istanbul", bh: "manama", om: "muscat", jo: "amman", lb: "beirut",
+  my: "kl", pk: "karachi", id: "jakarta", ma: "casablanca", dz: "algiers", tn: "tunis", ng: "lagos" };
+/** The person's city when they never chose one: the phone's time zone if a city has it, else their country's first city, else Cairo. */
+export function homeCity(cc, tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })()) {
+  const byCountry = COUNTRY_CITY[String(cc || "").toLowerCase()];
+  if (byCountry && CITIES[byCountry].tz === tz) return byCountry;
+  const byZone = Object.keys(CITIES).find((k) => CITIES[k].tz === tz);
+  return byZone || byCountry || "cairo";
+}
 /** The city's own offset from UTC in minutes on that date (summer time included), from the phone's time-zone database. */
 export function zoneOffset(date, zone) {
   try {

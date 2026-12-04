@@ -2,7 +2,8 @@
 import React, { useState } from "react";
 import { CalendarDays, Plus } from "lucide-react";
 import { tr, getLang } from "./i18n.js";
-import { CITIES, zoneOffset } from "./fitplus.js";
+import { CITIES, zoneOffset, homeCity } from "./fitplus.js";
+import { myCountry } from "./country.js";
 import { prayerTimes, methodFor, parseTasks, planDay } from "./prayer.js";
 import { card, btnP, btnS, inp, area } from "./ui-kit.jsx";
 
@@ -12,10 +13,7 @@ const save = (v) => { try { localStorage.setItem(KEY, JSON.stringify(v)); } catc
 const NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib: "Maghrib", isha: "Isha", jumuah: "Jumu'ah", iftar: "Iftar", taraweeh: "Taraweeh" };
 /** Today is in Ramadan (the Umm al-Qura calendar on the phone). */
 export function isRamadan(d = new Date()) { try { return +new Intl.DateTimeFormat("en-u-ca-islamic-umalqura", { month: "numeric" }).format(d) === 9; } catch (e) { return false; } }
-function defaultCity() {
-  let z = ""; try { z = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) {}
-  return Object.keys(CITIES).find((k) => CITIES[k].tz === z) || "cairo";
-}
+function defaultCity() { return homeCity(myCountry()); }   // v10.9.19: the phone's zone, else the country's city (never Cairo for Karachi)
 
 export function PrayerPlanner({ onSchedule, flash }) {
   const [st, setSt] = useState(() => ({ city: defaultCity(), asr: 1, ...load() }));

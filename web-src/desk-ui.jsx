@@ -11,7 +11,9 @@ import React, { useState, useMemo, useEffect } from "react";
 import { Send, Star, LayoutGrid, Bell, Apple, Brain, MessageCircle } from "lucide-react";
 import { openRead } from "./readaloud-ui.jsx";
 import { DoResult } from "./doit-ui.jsx";
-import { tr, getLang } from "./i18n.js";
+import { tr, getLang, dateLocale } from "./i18n.js";
+import { hijriLine } from "./faith.js";
+import { ex } from "./examples.js";   // v10.9.19 C1A
 import { usePins, recentTools } from "./side-ui.jsx";
 import { BoxModes, takeBoxMode, BOX_HINT } from "./cmdbox-ui.jsx";
 import { LifeAnswer } from "./lifeask-ui.jsx";
@@ -89,7 +91,9 @@ export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, cmd 
   const starters = [["Summarise a PDF", "pdfchat"], ["Read a paper to me", "read"], ["Plan a weekend trip", null], ["My lists", "lists"], ["Convert a file", "convert"]];
   return (
     <div className="calm pt-2 pb-10 space-y-5" data-testid="desk-home">
-      <h1 className="text-[28px] font-black text-[var(--c-ink)] tracking-tight m-0">{tr(greeting())}{name ? ", " + name : ""}</h1>
+      <div><h1 className="text-[28px] font-black text-[var(--c-ink)] tracking-tight m-0">{tr(greeting())}{name ? ", " + name : ""}</h1>
+        {/* C3A on the computer too: today's date, with the Hijri date where it is on */}
+        {(() => { const now = new Date(), hij = hijriLine(now, dateLocale()); return hij ? <p className="c-sub m-0 mt-0.5 text-[13.5px]" data-testid="desk-date">{now.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long" }) + " · " + hij}</p> : null; })()}</div>
       <CrashCard />
       <div className="grid grid-cols-1 gap-4">
         <div className="rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-surf)] shadow-[0_2px_10px_rgba(0,0,0,0.06)] p-5">
@@ -97,7 +101,7 @@ export function DesktopHome({ tools, navTo, onAsk, engineReady, name, doIt, cmd 
           <div className="flex items-end gap-2 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] px-3.5 py-2.5 focus-within:border-[var(--c-acc)] transition-colors duration-150">
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={1} dir="auto" data-testid="home-ask"
               onKeyDown={(e) => { if (enterSends(e)) { e.preventDefault(); send(); } }}
-              placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : tr("Ask, or tell Attune what happened — «spent 150 on lunch», «remind me tomorrow at 9»…")} className="flex-1 resize-none bg-transparent text-[15.5px] font-semibold text-[var(--c-ink)] placeholder:text-[var(--c-mut)] placeholder:font-normal focus:outline-none py-1" />
+              placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : ex("deskHint")} className="flex-1 resize-none bg-transparent text-[15.5px] font-semibold text-[var(--c-ink)] placeholder:text-[var(--c-mut)] placeholder:font-normal focus:outline-none py-1" />
             <button onClick={send} disabled={!text.trim()} data-testid="home-send" aria-label={tr("Send")}
               className="w-11 h-11 rounded-[12px] bg-[var(--c-btn,var(--c-acc))] text-[var(--c-on-btn,var(--c-on-acc))] flex items-center justify-center disabled:opacity-40 transition-opacity duration-150"><Send size={17} className="rtl:-scale-x-100" /></button>
           </div>

@@ -1,6 +1,7 @@
 /* ---- v6.40 Message alerts — the card at the top of Follow-ups → Reminders: say who (and optionally which app or which word),
    Attune tells you the moment they message you. Needs Notification access (the same switch Money uses); the phone checks
    (MessageWatch.kt). Rules and the short log of alerts stay on the phone. */
+import { ex } from "./examples.js";   // v10.9.19 C1A: names and amounts from the person's country
 import React, { useEffect, useState } from "react";
 import { MessageSquare, Trash2, AlertTriangle, BellRing } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
@@ -23,7 +24,7 @@ export function WatchPanel({ native: N, flash }) {
   const put = (l) => setRules(W.saveWatch(l, ar ? "ar" : "en"));
   const add = (t) => {
     const p = W.parseWatch(t || text);
-    if (!p) return flash && flash(tr("Say who, like: tell me when Ahmed messages me"));
+    if (!p) return flash && flash(ex("watchWho"));
     put([W.newRule(p), ...rules]); setText("");
     flash && flash(tr("I'll tell you: {r}", { r: W.ruleText(p, ar) }));
   };
@@ -35,7 +36,7 @@ export function WatchPanel({ native: N, flash }) {
         <AlertTriangle size={14} className="shrink-0 mt-0.5" />{tr("Turn on Notification access for Attune so it can see new messages (Settings opens). If it is grey, see “restricted setting” in Money → Payments.")}</button> : null}
       <SmsSwitch native={N} compact />
       <form onSubmit={(e) => { e.preventDefault(); add(); }} className="flex gap-2">
-        <input value={text} onChange={(e) => setText(e.target.value)} dir="auto" placeholder={tr("e.g. tell me when Ahmed messages me")} data-testid="watch-input"
+        <input value={text} onChange={(e) => setText(e.target.value)} dir="auto" placeholder={ex("watchEg")} data-testid="watch-input"
           className={inp + " flex-1"} />
         <button className={btnP + " !h-11 !min-h-[44px] shrink-0"} data-testid="watch-add">{tr("Add")}</button>
       </form>

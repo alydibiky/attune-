@@ -17,7 +17,8 @@ import { labelOf, hiddenBy } from "./notelabels.js";   // v9.9.11
 import { loadDir } from "./entities.js";
 import { WhoAskCard } from "./noteteach-ui.jsx";
 import { loadReminders, saveReminders, syncToPhone } from "./actions.js";
-import { CITIES } from "./fitplus.js";
+import { CITIES, homeCity } from "./fitplus.js";
+import { myCountry } from "./country.js";
 import { isRamadan } from "./prayer-ui.jsx";
 
 const PRAYER_KEY = "attune:prayer:v1";
@@ -29,9 +30,9 @@ export const PRAYER_NAMES = { fajr: "Fajr", dhuhr: "Dhuhr", asr: "Asr", maghrib:
 export function useDayset() {
   const [v, setV] = useState(loadDayset);
   useEffect(() => { const f = () => setV(loadDayset()); window.addEventListener("attune-dayset", f); window.addEventListener("storage", f); return () => { window.removeEventListener("attune-dayset", f); window.removeEventListener("storage", f); }; }, []);
-  return [v, (p) => setV(saveDayset({ ...loadDayset(), ...p }))];
+  return [v, (p) => setV(saveDayset({ ...loadDayset(), ...p }, undefined, Object.keys(p || {})))];
 }
-const prayerCity = () => readJson(PRAYER_KEY, {}).city || "cairo";
+const prayerCity = () => readJson(PRAYER_KEY, {}).city || homeCity(myCountry());   // v10.9.19: the country's city, not always Cairo
 const ramadanNow = (now) => { try { if (window.__attuneForceRamadan) return true; } catch (e) {} return isRamadan(new Date(now)); };
 const access = () => { const n = N(); try { return !n || !n.payAccess || n.payAccess(); } catch (e) { return true; } };
 const timeOf = (t) => { try { return new Date(t).toLocaleTimeString(dateLocale(), { hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } };
@@ -139,23 +140,34 @@ const Switch = ({ on, onChange, label, sub, testid }) => <button onClick={() => 
   <span className="flex-1 min-w-0"><span className="block text-[14px] font-bold text-[var(--c-ink)]">{label}</span>{sub ? <span className="block text-[12.5px] c-sub">{sub}</span> : null}</span>
   <span className="w-11 h-6 rounded-full shrink-0 relative transition-colors" style={{ background: on ? "var(--c-acc)" : "var(--c-ln)" }}><span className="absolute top-0.5 w-5 h-5 rounded-full bg-white transition-all" style={{ insetInlineStart: on ? "22px" : "2px" }} /></span></button>;
 
-/** Settings → Your day: everything here is off until the person turns it on (Ali: "this is a global app"). */
+/** Settings → Your day. Faith features follow the country (C2A); the rest is off until the person turns it on. */
 export function DaySettings() {
   const [ds, set] = useDayset();
   const [city, setCity] = useState(prayerCity());
   const [showApps, setShowApps] = useState(false);
   const [zak, setZak] = useState(() => faithOn("zakat"));
+  const [hij, setHij] = useState(() => faithOn("hijri"));
   const putCity = (c) => { setCity(c); try { localStorage.setItem(PRAYER_KEY, JSON.stringify({ ...readJson(PRAYER_KEY, {}), city: c })); } catch (e) {} set({}); };
   const apps = useMemo(() => { const n = N(); let notes = []; try { notes = n && n.recallNotes ? JSON.parse(recallRaw(n) || "[]") : []; } catch (e) {}
     const m = new Map(); for (const x of notes) if (x && x.pkg && !m.has(x.pkg)) m.set(x.pkg, { pkg: x.pkg, app: x.app || x.pkg, kind: kindOf(x.pkg, x.app) }); return [...m.values()].sort((a, b) => a.app.localeCompare(b.app)); }, [showApps]);
-  const off = new Set(ds.offApps);
-  return <section className="space-y-1" data-testid="day-settings">
-    <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-0 mb-1">{tr("Your day")}</p>
-    <Switch on={ds.prayers} onChange={(v) => set({ prayers: v })} label={tr("Prayer times on Home")} sub={tr("The five prayers for your city, and a day planned around them. Off unless you want it.")} testid="set-prayers" />
+  // C2A (Ali, 4 Dec 2026): where most people are Muslim these are on by themselves and shown in the list; elsewhere they are off and kept
+  // together under "Faith ▸" — the person's switch always wins.
+  const faithOnByCountry = faithDefault("prayers");
+  const anyFaith = ds.prayers || ds.ramadan || zak || hij;
+  const faith = <>
+    <Switch on={ds.prayers} onChange={(v) => set({ prayers: v })} label={tr("Prayer times on Home")} sub={tr("The five prayers for your city, and a day planned around them.")} testid="set-prayers" />
     {ds.prayers ? <label className="flex items-center gap-2 ps-1 pb-2 text-[13px] font-bold"><span className="c-sub">{tr("City")}</span>
       <select value={city} onChange={(e) => putCity(e.target.value)} className={U.inp + " !w-auto !min-h-[40px] !h-10 text-[13px]"} data-testid="set-prayer-city">{Object.entries(CITIES).map(([k, v]) => <option key={k} value={k}>{tr(v.en)}</option>)}</select></label> : null}
     <Switch on={zak} onChange={(v) => { setFaith("zakat", v); setZak(v); }} label={tr("Zakāt in Money")} sub={faithDefault("zakat") ? tr("The Zakāt page and card in Money. On where most people are Muslim.") : tr("The Zakāt page and card in Money. Off in your country unless you turn it on.")} testid="set-zakat" />
     <Switch on={ds.ramadan} onChange={(v) => set({ ramadan: v })} label={tr("Ramadan mode")} sub={tr("Only during Ramadan: the countdown to iftar on Home and a day planned around the fast.")} testid="set-ramadan" />
+    <Switch on={hij} onChange={(v) => { setFaith("hijri", v); setHij(v); }} label={tr("Hijri date on Home")} sub={tr("Under today's date, in your language.")} testid="set-hijri" />
+  </>;
+  const off = new Set(ds.offApps);
+  return <section className="space-y-1" data-testid="day-settings">
+    <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-0 mb-1">{tr("Your day")}</p>
+    {faithOnByCountry ? faith : <details open={anyFaith || undefined} className="rounded-[14px] border border-[var(--c-ln)] px-3 py-1" data-testid="faith-group">
+      <summary className="min-h-[52px] flex items-center gap-2 cursor-pointer list-none"><span className="flex-1"><span className="block text-[14px] font-bold text-[var(--c-ink)]">{tr("Faith")} ▸</span>
+        <span className="block text-[12.5px] c-sub">{tr("Prayer times · Ramadan · Zakāt")}</span></span></summary>{faith}</details>}
     <Switch on={ds.notes} onChange={(v) => set({ notes: v })} label={tr("Use my notifications to plan my day")} sub={tr("Who wrote, what someone asked for at a time, what arrives today — read on this phone only.")} testid="set-notes" />
     {ds.notes ? <div className="ps-1 pb-2 space-y-1.5">
       {!access() ? <button onClick={() => { try { window.dispatchEvent(new CustomEvent("attune-notif-ask")); } catch (e) {} }} className={U.btnS + " h-10! min-h-[40px]!"} data-testid="set-notes-access">{tr("Turn on notification access")}</button> : null}

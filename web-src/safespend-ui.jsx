@@ -1,6 +1,7 @@
 /* ---- v6.37 (upgrade M1): the "Safe to spend today" line on Money (phone: a slim row above the ledger; computer: a card on
    Overview). The number is code (safespend.js) from the ledger, People & plans and the Radar — the same data Money shows.
    A tap opens what it counted: everything due until the next income, so the number is never a mystery. */
+import { ex } from "./examples.js";   // v10.9.19 C1A
 import { readJSON } from "./lsjson.js";
 import { planMonth, loadPots } from "./planner.js";
 import React, { useEffect, useMemo, useState } from "react";
@@ -64,7 +65,7 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
   // v8.5 (I1 of the 27 Oct review): with nothing written yet, one first step instead of "0 a day"
   if (!((j("ledger.v3", {}).txns || []).length) && !s.income && !(s.today > 0)) return (
     <div data-testid="safe-empty"><U.EmptyStart testid="money-start" title={tr("Your money starts here")} sub={tr("Write what you spend or earn above — then Attune shows what is safe to spend each day.")}
-      examples={getLang() === "ar" ? ["غدا 150", "المرتب 25,000", "تاكسي 60"] : ["lunch 150", "salary 25,000", "taxi 60"]}
+      examples={[ex("lunch"), ex("salary"), ex("taxi")]}
       onPick={(x) => { const m = x.match(/^(.+?)\s+([\d,]+)$/), inc = /salary|مرتب/i.test(x); try { window.dispatchEvent(new CustomEvent("attune-money-add", { detail: { type: inc ? "income" : "expense", amount: +String(m ? m[2] : 0).replace(/,/g, ""), note: m ? m[1].replace(/^ال/, "") : x, ...(inc ? {} : { cat: /taxi|تاكسي/i.test(x) ? "transport" : "food" }) } })); } catch (e) {} }} /></div>);
   // v8.7 (Ali picked P5-F): day one with no income written — not "0 a day", but one clear step (or "just track spending")
   const L0 = j("ledger.v3", {}), opts = j(KEY, {});

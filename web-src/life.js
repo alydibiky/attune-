@@ -133,8 +133,9 @@ function startOf(t, now) {
 const NOT_NAME = /^(i|me|my|he|she|they|we|you|him|her|them|the|a|an|his|it|this|that|انا|هو|هي|هم|احنا|انت|عليه|عليها|عليا|ليا|ليه|لي|من|علي|الي|في|ده|دي|كل|شهر|كمان)$/i;
 function personOf(raw, t) {
   const tries = [
-    /\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\s+(?:owes|will pay|is paying|pays|borrowed|took(?=[^.]{0,25}\bfrom me\b)|has to pay|must pay|will give|gives|will send|will return|is giving)\b/,
-    /\b(?:lent|loaned|gave|owe|paid|pay|to|from|with|lend|Lent)\s+([A-Z][a-z]+(?:\s[A-Z][a-z]+)?)\b/,
+    // (v10.9.19 C1A: "João", "José", "Ayşe" — a name with an accent was cut at it: "I lent José 50" was "Jos")
+    /(?<![\p{L}\p{N}_])(\p{Lu}\p{Ll}+(?:\s\p{Lu}\p{Ll}+)?)\s+(?:owes|will pay|is paying|pays|borrowed|took(?=[^.]{0,25}\bfrom me\b)|has to pay|must pay|will give|gives|will send|will return|is giving)\b/u,
+    /\b(?:lent|loaned|gave|owe|paid|pay|to|from|with|lend|Lent)\s+(\p{Lu}\p{Ll}+(?:\s\p{Lu}\p{Ll}+)?)(?![\p{L}\p{N}_])/u,
     /\b(?:owe|from|to)\s+([A-Z]{2,5})\b/,   // a bank's short name: CIB, NBE, QNB
   ];
   // (v9.0: «علي عليه 1000» — Ali, the name, spelled like «علي» "on"; first in the sentence and before «عليه» it can only be the name)
@@ -150,11 +151,12 @@ function personOf(raw, t) {
   const rel = /\bmy\s+(sister|brother|mother|mom|mum|father|dad|son|daughter|uncle|aunt|cousin|friend|boss|neighbou?r|wife|husband|landlord|tenant|partner|colleague)\b/i.exec(raw);
   if (rel && /\b(owes|pays|will pay|gives|will give|lent|borrowed|owe|paid|sends|will send|took|gave|loaned|return)\b/i.test(raw)) return rel[1][0].toUpperCase() + rel[1].slice(1).toLowerCase();
   // v8.2 (Ali typed "sheikh owes me 22,000 …" in small letters): the word before "owes" is the name, capitalised
-  const low = /(?:^|[\s,.])([a-z][a-z'-]{1,20})\s+(?:owes|will pay|is paying|has to pay|must pay|borrowed|took(?=[^.]{0,25}\bfrom me\b))\b/i.exec(raw);
+  // (v10.9.19 C1A: "João owes me 40", "José owes me 50" — a letter with an accent ended the name, and it became an expense)
+  const low = /(?:^|[\s,.])([a-zà-öø-ÿ][a-zà-öø-ÿ'-]{1,20})\s+(?:owes|will pay|is paying|has to pay|must pay|borrowed|took(?=[^.]{0,25}\bfrom me\b))\b/i.exec(raw);
   if (low && !NOT_NAME.test(low[1]) && !/^(also|still|now|friend|brother|sister|cousin|neighbou?r|uncle|aunt|boss|client|customer)$/i.test(low[1])) return low[1][0].toUpperCase() + low[1].slice(1).toLowerCase();
   // v8.6 (the 2-month test: "I lent mohamed 700", "I owe the grocer 120" became plain expenses): a small-letter name, or "the grocer",
   // after lent / owe / borrowed from
-  const low2 = /\b(?:lent|loaned|owe|borrowed\s+(?:[\d,.]+\s+)?from)\s+(?:the\s+|my\s+|our\s+)?([a-z][a-z'-]{1,20})\b/i.exec(raw);
+  const low2 = /\b(?:lent|loaned|owe|borrowed\s+(?:[\d,.]+\s+)?from)\s+(?:the\s+|my\s+|our\s+)?([a-zà-öø-ÿ][a-zà-öø-ÿ'-]{1,20})(?![a-zà-öø-ÿ'-])/i.exec(raw);
   if (low2 && !NOT_NAME.test(low2[1]) && !/^(me|you|him|her|them|us|money|it|this|that|some|a|an|\d.*)$/i.test(low2[1])) return low2[1][0].toUpperCase() + low2[1].slice(1).toLowerCase();
   // persona 9 (28 Oct): English with an Arabic-script name — "محمد owes me 1730", "I lent محمد 1603" became plain expenses
   const mixed = /(?:^|\s)([ء-ي]{2,})\s+(?:owes|will pay|is paying|has to pay|must pay|borrowed)\b/i.exec(raw) || /\b(?:lent|loaned|owe|borrowed\s+(?:[\d,.]+\s+)?from)\s+([ء-ي]{2,})/i.exec(raw);
@@ -174,7 +176,8 @@ function personOf(raw, t) {
   ];
   for (const re of world) { const m = re.exec(raw); if (m && !NOT_NAME.test(m[1])) return m[1]; }
   const ar = [
-    /(?:^|\s)([ء-ي]{2,})\s+(?:عليه|عليها|هيدفعلي|هيدفع|هيرجعلي|هيرجع|مديون|مدين|استلف مني|استلفت مني|استلفهم مني|استلفها مني|استلفه مني|اخد مني|اخدت مني|خد مني|خدت مني|يدفعلي|سيدفع|يسدد)/,   // v9.9.15: «ماما استلفت مني 850»
+    // (v10.9.19 C1A: «Mike عليه 50» — a name from another country, written in Latin letters inside Arabic)
+    /(?:^|\s)([ء-ي]{2,}|[A-Za-zÀ-ÖØ-öø-ÿ]{2,})\s+(?:عليه|عليها|هيدفعلي|هيدفع|هيرجعلي|هيرجع|مديون|مدين|استلف مني|استلفت مني|استلفهم مني|استلفها مني|استلفه مني|اخد مني|اخدت مني|خد مني|خدت مني|يدفعلي|سيدفع|يسدد)/,   // v9.9.15: «ماما استلفت مني 850»
     // v9.9.15 (the 10,000-sentence run): «استلفت 700 من كريم» — the amount between the verb and the name — was saved as a 700 expense
     /(?:سلفت|اسلفت|اقرضت|ادينت|اديت|عليا ل|علي ل|مديون ل|مدين ل|(?:استلفت|اخدت|خدت|اقترضت)\s+(?:[\d٠-٩][\d٠-٩,.٬]*\s*(?:جنيه|جنية|ج|الف|ألف|k)?\s+)?من)\s*([ء-ي]{2,})/,
     /(?:^|\s)ل([ء-ي]{2,})\s+(?:عندي|عليا)/,

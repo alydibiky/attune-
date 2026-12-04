@@ -247,6 +247,8 @@ const STEW = new Set(["bamia", "fasolia", "peas-carrots-stew", "potato-stew", "z
 export function readMealText(text, cc = getCountry()) {
   const CA = aliasesFor(cc);
   // (REPAIR P2, tests/bank10k/gen.mjs: "gave Nour 940 egp tonight" was an EGG — a currency is never a food, one letter away or not)
+  // (v10.9.19: a thousands comma is part of the number — "spent 45,000 on lunch" was cut into "000 on lunch" and read as egg on toast)
+  text = String(text || "").replace(/(\d),(\d{3})(?!\d)/g, "$1$2");
   text = String(text || "").replace(/\b(?:egp|le|l\.e\.?|usd|eur|gbp|sar|aed|kwd|qar|pounds?|dollars?|euros?)\b/gi, " ");
   let t = " " + normA(text).replace(/([,،.;!?؛])/g, " $1 ") + " ";
   // shops and brands say where, not what: «من عند جاد», "from KFC" → the food is what's left

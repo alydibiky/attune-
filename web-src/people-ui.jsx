@@ -2,6 +2,7 @@
    or a contact … give me both: add his contact and refer to him as X". A card holds YOUR name for them, other names, what they
    are to you (plumber, work…), the phone contact (Android's picker — no contacts permission), and everything linked to them in
    the app (links.js). "Who is X?" lists names Attune met in Money and your notes that have no card yet. Logic: entities.js. */
+import { ex } from "./examples.js";   // v10.9.19 C1A: names and amounts from the person's country
 import React, { useEffect, useMemo, useState } from "react";
 import { Plus, Search, Trash2, Phone, ChevronRight, ChevronLeft, X, Users, Link2 } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
@@ -67,7 +68,7 @@ function Editor({ init, onSave, onCancel, nativeCall, dir }) {
     {kind === "person" && !init.id ? <><button type="button" className={btnS} onClick={() => choosePhoto(cardRef.current)} data-testid="people-from-card">{tr("From a business card")}</button>
       <input ref={cardRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={(e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; fromCard(f); }} data-testid="people-card-input" /></> : null}
     <label className="block"><span className={label + " block mb-1"}>{kind === "person" ? tr("What you call him / her") : tr("What you call it")}</span>
-      <input className={inp} value={name} onChange={(e) => setName(e.target.value)} dir="auto" placeholder={kind === "person" ? tr("e.g. Ahmed the plumber") : kind === "place" ? tr("e.g. the flat in Maadi") : tr("e.g. the Kia")} data-testid="people-name" /></label>
+      <input className={inp} value={name} onChange={(e) => setName(e.target.value)} dir="auto" placeholder={kind === "person" ? ex("plumber") : kind === "place" ? tr("e.g. the flat in Maadi") : tr("e.g. the Kia")} data-testid="people-name" /></label>
     {same.length ? <p className="m-0 text-[12px] text-[var(--c-warn)] font-bold">{tr("You already have {n} — add what tells them apart (plumber, work…), and Attune will ask which one when it isn't clear.", { n: same.map(E.labelOf).join(" · ") })}</p> : null}
     <label className="block"><span className={label + " block mb-1"}>{tr("Who / what is it to you")}</span>
       <input className={inp} value={role} onChange={(e) => setRole(e.target.value)} dir="auto" placeholder={tr("plumber, barber, work, my brother…")} data-testid="people-role" /></label>

@@ -3,7 +3,8 @@
 import { sayAnswer } from "./lifeask.js";   // v9.9.38: answers in every language
 import React, { useState, useEffect } from "react";
 import { Check, Undo2, ChevronRight, AlertTriangle, Sparkles } from "lucide-react";
-import { tr } from "./i18n.js";
+import { tr, getLang } from "./i18n.js";
+import { ex } from "./examples.js";   // v10.9.19 C1A
 import { cardPad, btnP, btnS, muted } from "./ui-kit.jsx";
 import { PwAnswer } from "./pw-ui.jsx";
 
@@ -51,5 +52,7 @@ export function DoResult({ r, navTo, onClose, onUndo }) {
       </div>
     </div>);
 }
-export const DO_HINTS = [   /* v9.2: no food example — Fit & Food is archived (→ Attune Fit) */ ["spent 150 on lunch", "صرفت ١٥٠ على الغدا"], ["remind me tomorrow at 9 to call Hassan", "فكرني بكرة الساعة ٩ اكلم حسن"], ["drank 2 glasses of water", "شربت ٢ كوباية مية"], ["Ahmed owes me 12,000, 1,000 a month", "أحمد عليه ١٢ ألف، ألف كل شهر"], ["took my insulin", "خدت الإنسولين"]];
+// v10.9.19 C1A: the examples with money and names follow the person's country (examples.js); the rest stay as they were.
+export const DO_HINTS = [{ ex: "spent" }, { ex: "call" }, ["drank 2 glasses of water", "شربت ٢ كوباية مية"], { ex: "loan" }, ["took my insulin", "خدت الإنسولين"]];
+export const hintText = (h) => (h && h.ex ? ex(h.ex) : getLang() === "ar" ? h[1] : tr(h[0]));
 

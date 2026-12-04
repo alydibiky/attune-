@@ -813,3 +813,46 @@ back. The country only sets the starting point (the default); it never overrides
 Off in your country unless you turn it on". Egypt: the Zakāt tab as before.
 
 **Practice task.** In `faith.js`, Nigeria is on the list. Find the comment that says why. Would you keep it? Write one sentence.
+
+## Lesson 28 — Examples that fit the person (a lookup by country + templates / جدول حسب البلد + قوالب)
+**What we built and why.** Like a teacher who uses local names in a maths problem ("Mike buys lunch for $15" in New York, "أحمد اشترى غدا بـ150" in Cairo), Attune's example sentences now use names and amounts from your country. One file, `web-src/examples.js`, has a small table — one row per country (lookup table / جدول بحث) — and each sentence is a template (قالب) with holes like `{name}` and `{a}`.
+**Key code**
+```js
+export const EXAMPLES = { us: P(["Mike"], ["Jake"], 15, 12, 50, …), de: P(["Jonas"], …), eg: P(["Ahmed", "أحمد"], …) };
+export function exVals(cc = myCountry(), lang = getLang()) {
+  const e = EXAMPLES[cc] || EXAMPLES.eg;                // unknown country → a safe default, never an empty line
+  return { name: …, a: exNum(e.lunch), b: exNum(e.taxi), … };
+}
+export const ex = (key, cc, lang) => tr(EX[key], exVals(cc, lang));   // the language gives the words, the country the values
+```
+`tr()` translates the template; then the holes are filled. So German words + German amounts: "Mittagessen 12, Taxi 18".
+**Safety.** The examples are made-up names — no real person's data. A test runs every example of every country in every language through the real Home reader, so an example can never teach someone a sentence that Attune then fails to understand.
+**How it looks.** Country → examples.js → Home box hint / Money box / first minute (all read the same table).
+**Practice.** Open `web-src/examples.js` and add a row for Kenya (`ke`) with a name, a friend and amounts in shillings. What would `ex("owes", "ke")` show?
+
+## Lesson 29 — A test that finds real bugs (testing every combination / اختبار كل الحالات)
+**What we built and why.** We didn't just check that the examples *look* right — we fed all 30 countries × 21 languages (26,495 checks) into the code that reads what you type. Like a chef who tastes every dish before it leaves the kitchen. It found real mistakes the old tests missed: Russian «обед 150, такси 60» was not recorded at all; "spent 45,000 on lunch" was saved as *Fried egg on toast* (the comma in 45,000 cut the sentence and "on" matched a food); "I lent José 50" saved the person as "Jos" (the accent stopped the name).
+**Key code** (the thousands comma is part of the number):
+```js
+// fitread.js — before reading foods
+text = String(text || "").replace(/(\d),(\d{3})(?!\d)/g, "$1$2");   // "45,000" → "45000"
+// life.js — a name may have accents: \p{Lu}\p{Ll}+ = an upper-case letter then lower-case letters in ANY alphabet
+/(?<![\p{L}\p{N}_])(\p{Lu}\p{Ll}+(?:\s\p{Lu}\p{Ll}+)?)\s+(?:owes|…)/u
+```
+`\b` (word boundary / حد الكلمة) in JavaScript only knows English letters — "é", "ğ", "ж" look like spaces to it. `\p{L}` (any letter / أي حرف) with the `u` flag knows every alphabet.
+**Safety.** Money mistakes are the worst kind: a debt saved as a spending, or an expense with the wrong name. Each fix is in the ONE module that decides it, so every screen gets it at once.
+**Practice.** In a browser console try `/\bé/.test("José")` and `/(?<!\p{L})é/u.test("José")`. Why are the answers different?
+
+## Lesson 30 — Defaults that follow the country, choices that stay yours (default vs. user choice / الافتراضي واختيار المستخدم)
+**What we built and why.** Ali: "for Muslim-majority countries it is opened automatically and for non-majority countries closed". Prayer times, Ramadan mode, Zakāt and the Hijri date now switch on by themselves in Egypt, Saudi Arabia, Indonesia…, and stay off (folded under "Faith ▸") in Germany or the US. But once you touch a switch, your choice wins forever — like a thermostat with a factory setting that you can override.
+**Key code**
+```js
+// dayset.js — `own` remembers which switches the person touched
+for (const k of ["prayers", "ramadan"])
+  if (!c.own.includes(k) && !(v && v[k] === true)) c[k] = faithDefault(k, myCountry(s));   // not touched → the country decides
+// faith.js — the Hijri date in the app's language, from the phone's own calendar
+new Intl.DateTimeFormat(locale + "-u-ca-islamic-umalqura", { day: "numeric", month: "long", year: "numeric" }).format(now);
+```
+**Safety.** Faith is personal: nothing is forced on anyone, nothing is hidden from anyone — the switch is always there. Without `own`, changing any other setting would have "frozen" the prayers to whatever the default was that day.
+**How it looks.** Egypt Home: "Friday, December 4 · 24 Jumada II 1448 AH" + prayer times. Germany Settings: a closed "Faith ▸ Prayer times · Ramadan · Zakāt".
+**Practice.** What does `faithDefault("hijri", "my")` return (Malaysia)? And for `"gb"`? Check your answer in `web-src/faith.js`.

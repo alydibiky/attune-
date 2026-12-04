@@ -1,4 +1,6 @@
 /* ---- v9.3 (D2): keeps the two home-screen widgets up to date and applies the ticks made on them (widgets.js does the work). */
+import { homeCity } from "./fitplus.js";
+import { myCountry } from "./country.js";   // v10.9.19: the country's city
 import { useEffect } from "react";
 import { tr, dateLocale } from "./i18n.js";
 import * as W from "./widgets.js";
@@ -44,7 +46,7 @@ export function pushWidgets(N, now = Date.now()) {
     try { applyWidgetActs(N, now); } catch (e) {}
     // 2. what they show now
     const ds = loadDayset();
-    const prayers = ds.prayers ? Y.prayersToday(j("attune:prayer:v1", {}).city || "cairo", now) : null;
+    const prayers = ds.prayers ? Y.prayersToday(j("attune:prayer:v1", {}).city || homeCity(myCountry()), now) : null;
     let safe = null;
     if (ds.widgetMoney) { const ledger = j("ledger.v3", null); if (ledger && (ledger.accounts || []).length) { const s = safeToSpend({ ledger, life: j("attune:life:v1", { items: [] }), radar: j("attune:radar:v1", { items: [] }), now }); if (s) safe = { today: s.today != null ? s.today : s.perDay, cur: s.cur }; } }
     const names = Object.fromEntries(Object.entries(PRAYER_NAMES).map(([k, v]) => [k, tr(v)]));

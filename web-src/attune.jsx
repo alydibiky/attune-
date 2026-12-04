@@ -1,4 +1,5 @@
 import { recallRaw, forgetRecallCache } from "./notecache.js";
+import { ex as exOf } from "./examples.js";   // v10.9.19 C1A
 import { pageIn } from "./motion.js";   // v10.7 OK-AN   // v10.6 one fetch shared
 import { readable, negatedOrder } from "./wrapclean.js";
 import * as AUTOL from "./autolist.js";   // v10.9.8 OK-W4
@@ -12521,8 +12522,8 @@ function LangSwitch({ className = "" }) {
 const FIRST_THINGS = [
   ["list", "🧳", "Make a list (travel, groceries)", "make my travel checklist: passport, charger, medicines"],
   ["remind", "⏰", "Remind me of something", "remind me tomorrow at 9 to call the bank"],
-  ["spend", "💸", "Track my spending", "lunch 150, taxi 60"],
-  ["watch", "🔎", "Watch a price for me", "tell me when AirPods Pro 2 are under 9000 on Amazon"],
+  ["spend", "💸", "Track my spending", { ex: "lunchTaxi" }],   // v10.9.19 C1A: amounts from the person's country (examples.js)
+  ["watch", "🔎", "Watch a price for me", { ex: "watch" }],
 ];
 function FirstMinute({ close, navTo }) {
   const [step, setStep] = useState(0);
@@ -12536,7 +12537,8 @@ function FirstMinute({ close, navTo }) {
   const [text, setText] = useState("");
   const countryList = useMemo(() => Object.keys(COUNTRY_LIST).map((k) => [k, countryLabel(k)]).sort((a, b) => a[1].localeCompare(b[1])), []);
   useEffect(() => { setCountrySaved(ctry); }, []);
-  const ex = (FIRST_THINGS.find((x) => x[0] === pick) || FIRST_THINGS[0])[3];
+  const ex0 = (FIRST_THINGS.find((x) => x[0] === pick) || FIRST_THINGS[0])[3];
+  const ex = ex0 && ex0.ex ? exOf(ex0.ex, ctry) : ex0;
   const doIt = () => { const t = (text || tr(ex)).trim(); close(); navTo("home"); setTimeout(() => { try { window.dispatchEvent(new CustomEvent("attune-box-say", { detail: t })); } catch (e) {} }, 400); };
   const at = step === 0 ? 0 : step + 1;   // v10.9.19 W4A: four steps — welcome · money (MoneyFirstMinute) · what first · try it
   const bar = (i) => <i key={i} className={"h-1.5 flex-1 rounded-full " + (i <= at ? "bg-[var(--c-acc)]" : "bg-[var(--c-ln)]")} />;

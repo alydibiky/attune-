@@ -4,6 +4,7 @@
    areas (v6.29: replaced by "Recent" — the last 4 tools with what waits there; TODAY became "What's waiting": also new Scout
    finds, cards to review and a medicine running out). The bottom bar is Home · Chat · Money · Scout · Mind · All (v6.29).
    Tests: tests/unit/v727home.test.mjs (todayList), tests/e2e_v727home.py.                                                       */
+import { ex } from "./examples.js";   // v10.9.19 C1A
 import { showDay } from "./when.js";   // v10.9.19: dates the way people write them
 import * as FT from "./features.js";   // v10.1 F3
 import { CrashCard } from "./crash-ui.jsx";   // v10.8 CR3
@@ -45,6 +46,7 @@ import * as LISTS from "./lists.js";
 import { loadProjects, upsertProject, addTasks } from "./spaces.js";
 import { useSubBack } from "./backstack.js";
 import { tr, getLang, dateLocale } from "./i18n.js";
+import { hijriLine } from "./faith.js";
 import { loadLife } from "./life.js";
 import { monthReview, reviewLines } from "./monthreview.js";
 import { NOT_IN_PLAY } from "./buildflags.js";
@@ -59,7 +61,7 @@ import { moneyOverview, fmt } from "./money-calm.js";
 import { todayFacts } from "./desk-ui.jsx";
 import { targetsOf } from "./fithome.js";
 import { openRead } from "./readaloud-ui.jsx";
-import { DoResult, DO_HINTS } from "./doit-ui.jsx";
+import { DoResult, DO_HINTS, hintText } from "./doit-ui.jsx";
 import * as PWS from "./pwstore.js";
 import { tickRegular, payRadar, payPerson, notYet } from "./regular.js";
 import { MissionsLine, useTopMission } from "./missions-ui.jsx";
@@ -319,7 +321,8 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
   const pickAsk = (kind) => { const a = panel; K.savePrefs(K.learn(K.loadPrefs(), a.sig, kind)); let o = null; try { o = cmdRoute(a.text, { files, api: cmd.api, kind }); } catch (e) {} show(o, a.text); };
   // Fleet & rentals is a view inside Business: open Business, then ask it for the Fleet view (as a shared crane order does)
   const openLine = (m) => { if (!m) return; if (m !== "fleet-rentals") return navTo(m); navTo("business"); setTimeout(() => window.dispatchEvent(new CustomEvent("attune-biz-view", { detail: "fleet" })), 80); };
-  const date = now.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long" });
+  const hij = hijriLine(now, dateLocale());   // C3A: the Hijri date where most people are Muslim (or switched on)
+  const date = now.toLocaleDateString(dateLocale(), { weekday: "long", day: "numeric", month: "long" }) + (hij ? " · " + hij : "");
   const ICON = { scout: Binoculars, learn: GraduationCap, care: Pill };
   const pct = (a, b) => (b > 0 ? Math.min(100, Math.round((a / b) * 100)) : 0);
   return (
@@ -339,7 +342,7 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
         /* v6.43 option 1 (Ali): one big box — say anything, Attune does it in every app it touches */
         <div className="rounded-[20px] p-4 space-y-3" style={{ background: "var(--c-surf)", border: "1.5px solid var(--c-acc)", boxShadow: "0 2px 10px rgba(16,32,28,.10)" }} data-testid="home-box">
           <textarea value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => { if (enterSends(e)) { e.preventDefault(); send(); } }} dir="auto" data-testid="home-ask" rows={2}
-            placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : cmd ? tr("Ask or tell Attune anything…") : tr("Say anything — «koshari for lunch, paid 85», «remind me at 9», «find a Tucson 2022»")} className="w-full resize-none bg-transparent focus:outline-none text-[16.5px] font-semibold leading-snug placeholder:font-normal" style={{ color: "var(--c-ink)" }} />
+            placeholder={BOX_HINT[boxMode] ? tr(BOX_HINT[boxMode]) : cmd ? tr("Ask or tell Attune anything…") : ex("boxHint")} className="w-full resize-none bg-transparent focus:outline-none text-[16.5px] font-semibold leading-snug placeholder:font-normal" style={{ color: "var(--c-ink)" }} />
           {cmd ? <Attached files={files} onRemove={(i) => setFiles((f) => f.filter((_, k) => k !== i))} /> : null}
           {cmd ? <input ref={fileRef} type="file" multiple className="hidden" data-testid="box-file-input" onChange={(e) => { const add = [...(e.target.files || [])].slice(0, 20); e.target.value = ""; if (add.length) setFiles((f) => [...f, ...add].slice(0, 20)); }} /> : null}
           <BoxModes mode={boxMode} setMode={(m) => { setBoxMode(m); setLife(null); }} />
@@ -444,7 +447,7 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
         {[[Apple, "Food photo", () => (openFitAdd ? openFitAdd() : navTo("fit")), "home-quick-food"], [FileText, "A file", () => navTo("pdfchat"), "home-quick-file"], [Binoculars, "Find for me", () => navTo("agents"), "home-quick-scout"]].filter((x) => !(x[3] === "home-quick-food" && isRemoved("fit"))).map(([I, l, go, id]) => (
           <button key={id} onClick={go} className="shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[13px]" style={{ background: "var(--c-surf)", border: "1px solid var(--c-ln)", color: "var(--c-ink)" }} data-testid={id}><I size={14} className="c-acc" />{tr(l)}</button>))}
       </div>}
-      {done ? <DoResult key={done.id} r={done} navTo={navTo} onClose={() => setDone(null)} onUndo={() => setTick((n) => n + 1)} /> : minimal ? null : <p className="c-sub text-[12.5px] m-0 -mt-2 px-1" dir="auto" data-testid="home-hint">{tr("Just say it:")} «{ar ? hint[1] : tr(hint[0])}»</p>}
+      {done ? <DoResult key={done.id} r={done} navTo={navTo} onClose={() => setDone(null)} onUndo={() => setTick((n) => n + 1)} /> : minimal ? null : <p className="c-sub text-[12.5px] m-0 -mt-2 px-1" dir="auto" data-testid="home-hint">{tr("Just say it:")} «{hintText(hint)}»</p>}
       {/* v6.28 declutter: a card with nothing to say is not shown (nothing due today, nothing spent and no budget) */}
       {(() => { if (now1 && now1.from !== "fleet") data.items = data.items.filter((x) => x.title !== now1.title); return null; })()}
       {(!minimal || rep) && (data.items.length || data.reminders || note) ? <div className="c-card" data-testid="home-today">
@@ -520,7 +523,7 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
                 <b className="block text-[14px] truncate" dir="auto">{x.title}</b>{x.sub ? <span className="c-sub block text-[12.5px] truncate" dir="auto">{x.sub}</span> : null}</span>
             </button>))}
         </div> : freshApp() ? <EmptyStart testid="home-empty" title={tr("Your day starts here")} sub={tr("Write anything the way you'd say it — Attune puts it where it belongs.")}
-            examples={ar ? ["غدا 150، تاكسي 60", "أحمد عليه 500", "فكرني بكرة الساعة 9"] : ["lunch 150, taxi 60", "Ahmed owes me 500", "remind me tomorrow at 9"]}
+            examples={[ex("lunchTaxi"), ex("owes"), ar ? "فكرني بكرة الساعة 9" : "remind me tomorrow at 9"]}   /* C1A: names and amounts from the person's country */
             onPick={(x) => { setText(x); try { const el = document.querySelector("[data-testid=home-box] textarea"); if (el) el.focus(); } catch (e) {} }} />
           : <p className="c-sub text-[13px] m-0" data-testid="home-line-empty">{tr("Nothing yet today — tell the box what you spent or need to remember.")}</p>}
       </div> : null}
