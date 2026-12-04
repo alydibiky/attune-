@@ -158,6 +158,7 @@ dependencies {
     "fullImplementation"("com.google.mlkit:barcode-scanning:17.3.0")
     "liteImplementation"("com.google.mlkit:barcode-scanning:17.3.0")
     "autoImplementation"("com.google.mlkit:barcode-scanning:17.3.0")
+    "liveImplementation"("com.google.mlkit:barcode-scanning:17.3.0")   // v10.9.19 the live tester build = full
     "playImplementation"("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
     // v6.43 (Ali: "scan the barcode by opening the camera and targeting it, not just from the gallery"): Google's code scanner —
     // a live camera screen run by Google Play services; the app needs no camera permission and gets only the number.
@@ -169,6 +170,7 @@ dependencies {
     "fullImplementation"("com.google.mlkit:text-recognition:16.0.1")
     "liteImplementation"("com.google.mlkit:text-recognition:16.0.1")
     "autoImplementation"("com.google.mlkit:text-recognition:16.0.1")
+    "liveImplementation"("com.google.mlkit:text-recognition:16.0.1")
     "playImplementation"("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")   // v10.8: see barcode above
     // v8.7 the WhatsApp groups library: what is in each photo ("Couch", "Kitchen", "Lamp") — ML Kit image labels via Play services
     // (fetched once by the phone, nothing added to the APK), read on the phone (WaGroups.kt)
