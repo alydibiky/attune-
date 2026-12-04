@@ -856,3 +856,21 @@ new Intl.DateTimeFormat(locale + "-u-ca-islamic-umalqura", { day: "numeric", mon
 **Safety.** Faith is personal: nothing is forced on anyone, nothing is hidden from anyone — the switch is always there. Without `own`, changing any other setting would have "frozen" the prayers to whatever the default was that day.
 **How it looks.** Egypt Home: "Friday, December 4 · 24 Jumada II 1448 AH" + prayer times. Germany Settings: a closed "Faith ▸ Prayer times · Ramadan · Zakāt".
 **Practice.** What does `faithDefault("hijri", "my")` return (Malaysia)? And for `"gb"`? Check your answer in `web-src/faith.js`.
+
+## Lesson 31 — Updating the screens without a new APK ("over-the-air" updates / تحديث من غير ما تنزّل التطبيق تاني)
+**What we built and why.** Attune is two parts: the Android shell (Kotlin — the engine, SMS, notifications) and the screens (a web page inside it). Like a TV that stays the same while the channels change, the new **live tester build** keeps the shell and fetches the newest screens from GitHub each time it opens. Expo Go does this for React Native apps; Attune isn't React Native, so we built the same idea in.
+**Key code**
+```kotlin
+// LivePlan.kt — decide what to fetch: the APK already has it? the phone already has it? else download
+for ((p, s) in remote) when {
+    bundled[p] == s -> apk += p      // same fingerprint as inside the APK → serve from the APK
+    have[p] == s -> cp += p          // the phone's last copy has it → copy
+    else -> dl += p                  // changed → download
+}
+// LiveWeb.kt — never trust what arrives: every file must match its fingerprint
+if (sha1(bytes) != remote[path]) throw IOException("$path: fingerprint does not match")
+```
+A fingerprint (hash / بصمة) is a short code computed from a file's bytes: change one letter and the fingerprint changes.
+**Safety.** (1) Only the tester build has it — the Play Store build can't load code from the internet (Google forbids that, and it would be a risk). (2) Files come from a commit's fixed address and each is checked by its fingerprint, so a broken or changed download is thrown away. (3) Paths like `../` are refused, so nothing is written outside its folder. (4) If a new version can't draw its first screen twice, the phone goes back to the screens inside the APK by itself. (5) The offline lock blocks it, and the network log shows it.
+**How it looks.** GitHub `live-preview` → live.txt (list + fingerprints) → only changed files → new folder → page reloads ("Tester: newest screens…").
+**Practice.** Open `app/src/main/assets/www/live.txt`. Pick a line and explain what the two parts are. Then: why does `LivePlan.safePath("../x.js")` return false?

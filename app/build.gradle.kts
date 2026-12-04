@@ -39,15 +39,21 @@ android {
     // reader, for phones whose Play Protect blocks a notification reader installed from a browser / file manager / chat.
     flavorDimensions += "store"
     productFlavors {
-        create("full") { dimension = "store"; resValue("bool", "attune_play", "false") }
-        create("lite") { dimension = "store"; resValue("bool", "attune_play", "false") }
+        create("full") { dimension = "store"; resValue("bool", "attune_play", "false"); resValue("bool", "attune_live", "false") }
+        create("lite") { dimension = "store"; resValue("bool", "attune_play", "false"); resValue("bool", "attune_live", "false") }
+        // v10.9.19 (Ali: "option 2", like Expo Go): the full app that also loads the newest screens from the live-preview branch
+        // each time it opens (LiveWeb.kt) — same app id as "full", so it installs over it and keeps every saved thing.
+        // For testing only: never uploaded to Play.
+        create("live") { dimension = "store"; resValue("bool", "attune_play", "false"); resValue("bool", "attune_live", "true"); versionNameSuffix = "-live" }
         // v9.7: the full app + "send by itself" (Accessibility + SEND_SMS) — optional; Play Protect blocks it from a file in some countries
-        create("auto") { dimension = "store"; resValue("bool", "attune_play", "false") }
+        create("auto") { dimension = "store"; resValue("bool", "attune_play", "false"); resValue("bool", "attune_live", "false") }
         // v8.7 (Ali agreed to persona 7's launch advice): the Play Store bundle — the full app without the overlay permission
         // (the quiet orb over other apps), without the keyboard (the second release) and without the Video Downloader (hidden
         // by the page when attune_play is true). The APK Ali installs stays "full".
-        create("play") { dimension = "store"; resValue("bool", "attune_play", "true") }
+        create("play") { dimension = "store"; resValue("bool", "attune_play", "true"); resValue("bool", "attune_live", "false") }
     }
+    // the live tester build uses the full build's manifest (the payment-notification reader included)
+    sourceSets.getByName("live").manifest.srcFile("src/full/AndroidManifest.xml")
 
     // The NDK llama.cpp's own Android release builds use at the pinned commit.
     // Install it (and CMake 3.31.6) in Android Studio → Settings → Android SDK →

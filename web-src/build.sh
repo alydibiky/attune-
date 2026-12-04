@@ -78,3 +78,8 @@ PY
 mkdir -p "$HERE/../app/src/main/assets/www/sandbox"
 cp "$HERE"/sandbox/*.mjs "$HERE/../app/src/main/assets/www/sandbox/"
 [ -f "$HERE/../app/src/main/assets/www/py/VERSION" ] || echo "note: no Python in www/py yet — run: bash web-src/fetch-pyodide.sh"
+
+# 5. v10.9.19 (Ali: "option 2" — the tester app that loads the newest screens without a new APK): www/live.txt lists every file of
+#    the page with its fingerprint (SHA-1), so the "live" tester build (LiveWeb.kt) downloads only what changed. Python (www/py/) is not
+#    listed: it never changes between builds and is served by PyPack.
+( cd "$HERE/../app/src/main/assets/www" && find . -type f ! -path "./py/*" ! -name live.txt | sed 's|^\./||' | LC_ALL=C sort | while read -r f; do printf '%s  %s\n' "$(sha1sum "$f" | cut -c1-40)" "$f"; done > live.txt )

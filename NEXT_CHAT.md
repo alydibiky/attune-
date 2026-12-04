@@ -1,5 +1,13 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (4 Dec 2026 night — the live tester build, Ali: "Why didn't u tell me about expo go?" → "Yeah do option 2")
+> - Expo Go can't run Attune (it is Kotlin + a WebView, not React Native), so the same idea is built in: the **live** flavor
+>   (build.gradle.kts, artifact `attune-apk-live`, same app id as full — installs over it, data kept). Each open / return it asks GitHub
+>   for the `live-preview` branch's commit, downloads only the changed files of www/ (www/live.txt = SHA-1 per file, written by
+>   web-src/build.sh; LivePlan.kt decides, tests/kotlin/LivePlanTest.kt), checks each fingerprint, swaps, reloads with a toast. A version
+>   that never draws its first screen twice → back to the APK's screens. Air gap respected; NetLog records it. **Push web changes to
+>   `live-preview` too** (CLAUDE.md standing rules).
+
 > ## START HERE (4 Dec 2026 evening — v10.9.19: Ali "the app I am using is the developer app, I want what a USER sees — review wordings and options" + "let's set the prices")
 > - **tests/user_view.py** opens Attune as a customer (release mode, developer mode off): the first run step by step, then a new and a
 >   month-used person on every page + Settings; writes a full-page picture + every line / button / hint per page (OUT=dir, W=390|1366).

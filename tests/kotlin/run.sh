@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/../.."
 K=${KOTLINC:-kotlinc}
 OUT=$(mktemp -d)
-for pair in "Franco:FrancoTest" "LocalSync:LocalSyncTest" "WatchMatch:WatchMatchTest" "AutoMatch WatchMatch:AutoMatchTest"; do
+for pair in "Franco:FrancoTest" "LocalSync:LocalSyncTest" "WatchMatch:WatchMatchTest" "AutoMatch WatchMatch:AutoMatchTest" "LivePlan:LivePlanTest"; do
   src=${pair%%:*}; t=${pair##*:}
   files=""; for f in $src; do files="$files app/src/main/java/com/aldibiki/attune/$f.kt"; done   # several sources: "A B:Test"
   $K $files tests/kotlin/$t.kt -include-runtime -d "$OUT/$t.jar" 2>&1 | grep -v "^warning" || true

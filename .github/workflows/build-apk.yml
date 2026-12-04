@@ -207,7 +207,7 @@ jobs:
           ATTUNE_KEY_PASSWORD: ${{ secrets.ATTUNE_KEY_PASSWORD }}
         # full = everything, with the payment-notification reader (the main APK); lite = the same without it, for phones whose
         # Play Protect blocks a notification reader installed from a browser / file manager / chat
-        run: gradle assembleFullRelease assembleLiteRelease assembleAutoRelease --no-daemon --stacktrace
+        run: gradle assembleFullRelease assembleLiteRelease assembleAutoRelease assembleLiveRelease --no-daemon --stacktrace
 
       - name: Say whether it is signed for the Play Store
         run: |
@@ -237,6 +237,15 @@ jobs:
         with:
           name: attune-apk-auto
           path: app/build/outputs/apk/auto/release/*.apk
+          retention-days: 30
+
+      # v10.9.19 (Ali: "option 2", like Expo Go): the tester APK — installs over the normal one (same app, data kept) and loads the
+      # newest screens from the live-preview branch each time it opens (LiveWeb.kt), so web changes need no new APK
+      - name: Upload the live tester APK (newest screens without a new APK)
+        uses: actions/upload-artifact@v4
+        with:
+          name: attune-apk-live
+          path: app/build/outputs/apk/live/release/*.apk
           retention-days: 30
 
       # An AAB is what the Play Store actually wants for a new listing.

@@ -86,6 +86,9 @@
 - Commit as Claude <noreply@anthropic.com>; no model names in commits or code.
 - Run ALL tests (`bash tests/run_all.sh`) before pushing to main; push to main (`git push origin HEAD:main`)
   and to the branch.
+- **Live tester build (Ali, 4 Dec 2026: "option 2", like Expo Go):** the `attune-apk-live` APK loads the newest screens from the
+  `live-preview` branch each time it opens (LiveWeb.kt, www/live.txt from build.sh). After building the web app, push the work to it too
+  (`git push -f origin HEAD:live-preview`) so Ali sees web changes at once — Kotlin changes still need a new APK.
 - Watch "Build the APK" on main and give Ali the run link.
 - Answer every point he asks; use a task list; don't stop to ask unless something is irreversible.
 - Keep searching for ways to make the app smoother and every model lighter, faster and more accurate

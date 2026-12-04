@@ -247,6 +247,7 @@ class MainActivity : AppCompatActivity() {
             if (thread === android.os.Looper.getMainLooper().thread) previousHandler?.uncaughtException(thread, err)
         }
         Prefs.airGap(this) // prime the lock before anything can reach the network
+        LiveWeb.onStart(this)   // v10.9.19 tester build: a downloaded version that never drew its first screen is dropped
 
         // The page is served under /app/. Earlier builds served it under
         // /assets/, where a service worker could keep an old copy alive across
@@ -255,6 +256,8 @@ class MainActivity : AppCompatActivity() {
         val loader = WebViewAssetLoader.Builder()
             // v8.7 (P7): Python's files — from the Play pack once downloaded, else from the APK (PyPack.kt); first, so it wins
             .addPathHandler("/app/www/py/", WebViewAssetLoader.PathHandler { p -> PyPack.open(this, p) })
+            // v10.9.19 the "live" tester build only: the newest screens downloaded from the live-preview branch, else the APK's (LiveWeb.kt)
+            .addPathHandler("/app/www/", LiveWeb.handler(this))
             .addPathHandler("/app/", WebViewAssetLoader.AssetsPathHandler(this))
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
             // Studio's pictures, drawn on the phone (ImageEngine).
@@ -323,7 +326,7 @@ class MainActivity : AppCompatActivity() {
         WebView.setWebContentsDebuggingEnabled(isDebuggable)
 
         bridge = NativeBridge(this, web)
-        bridge.onPageReady = { c -> showPage(frame, c) }
+        bridge.onPageReady = { c -> showPage(frame, c); LiveWeb.markOk(this) }
         // never stay hidden if the page can't say so (a script error before its first screen)
         web.postDelayed({ showPage(frame, null) }, 4000)
         bridge.billing.activity = this
@@ -483,7 +486,8 @@ class MainActivity : AppCompatActivity() {
             web.clearCache(true)
             vp.edit().putString("page_version", ver).apply()
         }
-        web.loadUrl("https://appassets.androidplatform.net/app/www/index.html?v=" + android.net.Uri.encode(ver))
+        web.loadUrl("https://appassets.androidplatform.net/app/www/index.html?v=" + android.net.Uri.encode(ver + (LiveWeb.currentSha(this)?.let { "-" + it.take(7) } ?: "")))
+        liveCheck()
         handleShare(intent)
         addAppShortcuts()
 
@@ -520,8 +524,20 @@ class MainActivity : AppCompatActivity() {
 
     // Back from another app: the page repaints once and hears about it (it
     // saves the chat on the way out and refreshes what it shows on return).
+    // v10.9.19 tester build: look for newer screens on every open and on coming back (at most once a minute)
+    private var liveAt = 0L
+    private fun liveCheck() {
+        if (!LiveWeb.enabled(this) || System.currentTimeMillis() - liveAt < 60_000) return
+        liveAt = System.currentTimeMillis()
+        LiveWeb.check(this) {
+            web.clearCache(false)
+            web.loadUrl("https://appassets.androidplatform.net/app/www/index.html?v=live-" + (LiveWeb.currentSha(this)?.take(7) ?: "apk"))
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        if (::web.isInitialized) liveCheck()
         visible = true
         bgHandler.removeCallbacks(bgRelease)
         try { WakeService.ensure(this) } catch (e: Exception) {}
