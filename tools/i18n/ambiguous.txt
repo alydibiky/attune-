@@ -76,16 +76,15 @@ messages-ui.jsx: <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-
 ## On
 actions-ui.jsx: <span>★ {tr("Important")}</span><span className="text-[12px] font-bold">{nag === NAG.IMPORTANT ? tr("On") : tr("Off")}</span></button>
 autom-ui.jsx: className={"min-h-[40px] px-3.5 rounded-full text-[13px] font-extrabold border shrink-0 " + (on ? "bg-[var(--c-acc)] border-[var(--c-acc)] t
-chat.jsx: <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-i
 daily-ui.jsx: <button onClick={() => putCourse({ ...course, notify: course.notify === false })} className={cGhost + " shrink-0"} style={course.notify !== 
 daily-ui.jsx: <button onClick={() => putTopic({ ...topic, notify: topic.notify === false })} className={`${btn} shrink-0 whitespace-nowrap border ${topic.
 firstmin-ui.jsx: <span className={"text-[13px] font-extrabold " + (on && can ? "text-[var(--c-pos,#2F6B4F)]" : "c-sub")}>{on && can ? "● " + tr("On") : tr("O
 lookback-ui.jsx: {mean.on ? <span className="inline-flex items-center text-[11px] font-extrabold rounded-full px-2.5 py-0.5 bg-[var(--c-soft)] text-[var(--c-
 messages-ui.jsx: <button onClick={() => put("on", !r.on)} role="switch" aria-checked={!!r.on} aria-label={tr("On")} data-testid="msg-rule-on"
+recipes-ui.jsx: <span className="block text-[12px] text-[var(--c-mut)]">{done.has(x.id) ? tr("On") : tr(x.why, { n: x.n, d: x.d })}</span></button>)}</div>
 
 ## Off
 actions-ui.jsx: <span>★ {tr("Important")}</span><span className="text-[12px] font-bold">{nag === NAG.IMPORTANT ? tr("On") : tr("Off")}</span></button>
-chat.jsx: <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-i
 daily-ui.jsx: <button onClick={() => putCourse({ ...course, notify: course.notify === false })} className={cGhost + " shrink-0"} style={course.notify !== 
 daily-ui.jsx: <button onClick={() => putTopic({ ...topic, notify: topic.notify === false })} className={`${btn} shrink-0 whitespace-nowrap border ${topic.
 firstmin-ui.jsx: <span className={"text-[13px] font-extrabold " + (on && can ? "text-[var(--c-pos,#2F6B4F)]" : "c-sub")}>{on && can ? "● " + tr("On") : tr("O
@@ -303,7 +302,6 @@ people-ui.jsx: <span className="text-[18px]">{pr.emoji || "📁"}</span><span cl
 ## See all
 agents-ui.jsx: <button onClick={() => setAt(1)} className="text-[12.5px] font-bold text-[var(--c-acc)] min-h-[32px]" data-testid="agent-see-all">{tr("See a
 home-ui.jsx: {!rep ? <button onClick={() => setRep(true)} className="text-[12.5px] font-extrabold c-acc inline-flex items-center gap-1 bg-transparent bor
-home-ui.jsx: <span className="font-extrabold text-[14px]">{tr("See all")}</span>
 yourday-ui.jsx: <button onClick={() => navTo && navTo("recall")} className="text-[12.5px] font-extrabold c-acc min-h-[36px] px-1" data-testid="day-notes-all
 
 ## Close
@@ -706,11 +704,6 @@ attune.jsx: <Brain size={18} /><span className="text-[11px] ms-1">{inThink ? tr(
 chat.jsx: {think ? <button onClick={() => setThink(false)} className="h-9 px-3 rounded-full text-[12.5px] font-extrabold flex items-center gap-1 bg-[v
 chat.jsx: <Brain size={14} /> {tr("Think")}</button>
 
-## More…
-attune.jsx: <option value="">{tr("More…")}</option>
-writing-ui.jsx: {more.length ? <select value={more.some(([k]) => k === target) ? target : ""} onChange={(e) => e.target.value && put({ ...st, target: e.targ
-writing-ui.jsx: <option value="">{tr("More…")}</option>{more.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : null}</div>;
-
 ## Copy
 attune.jsx: {inResult && !inBusy ? <button onClick={() => { try { navigator.clipboard.writeText(inResult); } catch (e) {} flash(tr("Copied")); }} classN
 attune.jsx: <div className="flex items-center justify-between mb-2"><label className="text-sm font-medium text-slate-300">{cResult ? (cResult.kind === "
@@ -782,6 +775,7 @@ travel-ui.jsx: {x.key === "watch" && !x.ok ? <button className="c-sub underline 
 ## Skip
 attune.jsx: <button onClick={close} className="min-h-[44px] px-3 text-[13.5px] font-bold c-sub" data-testid="first-skip">{tr("Skip")}</button></div>
 attune.jsx: <button onClick={() => { setProfile({ ...EMPTY_PROFILE }); close(); }} className="min-h-[44px] text-[var(--c-mut)] text-[13.5px] font-bold p
+firstmin-ui.jsx: <button onClick={onClose} className="min-h-[44px] px-3 text-[13.5px] font-bold c-sub" data-testid="fm-skip">{tr("Skip")}</button></div> : nu
 noteteach-ui.jsx: <button onClick={skip} className="min-h-[36px] px-3 rounded-full text-[12.5px] c-sub inline-flex items-center gap-1" data-testid="who-ask-sk
 testpages-ui.jsx: <button onClick={() => answer("skip")} className="min-h-[44px] px-4 rounded-[12px] border border-[var(--c-ln)] font-bold" data-testid="test-
 
@@ -1011,14 +1005,17 @@ pdfchat-ui.jsx: <button onClick={() => askSel("translate", sel.quote, sel.page |
 translate-ui.jsx: <div><h2 className={"att-h1 " + h1 + " flex items-center gap-2"}><Languages size={20} className="text-[var(--c-acc)]" />{tr("Translate")}</h
 translate-ui.jsx: <button className={btnP} disabled={!text.trim() || !!busy} onClick={go} data-testid="tr-go">{tr("Translate")}</button>
 
-## Web
-chat.jsx: {api.webOn || api.webAuto ? <button onClick={api.toggleWeb} data-testid="web-toggle" className={"h-9 px-3 rounded-full text-[12.5px] font-ex
-chat.jsx: <Globe size={14} /> {api.webAuto ? tr("Web · Auto") : tr("Web")}</button>
-cmdbox-ui.jsx: <button onClick={() => setWeb(!web)} aria-pressed={web} className={chip + " shrink-0"} style={web ? on : surf} data-testid="box-web"><Globe 
-
 ## File
 chat.jsx: <label htmlFor="att-pick-file" className="flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-ink)] hov
 spaces-ui.jsx: <button onClick={download} className="min-w-[56px] min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-[12px] text-[11px]
+
+## Always
+chat.jsx: <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-i
+wake-ui.jsx: <div className="flex flex-wrap gap-1.5" data-testid="wake-when">{[["always", tr("Always")], ["screen", tr("Screen on")], ["charging", tr("Wh
+
+## Never
+chat.jsx: <button onClick={api.toggleWeb} className="w-full flex items-center gap-3 h-11 px-3 rounded-[12px] text-[14px] font-semibold text-[var(--c-i
+suggest-ui.jsx: <button onClick={never} className="min-h-[40px] px-3.5 rounded-[12px] font-bold text-[13px] bg-[var(--c-surf-2)]" data-testid="suggest-never
 
 ## Not now
 chatpilot-ui.jsx: <button onClick={() => { CR.saveRole(a.key, { role: "", ok: false }); done(); }} className="min-h-[40px] px-3 rounded-[10px] border border-[
@@ -1033,11 +1030,6 @@ mind-ui.jsx: <button onClick={() => setHidePast(true)} className="min-h-[40px] t
 ## Why
 chatpilot-ui.jsx: <p className="m-0" dir="auto"><b>{tr("Why")}</b> {T(d.why)}</p></div>
 missions-ui.jsx: <button className="min-h-[44px] px-2 rounded-[12px] text-[13px] font-bold flex items-center gap-1.5 c-sub hover:text-[var(--c-ink)]" onClick
-
-## See
-chatpilot-ui.jsx: <span className="block c-sub text-[11.5px] truncate" dir="auto">{q.byChat.slice(0, 3).map(([c, n]) => c + " " + n).join(" · ")}</span></span
-chatpilot-ui.jsx: <button onClick={() => setQuietChat(quietChat === c ? "" : c)} aria-expanded={quietChat === c} className="flex-1 min-w-0 min-h-[40px] text-s
-timeline-ui.jsx: <b className="flex-1 min-w-0">{tr("Things I own")}{thingsN ? " · " + thingsN : ""}</b><span className={U.muted}>{thingsOpen ? tr("Hide") : t
 
 ## You owe
 chatxray-ui.jsx: <div className="rounded-[20px] border border-[var(--c-warn)]/40 bg-[var(--c-warn)]/10 p-3.5"><p className="text-[12px] font-bold text-[var(-
@@ -1487,6 +1479,8 @@ money-sheets-ui.jsx: {!a ? <Field label={tr("Kind")}><Pills value={kind} onChang
 ## Other
 money-report.js: list = [...top, { id: "_rest", name: ar ? "أخرى" : tr("Other"), amount: r2(list.filter((c) => !top.includes(c)).reduce((a, c) => a + c.amoun
 planner-ui.jsx: {sel.items.length ? sel.items.map((x, i) => <div key={i} className="flex justify-between gap-2 text-[13.5px] font-semibold"><span dir="auto"
+writing-ui.jsx: {more.length ? <select value={more.some(([k]) => k === target) ? target : ""} onChange={(e) => e.target.value && put({ ...st, target: e.targ
+writing-ui.jsx: <option value="">{tr("Other")}</option>{more.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select> : null}</div>;
 
 ## New account
 money-sheets-ui.jsx: return <Sheet title={a ? tr("Edit account") : tr("New account")} onClose={() => onClose()} testid="money-account-sheet"
@@ -1603,6 +1597,10 @@ testpack-ui.jsx: {shown < c.all ? <button onClick={() => setShown(shown + 100)} 
 wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full"}>{tr("Show more")}</button> : null}</div>;
 wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full"}>{tr("Show more")}</button> : null}</div>;
 wagroups-ui.jsx: {items.length > n ? <button onClick={() => setN(n + 90)} className={U.btnS + " w-full mt-3"}>{tr("Show more")}</button> : null}
+
+## My things
+things-ui.jsx: <div className="flex items-center justify-between gap-2"><p className={label + " m-0"}>{tr("My things")}</p>
+timeline-ui.jsx: <b className="flex-1 min-w-0">{tr("My things")}{thingsN ? " · " + thingsN : ""}</b><span className={thingsOpen ? U.muted : "c-acc text-[17px
 
 ## Latest
 tools-hub-ui.jsx: <Recent items={r.recent} navTo={navTo} title={tr("Latest")} />
