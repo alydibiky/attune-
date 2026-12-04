@@ -62,10 +62,13 @@ object ExitWatch {
                         ApplicationExitInfo.REASON_LOW_MEMORY -> mem++; else -> if (e.importance >= ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED) bg++ } }
             }
             val listener = PayListener.live != null
+            // (4 Dec: when the reader last really got a notification — "connected" alone said nothing about bank messages arriving)
+            val seen = try { ctx.getSharedPreferences("attune.listener", Context.MODE_PRIVATE).getLong("seen", 0L) } catch (e: Exception) { 0L }
+            val seenTxt = if (seen <= 0L) "never" else { val h = (System.currentTimeMillis() - seen) / 3600_000L; if (h < 1) "under an hour ago" else "$h h ago" }
             val pm = ctx.getSystemService(android.os.PowerManager::class.java)
             val battery = try { if (pm?.isIgnoringBatteryOptimizations(ctx.packageName) == true) "never stopped for battery" else "Android may stop it to save battery" } catch (e: Exception) { "?" }
             val stutters = prefs.getInt("stutters", 0); prefs.edit().putInt("stutters", 0).apply()   // (REPAIR P5 / D5A: since the last health line)
-            File(ctx.filesDir, "engine.log").appendText("\nHealth $day (last 24 h): crashes $crash · not responding $anr · out of memory $mem · ended in the background $bg · screen froze $stutters times (≥ 0.4 s) · notification reader " + (if (listener) "connected" else "NOT connected") + " · $battery\n")
+            File(ctx.filesDir, "engine.log").appendText("\nHealth $day (last 24 h): crashes $crash · not responding $anr · out of memory $mem · ended in the background $bg · screen froze $stutters times (≥ 0.4 s) · notification reader " + (if (listener) "connected" else "NOT connected") + " (last notification read: $seenTxt) · $battery\n")
         } catch (e: Exception) {}
     }
 

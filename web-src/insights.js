@@ -35,8 +35,11 @@ const keyOf = (it, t, dir) => {
 export function insights(stores = {}, dir = { items: [] }, { now = Date.now(), seen = {}, notesPending = 0 } = {}) {
   const out = [], push = (x) => { out.push(x); };
   const items = itemsOf(stores), goals = ((stores.pots && stores.pots.pots) || []).map((p) => p.name).filter(Boolean);
-  const tagged = items.map((it) => ({ it, t: tagOf(it, dir, goals) }));
-  const pays = tagged.filter((x) => x.it.src === "money" && x.it.sign < 0 && x.it.amount > 0 && x.it.ts);
+  // (4 Dec, Ali: "much faster in every page"): only payments and follow-ups use the names / topics found in them — notes, Mind, dates
+  // were tagged too and thrown away (1,500 notes ≈ 0.4 s at phone speed on every start). Same findings, a fraction of the work.
+  const isPay = (it) => it.src === "money" && it.sign < 0 && it.amount > 0 && it.ts, isOwed = (it) => it.src === "followups" && it.sign > 0 && !it.done && (it.left == null || it.left > 0);
+  const tagged = items.filter((it) => isPay(it) || isOwed(it)).map((it) => ({ it, t: tagOf(it, dir, goals) }));
+  const pays = tagged.filter((x) => isPay(x.it));
   const cur = (stores.ledger && stores.ledger.currency) || "";
 
   // ---- rhythm: a beat in the payments to one person / thing
@@ -58,7 +61,7 @@ export function insights(stores = {}, dir = { items: [] }, { now = Date.now(), s
       push({ k: "rhythm", id: "late:" + g.k + ":" + ymd(next), score: 70, open: "money", en: tr("{name} usually comes {every} — it's {n} days late. Paid somewhere else?", { name: g.name, every: everyT, n: -inDays }), ar: `${g.name} بييجي ${every[1]} — متأخر ${-inDays} يوم. اتدفع من حتة تانية؟` });
   }
   // ---- owed: money someone owes you, waiting for weeks
-  for (const x of tagged.filter((x) => x.it.src === "followups" && x.it.sign > 0 && !x.it.done && (x.it.left == null || x.it.left > 0))) {
+  for (const x of tagged.filter((x) => isOwed(x.it))) {
     const age = Math.round((now - x.it.ts) / DAY); if (age < 21) continue;
     const left = x.it.left != null ? x.it.left : x.it.amount, who = x.it.who || x.it.title;
     const pid = x.t.people.find((p) => !p.endsWith("?"));

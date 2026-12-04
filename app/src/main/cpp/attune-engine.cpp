@@ -10,6 +10,9 @@
 // Written against llama.cpp commit 7ab4ee7 (see fetch-llama.sh).
 
 #include <jni.h>
+#if defined(__ANDROID__)
+#include <malloc.h>
+#endif
 
 #include <atomic>
 #include <cstdlib>
@@ -249,6 +252,22 @@ Java_com_aldibiki_attune_EngineNative_nState(JNIEnv *, jobject) {
 JNIEXPORT jint JNICALL
 Java_com_aldibiki_attune_EngineNative_nExitCode(JNIEnv *, jobject) {
     return g_exit_code.load();
+}
+
+// 4 Dec 2026 (Ali's Engine log: "the system stopped it (signal 9) · iAwareR[LowMem](service) · 600–900 MB" minutes AFTER the model was
+// let go): memory the model freed stays with the app until the allocator hands it back. Ask it to hand back everything free now, so
+// Attune rests small in the background and the phone keeps it alive. Harmless where the option is not known (returns 0).
+JNIEXPORT jint JNICALL
+Java_com_aldibiki_attune_EngineNative_nPurge(JNIEnv *, jobject) {
+#if defined(__ANDROID__)
+#if defined(M_PURGE_ALL)
+    if (mallopt(M_PURGE_ALL, 0) == 1) return 2;
+#endif
+#if defined(M_PURGE)
+    if (mallopt(M_PURGE, 0) == 1) return 1;
+#endif
+#endif
+    return 0;
 }
 
 } // extern "C"

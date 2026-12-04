@@ -8229,7 +8229,7 @@ export default function App() {
   const [waIn, setWaIn] = useState(null);                 // v8.7: a WhatsApp export → the groups library
   const [xrayIn, setXrayIn] = useState(null);             // v5.35: a WhatsApp chat export shared to Attune      // "daily-learn-…" / "daily-news-…" from a notification or the widget
   // v9.9.14 (Ali: "remind me whether I am paying or not"): every renewing payment keeps its next reminder — checked when Attune opens
-  useEffect(() => { const t = setTimeout(() => { try { const lm = loadLifeMoney(), accs = ((loadLedger() || {}).accounts || []); for (const r of lifeReminders(lm, loadReminders())) scheduleReminder({ ...B1W.withPayButtons(r, lm, accs), repeat: "none", created: Date.now(), source: "life" }); } catch (e) {} }, 2500); return () => clearTimeout(t); }, []);
+  useEffect(() => { const t = setTimeout(() => { try { const lm = loadLifeMoney(), accs = ((loadLedger() || {}).accounts || []); scheduleReminders(lifeReminders(lm, loadReminders()).map((r) => ({ ...B1W.withPayButtons(r, lm, accs), repeat: "none", created: Date.now(), source: "life" }))); } catch (e) {} }, 2500); return () => clearTimeout(t); }, []);
   // v9.9.18 B1 AU7: the taps on Paid / a balance / Undo made in the notifications → Money once, the instalment ticked, "Done for you"
   useEffect(() => { const run = () => { try { const lines = B1W.applyPhoneTaps(NATIVE, { loadLedger, saveLedger: (l) => { try { localStorage.setItem("ledger.v3", JSON.stringify(l)); window.dispatchEvent(new Event("attune-ledger")); } catch (e) {} } });
       if (lines.length) flash(lines.join(" · ")); } catch (e) {} };
@@ -8238,9 +8238,20 @@ export default function App() {
     // v9.9.39 (Ali: "Scout: 1 strong new find" sat in his to-dos as late): an ALERT (Scout's find) only rings the phone — it is not
     // something to do, so it is not kept in the reminders list
     if (!ALERT_ONLY.has(r.source)) { const list = [...loadReminders().filter((x) => x.id !== r.id), r]; setReminders(list); }
+    return ringAt(r, weekendOf());
+  };
+  // (4 Dec, Ali: "much faster": People & plans' reminders were set one by one at every start — the whole reminders list read, saved and
+  // drawn again for EACH plan, ~0.4 s at phone speed. Now the list is saved once, exactly as one-by-one would leave it.)
+  const scheduleReminders = (rs) => {
+    if (!rs.length) return;
+    const keep = new Map(); for (const r of rs) if (!ALERT_ONLY.has(r.source)) { keep.delete(r.id); keep.set(r.id, r); }
+    if (keep.size) setReminders([...loadReminders().filter((x) => !keep.has(x.id)), ...keep.values()]);
+    const off = weekendOf(); for (const r of rs) ringAt(r, off);
+  };
+  const ringAt = (r, off) => {
     let res = { ok: true, exact: true, notify: true };
     if (NATIVE && NATIVE.schedule) {
-      try { res = JSON.parse(NATIVE.schedule(JSON.stringify({ id: r.id, at: r.at, title: r.title, body: r.body || "", repeat: r.repeat || "none", off: weekendOf() /* v9.9.18 the country's weekend */,
+      try { res = JSON.parse(NATIVE.schedule(JSON.stringify({ id: r.id, at: r.at, title: r.title, body: r.body || "", repeat: r.repeat || "none", off /* v9.9.18 the country's weekend */,
         /* v9.9.18 B1 (Ali OK'd AU5 / AU7): keep reminding + quiet hours, the Paid → balance buttons, the buttons' words */
         ...(r.nag ? { nag: r.nag } : {}), ...(r.important ? { important: true } : {}), quiet: B1W.quietHours(), labels: B1W.buttonWords(), ...(r.pay ? { pay: r.pay } : {}), ...(r.until ? { until: r.until } : {}) /* AU3: Ramadan's suhoor ends with the month */ }))); } catch (e) {}
       if (res.notify === false && NATIVE.askNotifications) NATIVE.askNotifications();

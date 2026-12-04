@@ -29,4 +29,7 @@ object EngineNative {
     external fun nState(): Int
 
     external fun nExitCode(): Int
+
+    /** 4 Dec 2026: hand freed native memory back to Android (after the model is let go). 2 / 1 = done, 0 = not available. */
+    external fun nPurge(): Int
 }

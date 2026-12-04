@@ -231,16 +231,26 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
   const same = (x, e) => Math.abs(amt(x) - amt(e)) <= 0.01 && samePayment({ ...x, type: "charge", party: x.service || x.merchant }, { ...e, type: "charge", party: e.service || e.merchant }, { days: 3, byDay: true });
   // v10.9.10: charges that name the email account first (two Claude accounts = two subscriptions), then the rest — a bank SMS joins
   // the account whose email is the same charge (the bank AND the email: once)
+  // (4 Dec: each shop's charges are also kept by amount in cents, so "seen before?" looks only at charges of (almost) the same amount —
+  // the first one in the list, exactly as list.find did; a full phone's year of Talabat orders no longer compares each with all)
+  const cents = new Map(), ckey = (x) => Math.round(amt(x) * 100);
+  const keepCents = (k, e, i) => { let m = cents.get(k); if (!m) cents.set(k, (m = new Map())); const c = ckey(e); const b = m.get(c); if (b) b.push(i); else m.set(c, [i]); };
+  const twinIn = (k, list, e) => { const m = cents.get(k); if (!m) return undefined; const c = ckey(e); let best = -1;
+    for (const d of [c - 2, c - 1, c, c + 1, c + 2]) for (const i of m.get(d) || []) { if (best !== -1 && i >= best) break; if (same(list[i], e)) { best = i; break; } }
+    return best === -1 ? undefined : list[best]; };
+  // (4 Dec: "which accounts does this shop have?" — every key that starts with "<shop> · " — was found by reading ALL the keys for
+  // every charge (600 shops × 3,000 charges on a full phone). Each new key is filed under each "… · " start it has, in the same order.)
+  const under = new Map(), addKey = (key) => { for (let i = key.indexOf(" · "); i !== -1; i = key.indexOf(" · ", i + 1)) { const p = key.slice(0, i); (under.get(p) || under.set(p, []).get(p)).push(key); } };
   const charges = ev.filter((x) => x.type === "charge").sort((a, b) => (b.acct ? 1 : 0) - (a.acct ? 1 : 0));
   for (const e of charges) {
     const k0 = (e.service || e.merchant || "").toLowerCase(); if (!k0) continue;
     let k = e.acct ? k0 + " · " + e.acct : k0;
-    if (!e.acct) { const twin = [...by.keys()].find((o) => o.startsWith(k0 + " · ") && by.get(o).some((x) => same(x, e))); if (twin) k = twin;
-      else { const accts = [...by.keys()].filter((o) => o.startsWith(k0 + " · ")); if (accts.length === 1) k = accts[0]; } }
-    const list = by.get(k) || by.set(k, []).get(k);
+    if (!e.acct) { const accts = under.get(k0) || [], twin = accts.find((o) => twinIn(o, by.get(o), e)); if (twin) k = twin;
+      else if (accts.length === 1) k = accts[0]; }
+    let list = by.get(k); if (!list) { by.set(k, (list = [])); addKey(k); }
     // (v10.9.13 D6A: the same charge seen again — the bank's SMS, Money's entry, the receipt — is kept once, and remembers where else it was seen)
-    const twinOf = list.find((x) => same(x, e));
-    if (!twinOf) list.push(e); else if (e.src) twinOf.also = [...(twinOf.also || []), e.src];
+    const twinOf = twinIn(k, list, e);
+    if (!twinOf) { list.push(e); keepCents(k, e, list.length - 1); } else if (e.src) twinOf.also = [...(twinOf.also || []), e.src];
   }
   const subs = [];
   for (const [k, list] of by) {

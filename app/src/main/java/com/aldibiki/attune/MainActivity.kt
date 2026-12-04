@@ -226,7 +226,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        ExitWatch.check(this); ExitWatch.daily(this)   // REPAIR P4: + the daily health line · v6.29: why did the app end last time? (engine log + a one-time note on the page)
+        ExitWatch.check(this); bgHandler.postDelayed({ try { ExitWatch.daily(applicationContext) } catch (e: Exception) {} }, 30_000)   // (4 Dec: 30 s after opening — Android connects the notification reader a few seconds after Attune starts; checked at once, the log said "NOT connected" when it was fine) · REPAIR P4: + the daily health line · v6.29: why did the app end last time? (engine log + a one-time note on the page)
         try { Reminders.purgeLegacy(this) } catch (e: Exception) { }   // v9.5: the old Fit "Log your dinner" alarms, gone for good
         Referrer.fetchOnce(this)   // v8.7: a friend's referral code from the Play link (once, on the phone)
         // v6.28 (Ali: "sometimes the app crashes"): an unexpected error on a BACKGROUND thread (a web search, a file being read, a
@@ -555,9 +555,24 @@ class MainActivity : AppCompatActivity() {
         if (!visible && Engine.state == Engine.State.READY && !GenService.busy() && Engine.inUse.get() == 0) {
             freedForMemory = true
             try { java.io.File(filesDir, "engine.log").appendText("\nMemory (${java.util.Date()}): 4 minutes in the background — the model was let go so Android keeps Attune alive; it reloads when Attune is opened.\n") } catch (e: Exception) {}
-            Engine.stop()
+            Engine.stop { restSmall() }
         }
     }
+
+    /** 4 Dec 2026 (Ali's Engine log: Attune was still stopped by Android "(service) · 600–900 MB" minutes after the model was let go):
+     *  after the model goes, let the search model go too, hand the freed memory back to Android, and write what is still held — so the
+     *  app rests small in the background and the next log says exactly how much is left. Runs on the engine thread (never the screen's). */
+    private fun restSmall() {
+        val before = rssMb()
+        try { Embedder.release() } catch (e: Throwable) {}
+        try { System.gc(); System.runFinalization() } catch (e: Throwable) {}
+        val purged = try { EngineNative.nPurge() } catch (e: Throwable) { -1 }   // (-1: an older engine library without it)
+        val after = rssMb()
+        try { java.io.File(filesDir, "engine.log").appendText("Memory after letting go: $before MB → $after MB" + (if (purged <= 0) " (free memory not handed back on this phone)" else "") + ".\n") } catch (e: Exception) {}
+    }
+    private fun rssMb(): Long = try {
+        java.io.File("/proc/self/status").readLines().firstOrNull { it.startsWith("VmRSS:") }?.filter { it.isDigit() }?.toLong()?.div(1024) ?: -1L
+    } catch (e: Exception) { -1L }
     @Suppress("DEPRECATION")
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)
@@ -570,7 +585,7 @@ class MainActivity : AppCompatActivity() {
         if (short && Engine.state == Engine.State.READY && !GenService.busy()) {
             freedForMemory = true
             try { java.io.File(filesDir, "engine.log").appendText("\nMemory (${java.util.Date()}): Android asked for memory while Attune was in the background — the model was let go (level $level); it reloads when Attune is opened or a message is sent.\n") } catch (e: Exception) {}
-            Engine.stop()
+            Engine.stop { restSmall() }
         }
     }
 

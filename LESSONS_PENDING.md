@@ -515,3 +515,78 @@ fresh copy, so a page that changes its copy can't change the kept one; (4) anyth
 
 **Practice task.** `insightsCached` in `web-src/insights.js` keeps up to 4 answers. Write down two things that must be in its key so a NEW
 payment shows up in "Attune noticed" at once (hint: look at `fp(stores.ledger)` — what does it read from the Money book?).
+
+## Lesson 17 — Do only the work you use, and do it once (algorithmic cost / تكلفة الخوارزمية)
+
+**What we built and why.** Imagine checking a guest list: for every guest at the door, someone reads the WHOLE list of 600 names from the
+top. With 3,000 guests that is 1.8 million readings. Put the names in a phone book (an *index* / فهرس) and each guest is found at once.
+Attune had three jobs like that at start-up: (1) the subscriptions check read every shop name it had seen for every payment (3,000 × 600);
+(2) "Attune noticed" looked for people's names in all 1,500 notes, then threw those answers away — only payments and debts use them;
+(3) the reminders for People & plans were saved one by one — the whole reminders list read, saved and drawn again for EACH plan.
+Now: (1) an index of shop names, (2) names looked for only where they are used, (3) one save for all. The subscriptions check went from
+~40–96 ms to ~10–40 ms on a computer (×6 on a phone); the answers are exactly the same (3,000 random households compared, 0 differences).
+
+**The key code** (`web-src/overpay.js`, shortened):
+```js
+const under = new Map();                              // "talabat" → ["talabat · ali@x.com", …]  (the phone book / الفهرس)
+const addKey = (key) => {                             // a new shop + account key is filed ONCE, when it first appears
+  for (let i = key.indexOf(" · "); i !== -1; i = key.indexOf(" · ", i + 1))
+    (under.get(key.slice(0, i)) || under.set(key.slice(0, i), []).get(key.slice(0, i))).push(key);
+};
+const accts = under.get(shop) || [];                  // before: [...by.keys()].filter(o => o.startsWith(shop + " · "))
+```
+`under.get(shop)` jumps straight to the right page of the phone book; the old `filter` walked every key, for every payment.
+
+**Security / safety.** Speed must never change an answer about money. So the new code keeps the same ORDER (a key is filed when it first
+appears, like the old list), and a test compares the old and the new function on 3,000 random households (shops, two email accounts, amounts
+that differ by 1 piastre): 0 differences. The reminders: the list saved once is exactly what saving one by one left (a plan that appears twice
+keeps its last version, at the end) — no reminder lost or doubled.
+
+**How it looks.**
+```
+ before:  payment ─► read ALL 600 shop keys ─► pick the matching ones      (× 3,000 payments)
+ after:   payment ─► under.get("talabat") ─► the 1–2 matching keys          (× 3,000 payments)
+```
+
+**Practice task.** In `web-src/insights.js`, find `isPay` and `isOwed`. Explain in one sentence why tagging a NOTE (not a payment) can't
+change any "Attune noticed" card (hint: search the file for where `tagged` and `pays` are used).
+
+## Lesson 18 — Hand memory back when you rest (memory release / ترجيع الذاكرة)
+
+**What we built and why.** A restaurant that closes for the night but keeps every table set and every oven hot pays for it, and the landlord
+(Android) may lock the door. Your Engine log showed Android stopping Attune ("signal 9 · LowMem") with 600–900 MB still held — minutes AFTER
+the model was let go. Freed memory is not automatically returned to the phone: the program's allocator (*malloc* / مدير الذاكرة) keeps it
+"just in case". Now, 4 minutes after you leave Attune: the AI model goes (as before), the search model (bge-m3) goes too, Java's garbage is
+collected, and the allocator is asked to hand everything free back to Android (`mallopt(M_PURGE_ALL)`). The log now writes how much is still
+held (for example "Memory after letting go: 850 MB → 180 MB" — real numbers come from your phone), so the next log tells us exactly what is left.
+
+**The key code** (`app/src/main/cpp/attune-engine.cpp` + `MainActivity.kt`, shortened):
+```cpp
+JNIEXPORT jint JNICALL Java_com_aldibiki_attune_EngineNative_nPurge(JNIEnv *, jobject) {
+#if defined(M_PURGE_ALL)
+    if (mallopt(M_PURGE_ALL, 0) == 1) return 2;       // Android 14+: give back every free page
+#endif
+#if defined(M_PURGE)
+    if (mallopt(M_PURGE, 0) == 1) return 1;           // Android 9+: give back what it can
+#endif
+    return 0;                                         // not known here: harmless, nothing happens
+}
+```
+```kotlin
+Engine.stop { restSmall() }                           // after the model is gone (on the engine's thread, never the screen's)
+private fun restSmall() { Embedder.release(); System.gc(); EngineNative.nPurge(); /* + write before → after in the log */ }
+```
+
+**Security / safety.** (1) Nothing is deleted from your data — only memory the app is no longer using; (2) the search model is loaded again
+the next time it is needed; (3) `Embedder.release()` waits if a search is running (it is `@Synchronized`), so nothing is cut mid-way; (4)
+older engine libraries without `nPurge` are caught (`catch Throwable`) — the app can't crash from this; (5) it runs off the screen's thread,
+so the phone never freezes while it cleans.
+
+**How it looks.**
+```
+ you leave Attune ─► 4 min ─► model let go ─► search model let go ─► garbage collected ─► free memory handed back
+                                                                                        └► log: "before MB → after MB"
+```
+
+**Practice task.** Open the Engine log after your next long break from Attune and find the line "Memory after letting go". Tell me the two
+numbers — that is the real measurement from your Honor phone.
