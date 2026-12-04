@@ -7,8 +7,8 @@ t("Free answers are unlimited; one free agent; outcomes first", () => {
   assert.equal(B.FREE_LIMITS.answersPerDay, Infinity); assert.equal(B.FREE_LIMITS.agents, 1);
   assert.equal(B.COMPARE_ROWS[0][1], "Unlimited"); assert.match(B.PRO_BENEFITS[0], /saved by themselves, with Undo/);   // v9.9.34 FP-4 (Ali's pick): Pro = Attune does it for you
 });
-t("Lifetime is a launch offer", () => {
-  assert.equal(B.lifetimeOffer(Date.parse("2026-11-01")), true); assert.equal(B.lifetimeOffer(Date.parse("2027-03-01")), false);
+t("No lifetime plan (Ali picked L2)", () => {
+  assert.equal(B.lifetimeOffer(Date.parse("2026-11-01")), false); assert.equal(B.lifetimeOffer(Date.parse("2027-03-01")), false);   // v10.9.19 Ali picked L2: no lifetime at all
 });
 t("a referral link carries this phone's code; the friend gets a month", () => {
   const link = B.referralLink("PRO-ABCD1234"); assert.match(link, /referrer=attune_ref%3DPRO-ABCD1234$/);

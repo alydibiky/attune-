@@ -19,8 +19,10 @@ import { guessCountry } from "./country.js";
 export const TRIAL_DAYS = 7;
 /** v8.7 (Ali picked persona 3's point 4): Lifetime is a launch offer only — shown until this day (Ali: set it to 30 days after
  *  the Play launch), then it disappears so it doesn't pull the best customers out of the subscription. */
-export const LIFETIME_UNTIL = "2027-01-31";
-export const lifetimeOffer = (now = Date.now()) => new Date(now).toISOString().slice(0, 10) <= LIFETIME_UNTIL;
+// v10.9.19 (Ali picked L2, 4 Dec 2026): no lifetime at all — monthly and yearly only (steady income). The switch stays so one line brings
+// it back: put a date here (the last day it is offered).
+export const LIFETIME_UNTIL = "";
+export const lifetimeOffer = (now = Date.now()) => !!LIFETIME_UNTIL && new Date(now).toISOString().slice(0, 10) <= LIFETIME_UNTIL;
 /** v8.6: where a reported AI answer is e-mailed (Google Play's AI-content policy). ALI: put the app's support e-mail here before release —
     empty = the report is only kept on the phone (Settings can show it). */
 export const SUPPORT_EMAIL = "";
@@ -60,18 +62,21 @@ export const PRICES = {
    country); on Google Play the phone shows Play's own local price. A country not listed pays the high tier in dollars.
    Business (a company system, sold once) keeps its price: EGP 14,999 in Egypt, $299.99 elsewhere. */
 const L = (tier, cur, sym, month, year, life, business) => ({ tier, cur, sym, month, year, life, business });
+// v10.9.19 (Ali picked P4 "low entry, grow first", 4 Dec 2026): every country about 25–35 % under the old list (Egypt EGP 69 / 499,
+// Saudi SAR 19.99 / 149.99, the US $5.99 / 44.99, Türkiye ₺119.99 / 899.99); the yearly plan saves about 37–44 %. Raise later for NEW
+// buyers only (Play keeps existing subscribers on their price). The lifetime column is kept for the switch above but not shown.
 export const REGION_PRICES = {
-  us: L("high", "USD", "$", 7.99, 59.99, 149.99, 299.99), ca: L("high", "CAD", "CA$", 10.99, 79.99, 199.99, 399.99), gb: L("high", "GBP", "£", 6.49, 47.99, 119.99, 239.99),
-  de: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99), fr: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99), es: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99),
-  it: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99), pt: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99), nl: L("high", "EUR", "€", 7.49, 54.99, 139.99, 279.99),
-  sa: L("high", "SAR", "SAR ", 29.99, 219.99, 549.99, 1099.99), ae: L("high", "AED", "AED ", 29.99, 219.99, 549.99, 1099.99), qa: L("high", "QAR", "QAR ", 29.99, 219.99, 549.99, 1099.99),
-  kw: L("high", "KWD", "KWD ", 2.49, 17.99, 45.99, 89.99), bh: L("high", "BHD", "BHD ", 2.99, 22.99, 56.99, 112.99), om: L("high", "OMR", "OMR ", 2.99, 22.99, 56.99, 112.99),
-  tr: L("mid", "TRY", "₺", 169.99, 1249.99, 3149.99, 6299.99), my: L("mid", "MYR", "RM ", 17.99, 129.99, 319.99, 639.99), br: L("mid", "BRL", "R$ ", 21.99, 164.99, 409.99, 819.99),
-  mx: L("mid", "MXN", "MX$", 74.99, 549.99, 1399.99, 2799.99), za: L("mid", "ZAR", "R ", 72.99, 539.99, 1349.99, 2699.99), jo: L("mid", "JOD", "JOD ", 2.99, 21.99, 52.99, 105.99),
-  lb: L("mid", "USD", "$", 3.99, 29.99, 74.99, 149.99),
-  eg: L("low", "EGP", "EGP ", 99, 799, 1999, 14999), in: L("low", "INR", "₹", 169, 1299, 3399, 6799), pk: L("low", "PKR", "Rs ", 549, 4199, 10999, 21999),
-  id: L("low", "IDR", "Rp ", 32900, 249000, 649000, 1299000), ng: L("low", "NGN", "₦", 2999, 22999, 59999, 119999), ma: L("low", "MAD", "MAD ", 19.99, 149.99, 399.99, 799.99),
-  dz: L("low", "DZD", "DZD ", 269, 1999, 5399, 10799), tn: L("low", "TND", "TND ", 5.99, 44.99, 119.99, 239.99),
+  us: L("high", "USD", "$", 5.99, 44.99, 149.99, 299.99), ca: L("high", "CAD", "CA$", 7.99, 59.99, 199.99, 399.99), gb: L("high", "GBP", "£", 4.99, 34.99, 119.99, 239.99),
+  de: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99), fr: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99), es: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99),
+  it: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99), pt: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99), nl: L("high", "EUR", "€", 5.49, 39.99, 139.99, 279.99),
+  sa: L("high", "SAR", "SAR ", 19.99, 149.99, 549.99, 1099.99), ae: L("high", "AED", "AED ", 19.99, 149.99, 549.99, 1099.99), qa: L("high", "QAR", "QAR ", 19.99, 149.99, 549.99, 1099.99),
+  kw: L("high", "KWD", "KWD ", 1.99, 13.99, 45.99, 89.99), bh: L("high", "BHD", "BHD ", 1.99, 14.99, 56.99, 112.99), om: L("high", "OMR", "OMR ", 1.99, 14.99, 56.99, 112.99),
+  tr: L("mid", "TRY", "₺", 119.99, 899.99, 3149.99, 6299.99), my: L("mid", "MYR", "RM ", 12.99, 89.99, 319.99, 639.99), br: L("mid", "BRL", "R$ ", 15.99, 119.99, 409.99, 819.99),
+  mx: L("mid", "MXN", "MX$", 54.99, 399.99, 1399.99, 2799.99), za: L("mid", "ZAR", "R ", 49.99, 379.99, 1349.99, 2699.99), jo: L("mid", "JOD", "JOD ", 1.99, 14.99, 52.99, 105.99),
+  lb: L("mid", "USD", "$", 2.99, 21.99, 74.99, 149.99),
+  eg: L("low", "EGP", "EGP ", 69, 499, 1999, 14999), in: L("low", "INR", "₹", 119, 799, 3399, 6799), pk: L("low", "PKR", "Rs ", 379, 2599, 10999, 21999),
+  id: L("low", "IDR", "Rp ", 22900, 159000, 649000, 1299000), ng: L("low", "NGN", "₦", 1999, 13999, 59999, 119999), ma: L("low", "MAD", "MAD ", 13.99, 99.99, 399.99, 799.99),
+  dz: L("low", "DZD", "DZD ", 189, 1199, 5399, 10799), tn: L("low", "TND", "TND ", 3.99, 27.99, 119.99, 239.99),
 };
 const BUSINESS_KEEP = { eg: 14999 };   // the company system keeps Ali's price; elsewhere $299.99 in the local money (the table above)
 const money = (sym, v) => sym + (v % 1 ? v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : v.toLocaleString("en-US"));

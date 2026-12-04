@@ -10,8 +10,9 @@
 >   Next is never a past month (life.progressOf) · monthly ticks named by month, not weekday · an unknown page → Home (BackHome), not the
 >   prompt shortener.
 > - **Waiting for Ali's picks**: wording W1–W14 https://claude.ai/artifact/9ASCvuCup1vqnfq4uGirFn (docs/mockups/user-wording.html) and
->   prices P1–P4 + L1–L3 https://claude.ai/artifact/Am6AGDdN12XCz6J3xYeKwu (docs/mockups/prices.html) → then billing.js REGION_PRICES /
->   LIFETIME_UNTIL + Play Console. Lessons 22–24 in LESSONS_PENDING.md.
+>   docs/mockups/prices.html). **Prices DONE — Ali picked P4 + L2**: billing.js REGION_PRICES ≈ 25–35 % lower everywhere (EGP 69 / 499,
+>   SAR 19.99 / 149.99, $5.99 / 44.99, ₺119.99 / 899.99), no lifetime (LIFETIME_UNTIL = ""); the Play Console list: PLAY_PRICES.md.
+>   Lessons 22–25 in LESSONS_PENDING.md.
 
 > ## START HERE (4 Dec 2026 later — v10.9.18: Ali "do what's open, I want no mistakes … then a very very thorough recheck" + zakah + a stronger model)
 > - **The recheck**: LAUNCH_RECHECK.md (how, numbers, every finding). tests/launch_recheck.py: PART=sweep (31 pages; en + ar at 8 widths,

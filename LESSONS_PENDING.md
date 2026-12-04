@@ -741,3 +741,27 @@ suggestion you would refuse.
 People & plans. A new habit shows as "You logged Car Wash 700 on day 1 …".
 
 **Practice task.** What would `nameOf("www.carrefouregypt.com")` give? Run `node -e` with it, or just guess and I'll check.
+
+## Lesson 25 — Prices live in one table; a switch turns an offer off (a lookup table + a feature flag / جدول أسعار + مفتاح)
+
+**What we built and why.** Like a shop's price board: change the board and every till shows the new price. You picked P4 (lower prices to
+win many first customers) and L2 (no lifetime plan). Every price the Plan page shows comes from one table, `REGION_PRICES` in
+`web-src/billing.js`: one row per country, in its own money. The lifetime plan is behind one switch, `LIFETIME_UNTIL`. Empty = off, so it
+comes back by writing one date.
+
+**The key code** (`web-src/billing.js`):
+```js
+//          tier    money  sign    month  year   (lifetime, kept but hidden)  business
+eg: L("low", "EGP", "EGP ", 69,    499,   1999,                         14999),
+export const LIFETIME_UNTIL = "";                 // L2: no lifetime — put a date here to offer it until that day
+export const lifetimeOffer = (now) => !!LIFETIME_UNTIL && today(now) <= LIFETIME_UNTIL;   // "" → false
+```
+The Plan page draws its tabs from `["month", "year", ...(lifetimeOffer() ? ["life"] : [])]`, so with the switch off the Lifetime tab is never drawn.
+
+**Security / safety.** The price a person sees must equal the price Google Play charges, or it looks like a trick. So `PLAY_PRICES.md` is
+made FROM the same table. The real payment always goes through Google Play, and Attune never sees card details.
+
+**How it looks.** Egypt Plan page: Monthly EGP 69 · Yearly EGP 499 ("≈ EGP 42 a month — save 40%"). There is no Lifetime tab.
+
+**Practice task.** If you wanted Egypt at EGP 79 a month, which ONE line would you change, and which test would then tell you to update it
+(hint: tests/unit/v529.test.mjs)?
