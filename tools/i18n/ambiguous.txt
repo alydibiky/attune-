@@ -492,16 +492,15 @@ attune.jsx: setAddOpen(false); flash(txn.type === "income" ? tr("Income added") 
 autopilot-ui.jsx: expense: () => (x.amount ? (window.__attuneApplyActions([{ kind: "money", items: [{ type: "expense", amount: x.amount, cat: x.cat || "other"
 
 ## Late
-attune.jsx: return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : d.date.slice(5), a: fmtMoneyPlain(d.amount) + " " 
+attune.jsx: return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : showDay(d.date), a: fmtMoneyPlain(d.amount) + " " 
 home-ui.jsx: <span className="flex-1 min-w-0"><b className="block truncate text-[14px]" dir="auto">{x.title}</b><span className="c-sub">{x.dose ? (x.late
 home-ui.jsx: <span className="flex-1 min-w-0"><b className="block truncate text-[14px]" dir="auto">{x.title}</b><span className="c-sub">{x.dose ? (x.late
 life-ui.jsx: <span className={"text-end text-[11.5px] font-extrabold " + (s.paid ? "text-[var(--c-pos)]" : late ? "text-[var(--c-neg)]" : nx ? "text-[var
-life-ui.jsx: <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : x.date.slice(5)} · <span className="tabular-nums">{fmt(x.amount)}</
+life-ui.jsx: <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : showDay(x.date)} · <span className="tabular-nums">{fmt(x.amount)}</
 timeline-ui.jsx: ? <PersonAsk x={{ amount: x.amount, title: x.what + (x.late ? " · " + tr("Late") : ""), late: x.late, ask: { id: l.c.id, i: l.i, cur: l.c.cu
-timeline-ui.jsx: {x.late || (!act && x.slip) ? <p className={"m-0 text-[12px] " + (x.late ? "text-[var(--c-neg)] font-bold" : U.muted)} dir="auto">{x.late ? 
 
 ## This week
-attune.jsx: return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : d.date.slice(5), a: fmtMoneyPlain(d.amount) + " " 
+attune.jsx: return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : showDay(d.date), a: fmtMoneyPlain(d.amount) + " " 
 learning-report-ui.jsx: <Tile label={tr("This week")} value={String(rep.week)} sub={tr("problems")} testid="coach-rep-week" />
 privacy-ui.jsx: {[0, 1].map((k) => <button key={k} onClick={() => setAgo(k)} className={"min-h-[36px] px-3 rounded-full font-bold transition-colors duration
 report-ui.jsx: <b className="text-[14px]">{tr("This week")}</b>
