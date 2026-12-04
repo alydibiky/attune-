@@ -1,5 +1,23 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (4 Dec 2026 — v10.9.17: Ali's screenshot "the app still shows the log every time" + "I want the app much faster in every page")
+> - **The pop-up**: his log header says **10.9.15** — the "signal 9" pop-up came from the tester switch (7 taps on the version) that showed
+>   every ending; 10.9.16 removed that (only a crash / engine crash / not responding / out of memory while on screen). Nothing more to change:
+>   he needs to install 10.9.17. The background kills themselves (iAware LowMem at 600–900 MB, after "the model was let go") are Android's,
+>   phone-only — watch the daily health line after he installs.
+> - **Speed** (REPAIR P5 part 4), measured with a heavy profile (3,000 payments, 80 plans, 500 reminders, 1,500 notes, CPU ×6 phone / ×2
+>   computer), old build vs new, 2 runs each — frozen time:
+>   phone start 5.6–6.1 s → 2.9–3.3 s (biggest freeze 1.2–1.5 → 0.7–0.8 s) · People & plans 1.2 s → 0.12–0.23 s · Lists / Dates a little
+>   better, others unchanged (already ~0.1–0.2 s) · computer start 1.0–1.1 → 0.57–0.73 s, People & plans 0.28 s → 0.
+>   Fixed in the shared modules, each compared with the old code: fastfmt.js (date / number formatters kept — 73,467 identical,
+>   tests/unit/v10917fastfmt) · entities.mentions (index kept + skip words no name starts with — 49,440 identical, tests/unit/v10917mentions)
+>   · links.tagOf (kept per text — 40,000 identical) · overpay (amount first — 40 random books identical, ~5×) · insightsCached (a few
+>   answers kept; the brain takes Home's) · braindump / rules patterns on first use · Home freshApp (no parse per draw) · People & plans cards
+>   `content-visibility: auto` (tried on Timeline / Dates / Mind / Lists too: no clear gain → not applied). Shadows / glass blur measured:
+>   no clear cost → the look is unchanged. Lesson 16 in LESSONS_PENDING.md (the doc still not reachable from here).
+> - Left (next, if Ali still feels it): start's remaining blocks are Timeline's subscriptions list (overpayCheck over a year of payments,
+>   once per change), "Attune noticed" the first time (tagOf of every item), React's first draw of Home.
+
 > ## START HERE (2 Dec 2026 — v10.9.16: Ali's two screenshots + "opening Money glitches", each fixed in ONE shared place, with tests)
 > - **The car wash card** (Ali: "it is not came today or not, it is whether I will pay him the new month … it must understand everything
 >   individually"): life.askMode(c) decides what a regular plan's question is about, from the plan — "visit" (someone COMES: "Came today?" /
