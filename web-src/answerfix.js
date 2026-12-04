@@ -263,7 +263,9 @@ function tidyInner(answer) {
   }
   // empty parts: a bullet that is only "—", and a heading with nothing under it ("**Pricing:**"
   // straight after another heading) — they look broken
-  const isHead = (l) => /^\s*(#{1,4}\s+.+|([-*•]\s*)?\*\*[^*\n]{1,60}\*\*:?\s*)$/.test(l) && !/\[\d+\]/.test(l);
+  // (v10.9.19, e2e_v528: the conclusion "**40% of flurbs cannot fly.**" at the end was dropped as an empty heading — a bold line that ends
+  // a sentence with . ! ? is a statement, not a heading)
+  const isHead = (l) => /^\s*(#{1,4}\s+.+|([-*•]\s*)?\*\*[^*\n]{1,60}\*\*:?\s*)$/.test(l) && !/\[\d+\]/.test(l) && !/^\s*([-*•]\s*)?\*\*[^*\n]*[.!?؟]\*\*\s*$/.test(l);
   const isEmptyBullet = (l) => /^\s*[-*•]\s+(\*\*[^*]{1,40}:?\*\*:?\s*)?(—|-|–|n\/a|none|not available)\.?\s*$/i.test(l);
   for (let i = out.length - 1; i >= 0; i--) {
     if (isEmptyBullet(out[i])) { out.splice(i, 1); continue; }

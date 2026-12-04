@@ -135,7 +135,10 @@ def sections(env, errors):
         path = os.path.join(HERE, "_car.png"); open(path, "wb").write(base64.b64decode(png))
         page.set_input_files("input[type=file][accept='image/*']", path); os.remove(path)
         page.wait_for_selector("textarea[placeholder='Message Attune'] >> xpath=../div//img", timeout=15000)
-        page.locator("button:has-text('Web')").first.click()
+        # (v10.9.19 W13A: the web switch cycles Auto → Always → Never — tap until it says Always)
+        for _ in range(3):
+            if "Always" in (page.locator("[data-testid=web-toggle]").first.get_attribute("title") or "") + page.locator("[data-testid=web-toggle]").first.inner_text(): break
+            page.locator("[data-testid=web-toggle]").first.click(); page.wait_for_timeout(200)
         page.evaluate("() => { const M = window.__mock; M.fakeQueue = ['ECAR E5 electric SUV', 'NONE', 'NONE', 'This is an **ECAR E5** electric SUV [1].']; M.bodies = []; }")
         send(page, "what is this car")
         page.wait_for_selector("button[title='Regenerate']", timeout=30000)

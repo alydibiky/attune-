@@ -64,7 +64,7 @@ with sync_playwright() as p:
     page.wait_for_function("() => document.querySelectorAll(\"button[title='Regenerate']\").length >= 2", timeout=60000)
     page.wait_for_timeout(300)
     t = page.locator(".att-md").last.inner_text()
-    check("40% of flurbs cannot fly" in t and "tool_code" not in t and "default_api" not in t, "a function / tool_code reply is replaced by a worded answer")
+    check("40% of flurbs cannot fly" in t and "tool_code" not in t and "default_api" not in t, "a function / tool_code reply is replaced by a worded answer: " + t[-200:].replace("\n", " "))
     bs = page.evaluate("window.__mock.bodies.filter(x => x.max_tokens > 2)")
     check("Never answer with a function" in str(bs[0]["messages"][0]["content"]), "every model is told not to answer with a function")
     check(not any("You check word problems by computing them" in str(b["messages"][0]["content"]) for b in bs), "the puzzle doesn't go to the maths program")

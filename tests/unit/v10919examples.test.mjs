@@ -77,6 +77,11 @@ ok(/جمادى/.test(F.hijriLine(at, "ar-EG", mem(), "eg")), "in Arabic: the Ara
   const tr1 = one("Emre'nin bana 1000 borcu var")[0]; ok(tr1 && tr1.kind === "life" && tr1.c.person === "Emre" && tr1.c.dir === "in", "Turkish «Emre'nin bana 1000 borcu var» → Emre owes me 1000");
   const ml = one("Mike عليه 50")[0]; ok(ml && ml.kind === "life" && ml.c.person === "Mike" && ml.c.dir === "in", "Arabic with a Latin name «Mike عليه 50» → a debt, not an expense"); }
 
+{ const { tidyAnswer } = await import("../../web-src/answerfix.js");
+  const t = tidyAnswer("**No — an immortal flurb cannot exist.**\n1. Every flurb is a glip or a morp.\n2. Morps fly.\n**40% of flurbs cannot fly.**");
+  ok(/40% of flurbs cannot fly/.test(t), "a bold conclusion at the end of an answer is kept (it was dropped as an empty heading)");
+  ok(!/Pricing/.test(tidyAnswer("Some text.\n**Pricing:**")), "…an empty heading at the end still goes"); }
+
 // 4) the screens use the shared examples (one module decides)
 const src = (f) => fs.readFileSync(new URL("../../web-src/" + f, import.meta.url), "utf8");
 ok(src("home-ui.jsx").includes('ex("boxHint")') && src("home-ui.jsx").includes('ex("lunchTaxi"), ex("owes")') && src("home-ui.jsx").includes("hijriLine(now, dateLocale())"), "Home: the box hint, the first examples and the Hijri date");

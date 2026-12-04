@@ -151,7 +151,7 @@ def sec_arabic(br):
     latin = page.evaluate(LATIN)
     check(len(latin) == 0, "no English left on the home screen: %s" % latin[:5])
     page.screenshot(path=HERE + "/v5-ar-home.png")
-    page.locator("header button").filter(has_text="مفيش نموذج").first.click(); page.wait_for_timeout(300)
+    page.locator("header button").filter(has_text="الذكاء الاصطناعي مش متحمّل").first.click(); page.wait_for_timeout(300)
     latin = page.evaluate(LATIN)
     check(len(latin) <= 3, "Engine screen is in Arabic (only model/tech names left): %s" % latin[:6])
     page.screenshot(path=HERE + "/v5-ar-engine.png", full_page=False)

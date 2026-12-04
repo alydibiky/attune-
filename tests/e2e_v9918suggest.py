@@ -17,7 +17,7 @@ with sync_playwright() as p:
     ctx, page = new_page(br, env, errors, legacy_nav=False, extra_init=INIT)
     page.set_viewport_size({"width": 390, "height": 844}); page.goto(env.url); page.wait_for_timeout(1800)
     c = page.locator("[data-testid=home-suggest]")
-    check(c.count() == 1 and "the maid" in c.inner_text() and "Saturday" in c.inner_text() and "600" in c.inner_text(), "Home shows the habit: " + (c.inner_text().replace("\n", " ")[:160] if c.count() else "none"))
+    check(c.count() == 1 and "the maid" in c.inner_text().lower() and "Saturday" in c.inner_text() and "600" in c.inner_text(), "Home shows the habit: " + (c.inner_text().replace("\n", " ")[:160] if c.count() else "none"))
     page.locator("[data-testid=suggest-yes]").click(); page.wait_for_timeout(500)
     life = page.evaluate("JSON.parse(localStorage.getItem('attune:life:v1') || '{\"items\":[]}').items")
     check(len(life) == 1 and life[0]["kind"] == "regular" and life[0]["days"] == [6] and life[0]["amount"] == 600, "Yes → a weekly payment on Saturday, 600: " + json.dumps(life)[:200])

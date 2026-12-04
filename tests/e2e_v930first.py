@@ -18,7 +18,7 @@ with sync_playwright() as p:
     check(page.locator("[data-testid^=first-pick-]").count() == 4 and page.locator("[data-testid=first-pick-list][aria-pressed=true]").count() == 1, "screen 2: “What should Attune do first?” — 4 choices")
     page.click("[data-testid=first-next]")
     check("travel checklist" in page.input_value("[data-testid=first-text]"), "screen 3: the example, ready to change or keep")
-    check(page.locator("[data-testid=first-minute] [data-testid=first-next]").count() == 0 and page.evaluate("document.querySelectorAll('[data-testid=first-minute] i').length") == 3, "3 screens in all")
+    check(page.locator("[data-testid=first-minute] [data-testid=first-next]").count() == 0 and page.evaluate("document.querySelectorAll('[data-testid=first-minute] i').length") == 4, "4 steps in all (v10.9.19 W4A: the progress bar counts the money step too)")
     page.click("[data-testid=first-do]"); page.wait_for_timeout(2500)
     lists = json.loads(page.evaluate("localStorage.getItem('attune:lists:v1') || '{\"lists\":[]}'"))
     names = [l["name"].lower() for l in lists.get("lists", [])]
