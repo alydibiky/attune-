@@ -46,7 +46,8 @@ const money = (x) => (x.amount ? (x.cur ? x.cur + " " : "") + fmt(x.amount) : ""
 /* v10.9.20 (Ali's professional review): "Maid 600 · Tomorrow — call the bank · Tomorrow — …" read as if each date belonged to the NEXT item.
    Now the day comes first and one day's items share it: "Tomorrow: Maid 600, call the bank · Mon 7 Dec: dentist appointment". */
 /** A name kept in its own direction inside a sentence of the other direction (Unicode isolates; invisible). */
-export const iso = (t) => (t ? "\u2068" + t + "\u2069" : t);
+export const iso = (t) => { if (!t) return t; const rtl = /^(ar|fa|ur|he)/.test(dateLocale() || "");
+  return (rtl ? /[A-Za-z]/.test(t) : /[\u0590-\u08ff]/.test(t)) ? "\u2068" + t + "\u2069" : t; };   // only when the name runs the other way
 export function comingLine(items) {
   const g = [];
   for (const x of items) { const d = dayLabel(x.date), w = x.what + (x.amount ? " " + fmt(x.amount) : ""); const last = g[g.length - 1];

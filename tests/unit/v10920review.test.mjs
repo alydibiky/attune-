@@ -24,7 +24,7 @@ const tl = src("timeline-ui.jsx");
 ok(tl.includes("comingLine(coming.slice(0, 4))") && /y\.d \+ ": " \+ y\.w\.join\(comma\)/.test(tl), "Coming: “Tomorrow: Maid 600, call the bank · Mon 7 Dec: dentist appointment”");
 ok(tl.includes("amountShown(x, qText(x))"), "the amount after a question only when the question doesn't already say it");
 ok(!tl.includes('tr("Late") + " · " + dayLabel(x.date)'), "no “Late · 1 day late”");
-ok(tl.includes('"\\u2068" + t + "\\u2069"'), "names isolated in the other direction's sentence (Arabic question with a Latin name)");
+ok(tl.includes('"\\u2068" + t + "\\u2069" : t') && tl.includes("only when the name runs the other way"), "names isolated in the other direction's sentence (Arabic question with a Latin name)");
 // 4) one date style (when.js) — no "12-10", no "· Dec 10, 2026" with nothing before the dot
 ok(!/x\.date\.slice\(5\)/.test(src("life-ui.jsx")) && !/d\.date\.slice\(5\)/.test(src("attune.jsx")), "no “12-10” dates on People & plans or the bills card");
 ok(src("radar-ui.jsx").includes("const niceDate = (d) => showDay(d)") && src("radar-ui.jsx").includes('.filter(Boolean).join(" · ")'), "Dates & papers: “Car licence · 10 Dec”, never “· Dec 10, 2026”");

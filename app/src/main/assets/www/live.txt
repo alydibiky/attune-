@@ -54,7 +54,7 @@ d889f96426acedb22ea1f1ee83a88e1c13bd6732  app/c-XL6BZEB6.js
 6b6a89c161a1b03a8847a158f6400293e5a37ebc  app/c-YCDKARHR.js
 37aee90ada9c2eabb08cf6e8d491dc7fd90029b6  app/c-YVUCTKHF.js
 a5a8d7a73e7c1a2373987adf54b249f94f4b3628  app/c-ZW3W2QVO.js
-532c442c180fe548c3fc17625a4396ea52bb2856  app/entry.js
+c6ed6f61a13ea50c69dcc87e7bdc90f3355ec47e  app/entry.js
 cc7afa85655cd6777e2f57b3f581e45e9edeb860  fonts/OFL-Figtree.txt
 8d2adecfe3f98bf0394cd28ba71eac979c566794  fonts/OFL-IBM-Plex-Sans-Arabic.txt
 c23418cb6db19973a9098a696cbf9a9e91d83885  fonts/OFL-Nunito.txt
