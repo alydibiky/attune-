@@ -26,6 +26,9 @@ export const pageH1 = "att-h1 " + h1;
 /** A chip / pill that can be selected: terracotta when on (Gemini's active pill), quiet outline when off. */
 export const chip = (on) => "min-h-[44px] h-11 px-4 rounded-full text-[13.5px] font-extrabold whitespace-nowrap border inline-flex items-center gap-1.5 transition-colors duration-150 "
   + (on ? "bg-[var(--c-soft)] text-[var(--c-acc)] border-[var(--c-acc)] shadow-sm" : "bg-[var(--c-surf)] border-[var(--c-ln)] text-[var(--c-mut)] hover:text-[var(--c-ink)]");
+/** A chip that holds a sentence ("Check on the 1st of every month", an example question): wraps onto two lines instead of running off a
+ *  360 px phone in a long language (v10.9.18 launch recheck: Russian ran 10 px past the screen). Short chips keep chip(). */
+export const chipWrap = (on) => chip(on).replace("whitespace-nowrap", "").replace(" h-11 ", " ") + " h-auto max-w-full py-2 whitespace-normal text-start";
 /** Status words (always a word with the colour): good / due / late / info. */
 export const tag = (tone = "gray") => "inline-flex items-center gap-1 text-[11px] font-extrabold rounded-full px-2.5 py-0.5 whitespace-nowrap " + ({
   gray: "bg-[var(--c-bg)] text-[var(--c-mut)] border border-[var(--c-ln)]",

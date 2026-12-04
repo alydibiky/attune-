@@ -15354,4 +15354,6 @@ export const TH = {
   "Did you pay {w} today?": "วันนี้จ่าย {w} แล้วหรือยัง?",
   "Did you pay {w} on {d}?": "จ่าย {w} เมื่อ {d} แล้วหรือยัง?",
   "tick when it's paid — it goes into Money by itself": "ติ๊กเมื่อจ่ายแล้ว — จะเข้าเงินเองอัตโนมัติ",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "สวัสดี {n} หวังว่าสบายดีนะ! ขอเตือนเบาๆ เรื่อง {a}{w} ที่ครบกำหนดวันที่ {d} ขอบคุณมากนะ 🙏",
+  " (installment {i} of {c})": " (งวดที่ {i} จาก {c})",
 };

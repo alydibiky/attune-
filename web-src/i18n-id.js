@@ -15355,4 +15355,6 @@ export const IDN = {
   "Did you pay {w} today?": "Sudah bayar {w} hari ini?",
   "Did you pay {w} on {d}?": "Sudah bayar {w} pada {d}?",
   "tick when it's paid — it goes into Money by itself": "centang saat dibayar — otomatis masuk ke Uang",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Halo {n}, semoga kabarmu baik! Sekadar pengingat ramah soal {a}{w}, jatuh tempo pada {d}. Terima kasih banyak 🙏",
+  " (installment {i} of {c})": " (cicilan {i} dari {c})",
 };

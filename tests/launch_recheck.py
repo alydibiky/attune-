@@ -58,7 +58,7 @@ PROBE = """() => { const W = window.innerWidth, txt = document.body.innerText;
   for (let n = walk.nextNode(); n; n = walk.nextNode()) { const t = n.nodeValue.trim(); if (!t || !n.parentElement || n.parentElement.closest('script,style,[data-kept],textarea,input,[contenteditable]') || !vis(n.parentElement)) continue; lines.add(t.slice(0, 200)); }
   for (const e of document.querySelectorAll('input[placeholder],textarea[placeholder]')) if (vis(e)) lines.add(e.placeholder.trim());
   for (const e of document.querySelectorAll('[aria-label]')) if (vis(e)) lines.add('@' + e.getAttribute('aria-label').trim());
-  return { sw: document.documentElement.scrollWidth, W, len: txt.trim().length, wide, txt: txt.slice(0, 30000), dir: document.documentElement.dir || getComputedStyle(document.body).direction,
+  return { sw: document.documentElement.scrollWidth, W, len: txt.trim().length, btns: [...document.querySelectorAll('main button, [role=main] button, [data-testid$=-page] button')].filter((b) => b.offsetParent && b.innerText.trim()).length, wide, txt: txt.slice(0, 30000), dir: document.documentElement.dir || getComputedStyle(document.body).direction,
     err: !!document.querySelector('[data-testid=screen-error]'), errTxt: (document.querySelector('[data-testid=screen-error]') || {}).innerText || '', lines: [...lines] }; }"""
 def boot(br, lang, w, seed=FULL, theme=None):
     errs = []
@@ -123,7 +123,7 @@ def sweep(br, pages):
             if r["err"]: why.append("PROBLEM BOX: " + r["errTxt"][:160].replace("\n", " "))
             if r["sw"] > r["W"] + 1: why.append("sideways scroll (%d > %d)" % (r["sw"], r["W"]))
             if r["wide"]: why.append("wider than the screen: " + ", ".join(r["wide"]))
-            if r["len"] < 30: why.append("a blank page")
+            if r["len"] < 30 and not r.get("btns"): why.append("a blank page")   # (an empty page with its one action button — News' "Follow a topic" — is an empty state, not blank)
             mm = BAD.search(r["txt"])
             if mm: why.append("on screen: «%s»" % r["txt"][max(0, mm.start() - 40): mm.end() + 30].replace("\n", " "))
             if lang in RTL and r["dir"] != "rtl": why.append("not right-to-left")

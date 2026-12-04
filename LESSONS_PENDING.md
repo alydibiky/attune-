@@ -590,3 +590,80 @@ so the phone never freezes while it cleans.
 
 **Practice task.** Open the Engine log after your next long break from Attune and find the line "Memory after letting go". Tell me the two
 numbers — that is the real measurement from your Honor phone.
+
+## Lesson 19 — Proof beats a hint (evidence order / الدليل أقوى من الإشارة)
+
+**What we built and why.** A shop receipt often ends with "Invite a friend and get 20% off". If you throw away every paper that mentions a
+discount, you also throw away real receipts. That is what happened: the shared advert check (`web-src/adverts.js`, the ONE place that decides
+"is this an advert?") saw "offers / 20% off" and dropped "Shahid — invoice · Total: EGP 99", so Shahid was missing from the subscriptions list
+in 38 of 10,000 test people. Now an invoice WITH its total that asks you for nothing counts as proof you paid — proof wins over a hint.
+The screenshot reader (`subread.js`) got the same idea: your own next payment date ("Prochain paiement le 3 Dec", «الدفعة القادمة 27/11») or a
+VAT receipt proves the screen is yours in any language.
+
+**The key code** (`web-src/adverts.js`):
+```js
+const PAID_INVOICE = /invoice .{0,120} total: (currency) amount   |   total: amount .{0,120} invoice/;   // an invoice that shows its total
+const UNPAID = /due|unpaid|overdue|pay now|pay by|reminder|failed|مستحق|ادفع/;               // …but not one that asks you to pay
+export const paidInvoice = (t) => PAID_INVOICE.test(t) && !UNPAID.test(t);
+export const isAdvert = (text) => offerWords && !moneyMoved && !priceNotice && !paidInvoice(text);   // proof → never an advert
+```
+
+**Security / safety.** The risk is the other way round: calling an advert a payment would put fake money into your month. So the rule is
+narrow: the word "invoice" alone is still no proof ("You have an unpaid invoice of $45" stays out), a due / failed invoice stays out, and an
+advert that only mentions an invoice ("get your invoice total down") stays an advert — each of these is a test.
+
+**How it looks.**
+```
+ "Shahid — invoice · Total: EGP 99 · Discover new offers"
+   offer words? yes ──► money moved? no ──► invoice + total, nothing due? YES ──► a receipt ✓ (was: an advert ✗)
+```
+
+**Practice task.** Which of these is proof of payment: (a) "Invoice #22 — total EGP 300 — due 5 Dec", (b) "Your invoice: total EGP 300. Thank
+you! Get 10% off next time"? Write why, and which word in `UNPAID` decides (a).
+
+## Lesson 20 — Let long words wrap (responsive text / النص اللي بيتلف)
+
+**What we built and why.** A button sized for English "Check on the 1st of every month" ran 10 px past a 360 px phone in Russian
+("Проверять 1-го числа каждого месяца"). Chips never wrap on purpose (they slide in a row), so a chip that holds a whole sentence now uses
+`chipWrap` from `ui-kit.jsx` — the same chip, allowed onto two lines. One shared helper; the Ask examples already did this by hand and now use it.
+
+**The key code** (`web-src/ui-kit.jsx`):
+```js
+export const chipWrap = (on) => chip(on).replace("whitespace-nowrap", "").replace(" h-11 ", " ")
+  + " h-auto max-w-full py-2 whitespace-normal text-start";   // fit the screen, grow taller instead of wider
+```
+
+**Security / safety.** Nothing about data — but a button half off the screen can be missed or tapped by mistake; now every word is visible
+and the whole button is tappable (still at least 44 px tall).
+
+**How it looks.** Before: `[🔔 Проверять 1-го числа каждого меся|` (cut at the edge). After: two lines inside the screen.
+
+**Practice task.** Find another `U.chip(` in `web-src/` whose text is a full sentence and say whether it should be `chipWrap`.
+
+## Lesson 21 — Translate the sentence, not the machine that writes it (i18n placeholders / الترجمة بالفراغات)
+
+**What we built and why.** Think of a form letter: "Dear ___, you owe ___ by ___". You translate the letter once, with the blanks, and then
+fill the blanks. The Money Guardian's ready-made "friendly reminder" (for someone who owes you) was written by a small *function* (دالة),
+and the code asked the translator `tr()` to translate the function itself — `tr()` only knows sentences, so it gave the function back
+unchanged and the message stayed English in 19 languages (only Arabic had its own line). The launch sweep caught it: English text inside a
+Russian page. Now the sentence with its blanks — `{n}` name, `{a}` amount, `{w}` which installment, `{d}` date — is translated in all 20
+languages, and the code fills the blanks.
+
+**The key code** (`web-src/guardian.js`):
+```js
+// before: tr(REMIND.en)(name, amount, which, date)  ← tr() got a function, returned it untouched → always English
+return tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏",
+          { n: c.person, a: amt, w: which, d: s.date });        // the translated sentence, blanks filled after
+```
+and in each `web-src/i18n-<lang>.js`, e.g. Russian:
+`"Hi {n}, …": "Привет, {n}! … напоминание о {a}{w}, срок — {d}. …"` — the blanks stay exactly the same.
+
+**Security / safety.** A message that goes to another person must be in a language they read and must carry the right amount and date: the
+test checks the name, the amount, the installment ("платёж 2 из 6") and the date are all inside the translated message. Nothing is sent by
+itself — the person still reads and edits it in WhatsApp before it goes.
+
+**How it looks.** Russian Money Guardian → "Напомнить" → «Привет, Laila! Надеюсь, у тебя всё хорошо. Просто дружеское напоминание о
+2,000 EGP (платёж 2 из 6), срок — 2026-11-05. Большое спасибо 🙏» (before: "Hi Laila, hope you're well! …").
+
+**Practice task.** Open `web-src/i18n-fr.js`, find the reminder line and check that `{n} {a} {w} {d}` are all there. What would the person
+see if one of them were missing?

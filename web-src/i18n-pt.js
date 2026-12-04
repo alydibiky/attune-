@@ -15355,4 +15355,6 @@ export const PT = {
   "Did you pay {w} today?": "Você pagou {w} hoje?",
   "Did you pay {w} on {d}?": "Você pagou {w} em {d}?",
   "tick when it's paid — it goes into Money by itself": "marque quando pagar — vai para Dinheiro sozinho",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Olá {n}, espero que esteja bem! Só um lembrete amigável sobre {a}{w}, com vencimento em {d}. Muito obrigado 🙏",
+  " (installment {i} of {c})": " (parcela {i} de {c})",
 };

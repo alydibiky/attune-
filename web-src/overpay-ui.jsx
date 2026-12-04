@@ -157,7 +157,7 @@ export function OverpayCheck({ pro, openPlan, flash, remind, unremind }) {
         <div className="flex flex-wrap gap-2">
           <button className={U.btnS} onClick={() => fileRef.current && fileRef.current.click()} data-testid="overpay-mbox"><Mail size={14} />{tr("Add a Gmail export")}</button>
           <button className={U.btnS} onClick={() => setPaste(paste == null ? "" : null)} data-testid="overpay-paste"><ClipboardPaste size={14} />{tr("Paste an email")}</button>
-          <button className={U.chip(!!o.monthly)} onClick={toggleMonthly} data-testid="overpay-monthly"><Bell size={14} />{o.monthly ? tr("Checks on the 1st of every month") : tr("Check on the 1st of every month")}</button>
+          <button className={U.chipWrap(!!o.monthly)} onClick={toggleMonthly} data-testid="overpay-monthly"><Bell size={14} />{o.monthly ? tr("Checks on the 1st of every month") : tr("Check on the 1st of every month")}</button>
         </div>
         {busy ? <div className={U.muted} data-testid="overpay-busy">{busy}</div> : null}
         {paste != null ? <div className="space-y-2">

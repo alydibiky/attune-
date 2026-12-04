@@ -15354,4 +15354,6 @@ export const VI = {
   "Did you pay {w} today?": "Hôm nay bạn đã trả {w} chưa?",
   "Did you pay {w} on {d}?": "Bạn đã trả {w} vào {d} chưa?",
   "tick when it's paid — it goes into Money by itself": "đánh dấu khi đã trả — tự vào mục Tiền",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Chào {n}, mong bạn vẫn khỏe! Mình nhắc nhẹ về khoản {a}{w}, hạn vào ngày {d}. Cảm ơn bạn nhiều 🙏",
+  " (installment {i} of {c})": " (kỳ {i}/{c})",
 };

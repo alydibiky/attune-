@@ -15355,4 +15355,6 @@ export const FR = {
   "Did you pay {w} today?": "As-tu payé {w} aujourd'hui ?",
   "Did you pay {w} on {d}?": "As-tu payé {w} le {d} ?",
   "tick when it's paid — it goes into Money by itself": "cochez quand c'est payé — ça va dans Argent tout seul",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Bonjour {n}, j'espère que tu vas bien ! Juste un petit rappel pour {a}{w}, à régler le {d}. Merci beaucoup 🙏",
+  " (installment {i} of {c})": " (échéance {i} sur {c})",
 };

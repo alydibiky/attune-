@@ -15354,4 +15354,6 @@ export const RU = {
   "Did you pay {w} today?": "Вы заплатили {w} сегодня?",
   "Did you pay {w} on {d}?": "Вы заплатили {w} {d}?",
   "tick when it's paid — it goes into Money by itself": "отметьте, когда оплатите, — само попадёт в Деньги",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Привет, {n}! Надеюсь, у тебя всё хорошо. Просто дружеское напоминание о {a}{w}, срок — {d}. Большое спасибо 🙏",
+  " (installment {i} of {c})": " (платёж {i} из {c})",
 };

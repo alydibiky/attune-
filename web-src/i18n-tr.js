@@ -15355,4 +15355,6 @@ export const TRK = {
   "Did you pay {w} today?": "{w} bugün ödendi mi?",
   "Did you pay {w} on {d}?": "{w} {d} tarihinde ödendi mi?",
   "tick when it's paid — it goes into Money by itself": "ödeyince işaretle — kendiliğinden Para'ya geçer",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Merhaba {n}, umarım iyisindir! {d} tarihinde ödenmesi gereken {a}{w} için küçük bir hatırlatma. Çok teşekkürler 🙏",
+  " (installment {i} of {c})": " ({c} taksitten {i}.)",
 };

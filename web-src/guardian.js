@@ -152,8 +152,10 @@ const REMIND = {
 };
 export function reminderText(c, s, days, lang) {
   const amt = money(s.amount) + " " + (c.currency || homeCurrency()), ar = lang === "ar" || /[؀-ۿ]/.test(c.person || "");
-  const which = c.kind === "installment" ? (ar ? ` (القسط ${s.i + 1} من ${c.count})` : ` (installment ${s.i + 1} of ${c.count})`) : "";
-  return (ar ? REMIND.ar : tr(REMIND.en))(c.person, amt, which, s.date);
+  // (v10.9.18 launch recheck: `tr(REMIND.en)` translated a function — nothing — so the message stayed English in 19 languages; now the
+  // sentence itself goes through tr(), placeholders kept, in all 20 languages)
+  const which = c.kind === "installment" ? (ar ? ` (القسط ${s.i + 1} من ${c.count})` : tr(" (installment {i} of {c})", { i: s.i + 1, c: c.count })) : "";
+  return ar ? REMIND.ar(c.person, amt, which, s.date) : tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏", { n: c.person, a: amt, w: which, d: s.date });
 }
 
 // ---- the honest counter ----

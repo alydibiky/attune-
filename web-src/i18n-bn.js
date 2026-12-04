@@ -15354,4 +15354,6 @@ export const BN = {
   "Did you pay {w} today?": "আজ কি {w}-কে দিয়েছেন?",
   "Did you pay {w} on {d}?": "{d} তারিখে কি {w}-কে দিয়েছেন?",
   "tick when it's paid — it goes into Money by itself": "দেওয়া হলে টিক দিন — নিজে থেকেই টাকায় যোগ হবে",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "হাই {n}, আশা করি ভালো আছেন! {a}{w}-এর ব্যাপারে একটা ছোট্ট মনে করিয়ে দেওয়া, যার তারিখ ছিল {d}। অনেক ধন্যবাদ 🙏",
+  " (installment {i} of {c})": " (কিস্তি {i} / {c})",
 };

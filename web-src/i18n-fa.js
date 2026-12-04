@@ -15354,4 +15354,6 @@ export const FA = {
   "Did you pay {w} today?": "امروز به {w} پرداخت کردی؟",
   "Did you pay {w} on {d}?": "در {d} به {w} پرداخت کردی؟",
   "tick when it's paid — it goes into Money by itself": "وقتی پرداخت شد تیک بزن — خودش به پول می‌رود",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "سلام {n}، امیدوارم خوب باشی! فقط یک یادآوری دوستانه دربارهٔ {a}{w} که سررسیدش {d} بود. خیلی ممنون 🙏",
+  " (installment {i} of {c})": " (قسط {i} از {c})",
 };

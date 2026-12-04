@@ -53,4 +53,10 @@ export const plain = (text) => String(text || "").replace(/[\u200e\u200f\u202a-\
 const alef = (t) => t.replace(/[أإآ]/g, "ا").replace(/ى(?=\s|$)/g, "ي");
 // a notice about YOUR plan changing price ("will increase from EGP 500 to EGP 650", «زيادة في سعر باقتك») is not an advert
 const NOTICE = /\b(?:price (?:increase|change|update)|will (?:increase|rise|go up)|new price|your (?:plan|subscription|membership)(?:'s)? price)\b|زيادة (?:في )?(?:السعر|الأسعار|سعر)|السعر الجديد|سعر (?:باقتك|اشتراكك) (?:هيزيد|سيزيد|هيبقى)/i;
-export const isAdvert = (text) => { const t = plain(text), a = alef(t); return (OFFER.test(t) || OFFER.test(a)) && !DONE.test(t) && !DONE.test(a) && !NOTICE.test(t); };
+// v10.9.18 (the launch recheck, tests/subs/gen.mjs): "Shahid — invoice for your plan · Total: EGP 99 · Discover new offers in the app" is a
+// receipt with the shop's upsell line under it — an invoice WITH its total, that asks for nothing, is proof you paid. ("You have an unpaid
+// invoice of $45", "Invoice due: total EGP 300, pay by 5 Dec" still ask you to pay — never proof.)
+const PAID_INVOICE = new RegExp("\\binvoice\\b.{0,120}?\\btotal\\b\\s*:?\\s*(?:[^\\d\\s]{1,4}\\s?)?" + AMT + "|\\btotal\\b\\s*:?\\s*(?:[^\\d\\s]{1,4}\\s?)?" + AMT + ".{0,120}?\\binvoice\\b", "i");   // ("Total: US$12.99", "Total: EGP 99", "Total: ‏٧٫٩٩")
+const UNPAID = /\b(?:due|unpaid|overdue|outstanding|pay (?:now|by|before|your)|payment (?:due|reminder|failed|declined)|reminder|failed|declined)\b|مستحق|متأخر|ادفع|سدد/i;
+export const paidInvoice = (t) => PAID_INVOICE.test(t) && !UNPAID.test(t);
+export const isAdvert = (text) => { const t = plain(text), a = alef(t); return (OFFER.test(t) || OFFER.test(a)) && !DONE.test(t) && !DONE.test(a) && !NOTICE.test(t) && !paidInvoice(t); };

@@ -15354,4 +15354,6 @@ export const KO = {
   "Did you pay {w} today?": "오늘 {w}에게 지불했나요?",
   "Did you pay {w} on {d}?": "{d}에 {w}에게 지불했나요?",
   "tick when it's paid — it goes into Money by itself": "지불하면 체크하세요 — 돈에 자동으로 들어가요",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "안녕하세요 {n}님, 잘 지내시죠? {d}까지였던 {a}{w} 관련해서 가볍게 알려드려요. 정말 감사합니다 🙏",
+  " (installment {i} of {c})": " ({c}회 중 {i}회차)",
 };

@@ -15346,4 +15346,6 @@ export const ARB = {
   "Did you pay {w} today?": "هل دفعت لـ{w} اليوم؟",
   "Did you pay {w} on {d}?": "هل دفعت لـ{w} يوم {d}؟",
   "tick when it's paid — it goes into Money by itself": "ضع علامة عند الدفع — تُسجَّل في المال تلقائيًا",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "مرحبًا {n}، أتمنى أن تكون بخير. أذكّرك بلطف بمبلغ {a}{w} الذي كان موعده {d}. شكرًا جزيلًا 🙏",
+  " (installment {i} of {c})": " (القسط {i} من {c})",
 };

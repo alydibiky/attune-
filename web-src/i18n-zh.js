@@ -15354,4 +15354,6 @@ export const ZH = {
   "Did you pay {w} today?": "你今天付 {w} 了吗?",
   "Did you pay {w} on {d}?": "你在 {d} 付 {w} 了吗?",
   "tick when it's paid — it goes into Money by itself": "付了就勾选 — 会自动记入钱",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "嗨 {n}，希望你一切都好！友情提醒一下 {a}{w}，到期日是 {d}。非常感谢 🙏",
+  " (installment {i} of {c})": "（第 {i} 期，共 {c} 期）",
 };

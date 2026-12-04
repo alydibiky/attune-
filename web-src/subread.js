@@ -163,6 +163,11 @@ export function readSubscription(text0, { now = Date.now(), order = "dmy", home 
   const personal = PERSONAL.test(all) || NEXT_W.test(all) || (/\bsub-?total\b|المجموع الفرعي|(?<![\p{L}])(?:sous-total|zwischensumme|ara toplam)(?![\p{L}])/iu.test(all) && TOTAL_W.test(all)) || /\bpaid on\b|تم الدفع في|(?<![\p{L}])(?:payé le|pagado el|bezahlt am|pago em|ödendi)(?![\p{L}])/iu.test(all), offer = OFFER_W.test(all) || isAdvert(all);   // (v10.9.10: OFFER_W = a subscription's price news / plans; adverts.js the advert words)
   // sure = yours, a known service, ONE price with a price word or a period next to it, a period
   const alone = best && cands.filter((c) => c.s > -3 && !c.old && Math.abs(c.v - best.v) > 0.005).length === 0;   // (a "was / save" price is never a rival)   // the only amount that isn't an old price / a saving
-  const why = offer && !STRONG_PERSONAL.test(all) ? "offer" : !personal ? "notyours" : !svc ? "service" : !best ? "price" : rivals.length ? "twoprices" : (best.s < 2 && !(alone && best.s >= 0)) ? "price" : !cycle ? "cycle" : "";
+  // (v10.9.18) an advert never shows YOUR next payment date or a VAT receipt: a renewal word with a real date next to it ("Prochain paiement le
+  // 3 Dec", «الدفعة القادمة 27/11») or subtotal + VAT + total proves it is yours in any language — "Save 44%" on that screen is the shop's
+  // upsell, not an advert. Price news / plans pages (OFFER_W) still need the strong words.
+  const datedRenewal = !!next && Date.parse(next + "T12:00:00") >= now - 3 * 864e5, vatReceipt = /\bsub-?total\b|المجموع الفرعي|(?<![\p{L}])(?:sous-total|zwischensumme|ara toplam)(?![\p{L}])/iu.test(all) && /\bVAT\b|\bTVA\b|\bMwSt\b|\bKDV\b|\bIVA\b|ضريبة|القيمة المضافة/iu.test(all) && TOTAL_W.test(all);
+  const owned = STRONG_PERSONAL.test(all) || ((datedRenewal || vatReceipt) && !OFFER_W.test(all));
+  const why = offer && !owned ? "offer" : !personal ? "notyours" : !svc ? "service" : !best ? "price" : rivals.length ? "twoprices" : (best.s < 2 && !(alone && best.s >= 0)) ? "price" : !cycle ? "cycle" : "";
   return { ...r, sure: !why, why, prices: cands.slice(0, 6).map((c) => ({ v: c.v, cur: c.cur, s: c.s, li: c.li })) };
 }

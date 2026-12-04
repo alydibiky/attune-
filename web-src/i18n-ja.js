@@ -15354,4 +15354,6 @@ export const JA = {
   "Did you pay {w} today?": "今日{w}に支払いましたか?",
   "Did you pay {w} on {d}?": "{d}に{w}に支払いましたか?",
   "tick when it's paid — it goes into Money by itself": "支払ったらチェック — 自動でお金に入ります",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "{n}さん、お元気ですか？{d}が期日の{a}{w}について、念のためのご連絡です。よろしくお願いします 🙏",
+  " (installment {i} of {c})": "（{c}回中{i}回目）",
 };

@@ -34,4 +34,44 @@ const stores = { ledger: { currency: "EGP", txns: [0, 1, 2, 3].map((k) => ({ id:
 const dir = { items: [{ id: "p1", kind: "person", name: "Hany" }] };
 const a = insights(stores, dir, { now }), b = insights({ ...stores, memory: [{ id: "n1", kind: "note", title: "Hany", text: "Hany's shop moved to Maadi", ts: now - 864e5 }] }, dir, { now });
 ok(JSON.stringify(a.filter((x) => x.k !== "newName")) === JSON.stringify(b.filter((x) => x.k !== "newName")) && a.some((x) => x.k === "rhythm"), "a note about Hany changes no money finding (the barber's beat is still found)");
+
+// v10.9.18 launch recheck: a dated renewal / a VAT receipt proves the screen is yours in any language ("Save 44%" there is an upsell)
+{
+  const S = await import("../../web-src/subread.js");
+  const now = Date.parse("2026-11-25T12:00:00"), rd = (t) => S.readSubscription(t, { now, order: "dmy" });
+  let x = rd("SHAHID\nProchain paiement le 3 December 2026\nSave 44%\nFree for 1 month, then TRY 433 /month");
+  ok(x.sure && x.service === "Shahid" && x.amount === 433 && x.next === "2026-12-03", "French 'next payment' + date + 'Save 44%' → saved (Shahid 433 TRY, 3 Dec)");
+  x = rd("Dropbox Plus\nJOD 245 شهريًا\nالدفعة القادمة 27/11/2026\nSAVE 14%");
+  ok(x.sure && x.amount === 245 && x.next === "2026-11-27", "«الدفعة القادمة» + date + 'SAVE 14%' → saved");
+  x = rd("Prime Video\nSubtotal BRL 447.37\nTOTAL BRL 510.00 PAR MOIS\nVAT 14% 62.63 BRL\nSave 42%");
+  ok(x.sure && x.amount === 510, "subtotal + VAT + total receipt → the total, saved");
+  ok(!rd("Netflix\nChoose your plan\nSave 20%\nBasic $6.99/month\nStandard $15.49/month\nPremium $22.99/month\nRenews 3 Dec 2026").sure, "a plans page with several prices still asks even with a date");
+  ok(!rd("Spotify Premium\nSave 50%\nEGP 59.99/month\nTry it free").sure, "an advert with no date still asks");
+}
+
+// v10.9.18 launch recheck (tests/subs/gen.mjs 99.62 % → 100 %): an invoice WITH its total and an upsell line is a receipt, not an advert
+{
+  const { isAdvert } = await import("../../web-src/adverts.js");
+  ok(!isAdvert("Shahid — invoice for your plan — Plan: Family Total: EGP 99 Discover new offers in the app."), "invoice + 'Total: EGP 99' + 'new offers' → a receipt, not an advert");
+  ok(!isAdvert("Canva — invoice for November — شكراً لاشتراكك Total: US$12.99 Invite a friend and get 20% off."), "'Total: US$12.99' counts too");
+  ok(isAdvert("You have an unpaid invoice of $45. Get 20% off if you pay now"), "an unpaid invoice with an offer is still no proof of payment");
+  ok(isAdvert("Invoice due: total EGP 300, pay by 5 Dec. Save 10% with autopay"), "an invoice that is due is still no proof");
+  ok(isAdvert("Get your invoice total down — save up to EGP 300 on electricity"), "an advert that mentions an invoice stays an advert");
+  const fs = await import("fs");
+  ok(/U\.chipWrap\(!!o\.monthly\)/.test(fs.readFileSync(new URL("../../web-src/overpay-ui.jsx", import.meta.url), "utf8")), "the Guardian's 'Check on the 1st of every month' chip wraps (Russian ran past a 360 px phone)");
+}
+// v10.9.18 launch recheck: the Guardian's "friendly reminder" to someone who owes you was English in 19 languages (tr() was given a function)
+{
+  const I = await import("../../web-src/i18n.js"), G = await import("../../web-src/guardian.js");
+  const { RU } = await import("../../web-src/i18n-ru.js"), { DE } = await import("../../web-src/i18n-de.js");
+  I.registerDicts({ ru: RU, de: DE });
+  const c = { person: "Laila", currency: "EGP", kind: "installment", count: 6 }, s = { amount: 2000, date: "2026-11-05", i: 1 };
+  I.setLang("ru", { save: false }); const ru = G.reminderText(c, s, 30, "ru");
+  I.setLang("de", { save: false }); const de = G.reminderText(c, s, 30, "de");
+  I.setLang("en", { save: false }); const en = G.reminderText(c, s, 30, "en");
+  ok(/Привет, Laila/.test(ru) && /2,000 EGP/.test(ru) && /платёж 2 из 6/.test(ru) && /2026-11-05/.test(ru), "Russian reminder: " + ru);
+  ok(/Hallo Laila/.test(de) && /Rate 2 von 6/.test(de), "German reminder: " + de);
+  ok(/^Hi Laila/.test(en) && /installment 2 of 6/.test(en), "English unchanged");
+  ok(/القسط 2 من 6/.test(G.reminderText({ ...c, person: "ليلى" }, s, 30, "fr")), "an Arabic name still gets the Arabic message");
+}
 console.log(fails ? fails + " FAILED" : "ALL PASSED"); process.exit(fails ? 1 : 0);

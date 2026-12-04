@@ -15355,4 +15355,6 @@ export const HI = {
   "Did you pay {w} today?": "क्या आपने आज {w} को भुगतान किया?",
   "Did you pay {w} on {d}?": "क्या आपने {d} को {w} को भुगतान किया?",
   "tick when it's paid — it goes into Money by itself": "भुगतान होने पर टिक करें — यह अपने आप पैसे में चला जाता है",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "नमस्ते {n}, उम्मीद है आप ठीक हैं! बस एक दोस्ताना याद दिलाना — {a}{w}, जिसकी तारीख {d} थी। बहुत-बहुत धन्यवाद 🙏",
+  " (installment {i} of {c})": " (किस्त {i} / {c})",
 };

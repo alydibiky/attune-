@@ -15355,4 +15355,6 @@ export const SW = {
   "Did you pay {w} today?": "Ulimlipa {w} leo?",
   "Did you pay {w} on {d}?": "Ulimlipa {w} tarehe {d}?",
   "tick when it's paid — it goes into Money by itself": "weka alama ukishalipa — inaingia kwenye Pesa yenyewe",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Habari {n}, natumaini u mzima! Ni ukumbusho mdogo tu kuhusu {a}{w}, uliopaswa kulipwa {d}. Asante sana 🙏",
+  " (installment {i} of {c})": " (awamu {i} kati ya {c})",
 };

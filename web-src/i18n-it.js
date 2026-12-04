@@ -15355,4 +15355,6 @@ export const IT = {
   "Did you pay {w} today?": "Hai pagato {w} oggi?",
   "Did you pay {w} on {d}?": "Hai pagato {w} il {d}?",
   "tick when it's paid — it goes into Money by itself": "spunta quando è pagato — va in Soldi da solo",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "Ciao {n}, spero tu stia bene! Solo un promemoria gentile per {a}{w}, in scadenza il {d}. Grazie mille 🙏",
+  " (installment {i} of {c})": " (rata {i} di {c})",
 };

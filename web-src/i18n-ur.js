@@ -15355,4 +15355,6 @@ export const UR = {
   "Did you pay {w} today?": "کیا آپ نے آج {w} کو ادا کیا؟",
   "Did you pay {w} on {d}?": "کیا آپ نے {d} کو {w} کو ادا کیا؟",
   "tick when it's paid — it goes into Money by itself": "ادائیگی پر ٹک کریں — یہ خود ہی پیسے میں چلا جاتا ہے",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "السلام علیکم {n}، امید ہے آپ خیریت سے ہیں! بس ایک دوستانہ یاد دہانی: {a}{w}، جس کی تاریخ {d} تھی۔ بہت شکریہ 🙏",
+  " (installment {i} of {c})": " ({c} میں سے قسط {i})",
 };

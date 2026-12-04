@@ -12576,4 +12576,6 @@ export const AR = {
   "Did you pay {w} today?": "دفعت لـ{w} النهارده؟",
   "Did you pay {w} on {d}?": "دفعت لـ{w} يوم {d}؟",
   "tick when it's paid — it goes into Money by itself": "علّم لما تدفع — بتتسجل في الفلوس لوحدها",
+  "Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏": "أهلاً {n}، يا رب تكون بخير! بفكّرك بس بمبلغ {a}{w} اللي كان ميعاده {d}. شكراً جداً 🙏",
+  " (installment {i} of {c})": " (القسط {i} من {c})",
 };
