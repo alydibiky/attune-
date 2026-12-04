@@ -10,7 +10,7 @@ from playwright.sync_api import sync_playwright
 from harness import Env, new_page, check, real_errors, finish
 env = Env(); errors = []
 NOW = "Date.now()"
-INIT = ("try{localStorage.setItem('attune:start','home');localStorage.setItem('attune:onboarded','1');localStorage.setItem('attune:coach:v1',JSON.stringify({seen:['*']}));"
+INIT = ("try{localStorage.setItem('attune:dev','1');localStorage.setItem('attune:start','home');localStorage.setItem('attune:onboarded','1');localStorage.setItem('attune:coach:v1',JSON.stringify({seen:['*']}));"
         "localStorage.setItem('attune:chats:v1',JSON.stringify([{id:'c1',title:'x',updated:Date.now(),messages:[{role:'user',text:'lunch with Ahmed 450, he owes me half',at:Date.now()},{role:'assistant',text:'ok'}]}]));}catch(e){}")
 NOTES = """() => { const now = Date.now(); const N = window.AttuneNative || (window.AttuneNative = {});
   const q = [{id:'a',app:'CIB',pkg:'com.cib',title:'CIB',text:'Purchase EGP 250.00 at SEOUDI MARKET, card **1234',ts:now},

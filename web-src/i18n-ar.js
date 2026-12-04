@@ -6775,6 +6775,7 @@ export const AR = {
   "{b} is due {d}: {a}": "{b} مستحقة {d}: {a}",
   "— it's late": "— متأخرة",
   "Act now · {n} quiet catches": "اتصرّف دلوقتي · {n} حاجات لقيناها",
+  "Act now · 1 quiet catch": "اتصرّف دلوقتي · حاجة واحدة لقيناها",
   "{a} at stake": "{a} على المحك",
   "One sentence in any language — Attune builds the schedule:": "جملة واحدة بأي لغة — و Attune يعمل جدول الدفع:",
   "{a} / {b} paid": "اتدفع {a} من {b}",

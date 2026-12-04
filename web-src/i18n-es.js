@@ -6759,6 +6759,7 @@ export const ES = {
   "{b} is due {d}: {a}": "{b} vence {d}: {a}",
   "— it's late": "— va con retraso",
   "Act now · {n} quiet catches": "Actúa ya · {n} avisos discretos",
+  "Act now · 1 quiet catch": "Actúa ya · 1 aviso discreto",
   "{a} at stake": "{a} en juego",
   "One sentence in any language — Attune builds the schedule:": "Una frase en cualquier idioma: Attune crea el calendario:",
   "{a} / {b} paid": "{a} / {b} pagado",

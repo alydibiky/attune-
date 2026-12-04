@@ -3,6 +3,7 @@
    read by code (life.js parseLife; the phone's model only if the rules can't, and only when one is loaded) → a preview to
    check → saved. Each commitment shows its payments as checkboxes; ticking one offers to add it to Money (the same
    sentence Money reads from a bank message, confirmed there). Tests: tests/e2e_v727life.py.                                    */
+import { showDay } from "./when.js";   // v10.9.19: dates the way people write them
 import { PayerAsk, PayerRow } from "./payer-ui.jsx";
 import React, { useMemo, useState } from "react";
 import { Users, Check, Trash2, Wallet, Sparkles, X, ChevronDown, ChevronLeft, ChevronRight, ArrowDown, ArrowUp, User } from "lucide-react";
@@ -181,7 +182,7 @@ function Item({ c, onTick, onRemove, onPay, onWho, onPayer }) {
               className={"min-w-[60px] min-h-[44px] px-2 py-1 rounded-[12px] flex flex-col items-center justify-center gap-px text-[11px] font-bold tabular-nums transition-colors duration-150 " + (locked ? "cursor-default opacity-80" : "")}
               style={{ background: s.paid ? "color-mix(in srgb, var(--c-pos) 14%, transparent)" : nx ? "color-mix(in srgb, var(--c-warn) 14%, transparent)" : "var(--c-surf)",
                 border: "1.5px solid " + (s.paid ? "var(--c-pos)" : nx ? "var(--c-warn)" : "var(--c-ln)"), color: s.paid ? "var(--c-pos)" : nx ? "var(--c-warn)" : "var(--c-mut)" }}>
-              <span>{tickDay(s.date, c.kind === "regular")}</span><span className="flex items-center gap-0.5">{s.paid ? <Check size={11} /> : s.date < todayIso() ? "— " : null}{nx && !s.paid && today ? tr("Due") + " " : ""}{short(s.amount)}</span></button>); })}
+              <span>{tickDay(s.date, c.kind === "regular" && c.every !== "month" && c.every !== "year")}</span><span className="flex items-center gap-0.5">{s.paid ? <Check size={11} /> : s.date < todayIso() ? "— " : null}{nx && !s.paid && today ? tr("Due") + " " : ""}{short(s.amount)}</span></button>); })}
         </div>) : show.length <= 1 ? (
         <button onClick={() => tap(0, (c.paid || []).includes(0), c.amount)} className={"mt-3 min-h-[44px] flex items-center gap-2 text-[13.5px] font-bold " + U.muted} data-testid="life-tick">
           <span className="w-6 h-6 rounded-[12px] flex items-center justify-center" style={{ background: (c.paid || []).includes(0) ? "var(--c-acc)" : "transparent", border: "1.5px solid var(--c-acc)", color: "var(--c-on-acc)" }}>{(c.paid || []).includes(0) ? <Check size={12} /> : null}</span>
@@ -271,7 +272,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
     if (c.dir === "in") { try { saveGuardian(collected(loadGuardian(), c.id, i, v)); } catch (e) {} }
     const pr = progressOf(c2);
     if (!r.recorded && v > 0 && toMoney) { toMoney(tickText(c2, i)); return; }   // no Money accounts yet: Money asks
-    flash && flash(pr.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(v), l: fmt(pr.left), d: pr.next ? pr.next.date : "—", n: pr.next ? fmt(pr.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(v) }));
+    flash && flash(pr.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(v), l: fmt(pr.left), d: pr.next ? showDay(pr.next.date) : "—", n: pr.next ? fmt(pr.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(v) }));
   };
   const remove = (c) => { if (window.confirm(tr("Delete this?"))) { put(removeCommitment(data, c.id)); unremind && unremind("life-" + c.id); } };
   const soon = dueSoon(data).filter((x) => !(x.c.kind === "regular" && x.c.dir === "out"));   // those are asked above

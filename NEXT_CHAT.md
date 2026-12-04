@@ -1,5 +1,18 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (4 Dec 2026 evening — v10.9.19: Ali "the app I am using is the developer app, I want what a USER sees — review wordings and options" + "let's set the prices")
+> - **tests/user_view.py** opens Attune as a customer (release mode, developer mode off): the first run step by step, then a new and a
+>   month-used person on every page + Settings; writes a full-page picture + every line / button / hint per page (OUT=dir, W=390|1366).
+> - **Fixed (objective, tests/unit/v10919user.test.mjs)**: tester rows (Test every page / Make a test pack) only in developer mode · new
+>   shared `web-src/when.js` (showDay / showMonth / daysLate / showDates): no "2026-12-03", "03/12/2026" or "1 days late" shown to people
+>   (Guardian lines + the reminder message, subscriptions "next", Recorded … next, Reminders' done list, timeline, errands) · "1 quiet catch"
+>   (20 languages) · suggest.js nameOf ("NETFLIX.COM" → "Netflix") + never suggests what People & plans already has · a subscription's
+>   Next is never a past month (life.progressOf) · monthly ticks named by month, not weekday · an unknown page → Home (BackHome), not the
+>   prompt shortener.
+> - **Waiting for Ali's picks**: wording W1–W14 https://claude.ai/artifact/9ASCvuCup1vqnfq4uGirFn (docs/mockups/user-wording.html) and
+>   prices P1–P4 + L1–L3 https://claude.ai/artifact/Am6AGDdN12XCz6J3xYeKwu (docs/mockups/prices.html) → then billing.js REGION_PRICES /
+>   LIFETIME_UNTIL + Play Console. Lessons 22–24 in LESSONS_PENDING.md.
+
 > ## START HERE (4 Dec 2026 later — v10.9.18: Ali "do what's open, I want no mistakes … then a very very thorough recheck" + zakah + a stronger model)
 > - **The recheck**: LAUNCH_RECHECK.md (how, numbers, every finding). tests/launch_recheck.py: PART=sweep (31 pages; en + ar at 8 widths,
 >   18 more languages at 360 / 1366, new user, dark, glass) and PART=crawl (every visible button pressed at 390 and 1366). All 83 generators

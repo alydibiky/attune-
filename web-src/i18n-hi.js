@@ -6758,6 +6758,7 @@ export const HI = {
   "{b} is due {d}: {a}": "{b} {d} को देय है: {a}",
   "— it's late": "— इसमें देरी हो गई है",
   "Act now · {n} quiet catches": "अभी ध्यान दें · {n} ज़रूरी बातें पकड़ी गईं",
+  "Act now · 1 quiet catch": "अभी ध्यान दें · 1 ज़रूरी बात पकड़ी गई",
   "{a} at stake": "{a} दाँव पर",
   "One sentence in any language — Attune builds the schedule:": "किसी भी भाषा में एक वाक्य लिखें — Attune शेड्यूल तैयार कर देगा:",
   "{a} / {b} paid": "{b} में से {a} का भुगतान हुआ",

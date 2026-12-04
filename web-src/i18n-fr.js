@@ -6758,6 +6758,7 @@ export const FR = {
   "{b} is due {d}: {a}": "{b} est à payer {d} : {a}",
   "— it's late": "— en retard",
   "Act now · {n} quiet catches": "À faire maintenant · {n} repérages discrets",
+  "Act now · 1 quiet catch": "À faire maintenant · 1 repérage discret",
   "{a} at stake": "{a} en jeu",
   "One sentence in any language — Attune builds the schedule:": "Une phrase dans n'importe quelle langue — Attune crée l'échéancier :",
   "{a} / {b} paid": "{a} / {b} payés",

@@ -5,6 +5,7 @@ import { UpkeepSection } from "./upkeep-ui.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { ExternalLink, Check, Trash2, ChevronDown, Loader2 } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
+import { daysLate } from "./when.js";   // v10.9.19: "1 day late"
 import * as E from "./errands.js";
 import { myCountry } from "./country.js";
 import * as U from "./ui-kit.jsx";
@@ -51,7 +52,7 @@ export function ErrandsPage({ nativeCall, flash, profile = {} }) {
         {due.map(({ e, why, date, days, amount }) => <div key={e.id} className="py-2 border-t first:border-t-0 border-[var(--c-ln)] space-y-2" data-testid="errand-due">
           <button onClick={() => setOpen(open === e.id ? "" : e.id)} className="w-full flex items-center gap-2 text-start" aria-expanded={open === e.id}>
             <span className="flex-1 min-w-0"><b className="block text-[14px] truncate" dir="auto">{E.nameOf(e, ar, tr)}</b>
-              <span className={"block text-[12px] " + (why === "late" || why === "due" ? "c-neg" : "c-sub")}>{tr(WHY[why])} · {amount ? T("{a} to pay", { a: amount.toLocaleString("en-US") }) : why === "check" ? when(date) : days < 0 ? T("{n} days late", { n: -days }) : T("in {n} days · {d}", { n: days, d: when(date) })}</span></span>
+              <span className={"block text-[12px] " + (why === "late" || why === "due" ? "c-neg" : "c-sub")}>{tr(WHY[why])} · {amount ? T("{a} to pay", { a: amount.toLocaleString("en-US") }) : why === "check" ? when(date) : days < 0 ? daysLate(days) : T("in {n} days · {d}", { n: days, d: when(date) })}</span></span>
             <ChevronDown size={16} className={"c-sub shrink-0 transition " + (open === e.id ? "rotate-180" : "")} /></button>
           {open === e.id ? <div className="space-y-2" data-testid="errand-open">
             {papers(e).length ? <div><p className="m-0 text-[11.5px] font-extrabold c-sub uppercase tracking-[0.05em]">{tr("Bring")}</p>

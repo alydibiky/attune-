@@ -6757,6 +6757,7 @@ export const FA = {
   "{b} is due {d}: {a}": "{b} سررسید {d} است: {a}",
   "— it's late": "— دیر شده",
   "Act now · {n} quiet catches": "اکنون اقدام کنید · {n} مورد پنهان کشف شد",
+  "Act now · 1 quiet catch": "اکنون اقدام کنید · ۱ مورد پنهان کشف شد",
   "{a} at stake": "{a} در خطر",
   "One sentence in any language — Attune builds the schedule:": "یک جمله به هر زبانی — Attune برنامه را می‌سازد:",
   "{a} / {b} paid": "{a} / {b} پرداخت‌شده",

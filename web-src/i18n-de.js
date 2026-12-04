@@ -6757,6 +6757,7 @@ export const DE = {
   "{b} is due {d}: {a}": "{b} ist fällig {d}: {a}",
   "— it's late": "– überfällig",
   "Act now · {n} quiet catches": "Jetzt handeln · {n} stille Funde",
+  "Act now · 1 quiet catch": "Jetzt handeln · 1 stiller Fund",
   "{a} at stake": "{a} stehen auf dem Spiel",
   "One sentence in any language — Attune builds the schedule:": "Ein Satz in jeder Sprache – Attune erstellt den Plan:",
   "{a} / {b} paid": "{a} / {b} bezahlt",

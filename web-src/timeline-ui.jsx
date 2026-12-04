@@ -10,6 +10,7 @@ import { MyThings } from "./things-ui.jsx";   // v10.1 T1
 import React, { useEffect, useMemo, useState } from "react";
 import { CalendarDays, Bell, Radar, Users, Wallet, MessageSquare, AlertTriangle, ShieldCheck as ShieldAlert, Plus, Check, ChevronLeft, ChevronRight, SlidersHorizontal as MoreHorizontal, Folder } from "lucide-react";
 import { tr, getLang, dateLocale } from "./i18n.js";
+import { showDay, daysLate } from "./when.js";   // v10.9.19
 import { timeline, byDay, totals, daysFrom, GROUP_OF, weekDays, searchItems, byDayLate, feedOf, actionOf } from "./timeline.js";
 import { tickRegular } from "./regular.js";
 import { PersonAsk } from "./home-ui.jsx";
@@ -37,7 +38,7 @@ function dayLabel(date) {
   const n = daysFrom(date);
   if (n === 0) return tr("Today");
   if (n === 1) return tr("Tomorrow");
-  if (n < 0) return tr("{n} days late", { n: -n });
+  if (n < 0) return daysLate(n);
   try { return new Date(date + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return date; }
 }
 const money = (x) => (x.amount ? (x.cur ? x.cur + " " : "") + fmt(x.amount) : "");
@@ -116,7 +117,7 @@ export function TimelinePage({ navTo, doIt, flash }) {
     // (as on People & plans: a late payment that came back counts as saved by the Guardian)
     if (c.dir === "in") { try { saveGuardian(collected(loadGuardian(), c.id, i, v)); } catch (e) {} }
     const pr = progressOf(d.items.find((y) => y.id === c.id));
-    flash && flash(pr.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(v), l: fmt(pr.left), d: pr.next ? pr.next.date : "—", n: pr.next ? fmt(pr.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(v) }));
+    flash && flash(pr.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(v), l: fmt(pr.left), d: pr.next ? showDay(pr.next.date) : "—", n: pr.next ? fmt(pr.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(v) }));
   };
   const sum = (o) => Object.entries(o).map(([c, a]) => (c ? c + " " : "") + fmt(a)).join(" · ");
   // v9.8 FU1 (Ali picked "one feed: Today · This week · Later"): every item ticked the same way, nothing else to open

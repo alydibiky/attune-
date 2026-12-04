@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attune as a customer sees it</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm proof sheet for Ali — every line a customer reads that needs his call, with today's words beside the new ones.
+   IDEA: an editor's marked-up proof — the old line struck through in the phone, the new line in its place.
+   PICTURE: small phone screens of each spot, before and each option.
+   COLOUR and TYPE: Attune's own — quiet burgundy on warm white, Nunito.
+   LAYOUT: what is already fixed (no pick needed), then 14 numbered choices, each a row of option phones; sticky pick bar. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f2,#141113);--surf:light-dark(#fff,#1f1a1d);--ink:light-dark(#1c1719,#f1ecee);--mut:light-dark(#6d6367,#b3a8ad);--ln:light-dark(#e6dfe2,#352d31);--acc:light-dark(#7a1f3d,#e58aa8);--soft:light-dark(#f5e6ec,#3a2530);--ok:light-dark(#1f6b45,#7fd4a6)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:130px}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:23px;margin:0 0 4px;font-weight:900;text-wrap:balance}
+h3{font-size:16px;margin:0;font-weight:900}
+p{margin:0 0 10px;max-width:72ch}.mut{color:var(--mut)}
+.fixed{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin-top:14px}
+.fx{background:var(--surf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px;font-size:14.5px}
+.fx .was{text-decoration:line-through;color:var(--mut)}.fx .now{color:var(--ok);font-weight:800}
+.q{margin-top:34px;padding-top:22px;border-top:1px solid var(--ln)}
+.q .where{font-size:14px;color:var(--mut);margin:0 0 4px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:14px}
+.opt{background:var(--surf);border:2px solid var(--ln);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.opt.on{border-color:var(--acc)}.opt.now{border-style:dashed}
+.head{display:flex;gap:10px;align-items:flex-start}
+.head input{width:24px;height:24px;margin-top:2px;accent-color:var(--acc);flex:none}
+.code{font-weight:900;color:var(--acc)}.rec{font-size:12px;font-weight:800;background:var(--soft);color:var(--acc);border-radius:999px;padding:1px 9px;white-space:nowrap}
+.why{font-size:14px;color:var(--mut);margin:0}
+.phone{border:8px solid #1d1a1c;border-radius:28px;background:#faf8f7;color:#1c1719;padding:12px 12px 14px;width:100%;max-width:280px;margin:0 auto;font-size:13px;line-height:1.4;box-shadow:0 12px 26px -18px #0007}
+.notch{width:60px;height:5px;border-radius:9px;background:#d8d2d4;margin:-4px auto 10px}
+.pt{font-weight:900;font-size:16px;margin-bottom:6px}
+.card{background:#fff;border:1px solid #e6dfe2;border-radius:12px;padding:8px 10px;margin-top:6px}
+.card small{display:block;color:#6d6367;font-size:11.5px}
+.box{border:1.5px solid #e3dcdf;border-radius:14px;padding:9px 10px;color:#8a8085;background:#fff}
+.btn{display:inline-block;background:#7a1f3d;color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:12px;margin-top:6px}
+.chip{display:inline-block;border:1px solid #e3dcdf;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700;margin:4px 4px 0 0;background:#fff}
+.lnk{color:#7a1f3d;font-weight:800}
+.hl{background:#fff3b8;border-radius:5px;padding:0 3px}
+.bad{text-decoration:line-through;color:#a23b3b}
+.bar2{height:5px;border-radius:9px;background:#eee;margin:4px 0 8px}.bar2 i{display:block;height:100%;width:50%;background:#7a1f3d;border-radius:9px}
+textarea{width:100%;min-height:58px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);font:16px Nunito,sans-serif;padding:9px;resize:vertical}
+textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--surf);border-top:1px solid var(--ln);padding:10px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .picks{flex:1;font-weight:800;font-size:14px;overflow-wrap:anywhere;max-height:84px;overflow:auto}
+.bar button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:900 15px Nunito,sans-serif;cursor:pointer}
+#fallback{display:none;width:100%;min-height:70px}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Attune as a customer sees it: your wording calls</h1>
+  <p>I opened Attune the way a customer does: the Play build with developer mode off, as a brand-new person and as someone with a month of use, on every page. I collected every line, button and hint, 830 lines in all. The <b>mistakes are already fixed</b> (list below, no pick needed). What's left are <b>wording and option choices</b>. Those are yours to make, so tick one option per question, add a note if you like, then press <b>Copy my picks</b> and paste it to me.</p>
+  <p class="mut">Each small phone shows that spot on the screen. The current wording is the dashed card marked "today". Prices are on their own page: <a class="lnk" href="https://claude.ai/artifact/Am6AGDdN12XCz6J3xYeKwu">Attune prices</a>.</p>
+  <h2 style="margin-top:22px">Already fixed (mistakes, each with a test)</h2>
+  <div class="fixed" id="fixed"></div>
+</section>
+<section class="band" style="padding-top:0" id="qs"></section>
+<div class="bar"><div class="picks" id="picks">Nothing ticked yet</div><button id="copy">Copy my picks</button><textarea id="fallback" readonly aria-label="Your picks to copy"></textarea></div>
+<script>
+{
+const FIXED = [
+  ["Settings showed <b>Test every page</b> and <b>Make a test pack</b> to every customer", "Only in developer mode (7 taps on the version). You still have them."],
+  ["Home: <span class=was>You logged netflix com 240 on day 10</span>", "<span class=now>You logged Netflix 240 on day 10</span>. Also never suggested when Netflix is already in People &amp; plans."],
+  ["<span class=was>next 2026-12-03</span> · <span class=was>due since 2026-11-05</span> · <span class=was>since 2026-09</span>", "<span class=now>next 3 Dec · due since 5 Nov · since Sep 2026</span>, also inside the reminder message to Laila. One shared module (when.js) for every date a person reads."],
+  ["<span class=was>1 days late</span> · <span class=was>1 quiet catches</span>", "<span class=now>1 day late · 1 quiet catch</span> (all 20 languages)"],
+  ["Car wash (monthly) ticks read <span class=was>1 Sat · 1 Tue · 1 Thu</span>", "<span class=now>Nov · Dec · Jan</span>: months for a monthly payment"],
+  ["Netflix: <span class=was>Next: 10 Jan 2026</span> (a date already gone)", "<span class=now>Next: 10 Dec</span>: a subscription's next date is always ahead"],
+  ["Reminders' done list: <span class=was>03/12/2026</span>", "<span class=now>3 Dec</span>, the same style as the rest"],
+  ["An old or unknown link opened the prompt shortener", "Goes to Home instead"],
+];
+const P = (h) => `<div class="phone"><div class="notch"></div>${h}</div>`;
+const Q = [
+ { id: "W1", t: "Engine words in Settings", where: "Settings › Engine & privacy, and the model chips", why: "Customers see GGUF, KV cache, mmap, Engine log, \"Zenith+\", \"Everest in flash mode\", \"No model\".", o: [
+   ["now", "Keep as it is", P(`<div class=pt>Engine &amp; privacy</div><div class=card>Every phone model up to Zenith+, Everest in flash mode</div><div class=card>KV cache · mmap · GGUF<small>Engine log · Network log · Add any model</small></div>`)],
+   ["A", "Plain words + an Advanced fold", P(`<div class=pt>AI on this phone</div><div class=card><b>Attune's AI: on ✓</b><small>Works offline · nothing leaves your phone</small></div><div class=card>Smarter AI (1.9 GB) <span class=btn>Download</span></div><div class=card>Advanced ▸<small>for people who know models</small></div>`), "rec"],
+   ["B", "Customers see only on / off + download", P(`<div class=pt>AI on this phone</div><div class=card><b>Attune's AI: on ✓</b><small>Works offline</small></div><div class=card>Smarter AI (1.9 GB) <span class=btn>Download</span></div><small class=mut>(the rest only in developer mode)</small>`)],
+ ]},
+ { id: "W2", t: "The Home box hint", where: "Home, the box at the bottom", why: "\"Type / for a command\" is for power users; a new person doesn't know what to type.", o: [
+   ["now", "Keep", P(`<div class=pt>Home</div><div class=box>Type / for a command, or just say it…</div>`)],
+   ["A", "Ask or tell", P(`<div class=pt>Home</div><div class=box>Ask or tell Attune anything…</div>`), "rec"],
+   ["B", "Examples that rotate", P(`<div class=pt>Home</div><div class=box>“Remind me to call mum at 8”…</div><small class=mut>(changes every few seconds: “I paid 300 for lunch”, “When does my passport end?”)</small>`)],
+ ]},
+ { id: "W3", t: "Home's bottom link", where: "Home, the last card", why: "It reads \"See all · My report\": two names for one link.", o: [
+   ["now", "Keep", P(`<div class=card><b>This week</b><small>3 things done</small><span class=lnk>See all · My report</span></div>`)],
+   ["A", "\"My report ›\"", P(`<div class=card><b>This week</b><small>3 things done</small><span class=lnk>My report ›</span></div>`), "rec"],
+   ["B", "\"See everything ›\"", P(`<div class=card><b>This week</b><small>3 things done</small><span class=lnk>See everything ›</span></div>`)],
+ ]},
+ { id: "W4", t: "First run, step 2 (what Attune reads)", where: "The first minute after install", why: "Both rows say \"On your phone, in the Attune app\", which doesn't say what each does. There is no progress bar and no Skip.", o: [
+   ["now", "Keep", P(`<div class=pt>Let Attune help</div><div class=card><b>Notifications</b><small>On your phone, in the Attune app</small></div><div class=card><b>Gmail</b><small>On your phone, in the Attune app</small></div>`)],
+   ["A", "Say what each does + progress + Skip", P(`<div class=bar2><i></i></div><small class=mut>Step 2 of 4 · <span class=lnk>Skip</span></small><div class=pt>Let Attune help</div><div class=card><b>Bank messages</b><small>Spending added by itself. Read on this phone only</small></div><div class=card><b>Gmail</b><small>Subscriptions &amp; bills found for you</small></div>`), "rec"],
+   ["B", "Only add progress + Skip", P(`<div class=bar2><i></i></div><small class=mut>Step 2 of 4 · <span class=lnk>Skip</span></small><div class=pt>Let Attune help</div><div class=card><b>Notifications</b><small>On your phone, in the Attune app</small></div>`)],
+ ]},
+ { id: "W5", t: "First run, step 3 (try it)", where: "The first minute", why: "The title \"Say it the way you would say it\" repeats itself, and \"Attune does it now\" is unclear.", o: [
+   ["now", "Keep", P(`<div class=pt>Say it the way you would say it</div><div class=box>remind me tomorrow at 9 to call the bank</div><small>Change the example or keep it — Attune does it now</small>`)],
+   ["A", "\"Try it: tell Attune something\"", P(`<div class=pt>Try it: tell Attune something</div><div class=box>remind me tomorrow at 9 to call the bank</div><small>Keep this or write your own, then press <b>Do it</b></small><br><span class=btn>Do it</span>`), "rec"],
+   ["B", "\"Say it your way\"", P(`<div class=pt>Say it your way</div><div class=box>remind me tomorrow at 9 to call the bank</div><span class=btn>Do it</span>`)],
+ ]},
+ { id: "W6", t: "Planner's top line", where: "Planner", why: "\"Net 15,595 → goals 0 · free 15,595\" is accountant language.", o: [
+   ["now", "Keep", P(`<div class=pt>Planner</div><div class=card>Net 15,595 → goals 0 · free 15,595</div>`)],
+   ["A", "Three plain numbers", P(`<div class=pt>Planner</div><div class=card><b>15,595 left this month</b><small>For goals: 0 · Free to spend: 15,595</small></div>`), "rec"],
+   ["B", "One sentence", P(`<div class=pt>Planner</div><div class=card>15,595 left after spending, none set aside for goals yet. <span class=lnk>Set a goal</span></div>`)],
+ ]},
+ { id: "W7", t: "Follow-ups labels", where: "Follow-ups", why: "\"Things I own · See\", \"What Attune learned (0)\" (shown even when empty), \"Chat X-Ray\".", o: [
+   ["now", "Keep", P(`<div class=pt>Follow-ups</div><div class=card>Things I own · See</div><div class=card>What Attune learned (0)</div><div class=card>Chat X-Ray</div>`)],
+   ["A", "Plain names, hide empty", P(`<div class=pt>Follow-ups</div><div class=card>My things ›</div><div class=card>Read a chat ›<small>paste a chat, Attune finds what you promised</small></div><small class=mut>(“What Attune learned” only once it learned something)</small>`), "rec"],
+   ["B", "Only hide the empty one", P(`<div class=pt>Follow-ups</div><div class=card>Things I own · See</div><div class=card>Chat X-Ray</div>`)],
+ ]},
+ { id: "W8", t: "Passwords page", where: "Passwords", why: "The title reads \"Attune\", and \"▸ Toggles / All together\" is unclear.", o: [
+   ["now", "Keep", P(`<div class=pt>Attune</div><span class=chip>▸ Toggles</span><span class=chip>All together</span>`)],
+   ["A", "\"Passwords\" · One by one / All at once", P(`<div class=pt>Passwords</div><span class=chip>One by one</span><span class=chip>All at once</span>`), "rec"],
+   ["B", "\"Passwords\" · Show each / Show all", P(`<div class=pt>Passwords</div><span class=chip>Show each</span><span class=chip>Show all</span>`)],
+ ]},
+ { id: "W9", t: "\"See all →\" links", where: "Agents, Converter, Tools", why: "\"See all → Agents report\" mixes an arrow into a sentence.", o: [
+   ["now", "Keep", P(`<span class=lnk>See all → Agents report</span>`)],
+   ["A", "\"Agents report ›\"", P(`<span class=lnk>Agents report ›</span>`), "rec"],
+   ["B", "\"See all ›\"", P(`<span class=lnk>See all ›</span>`)],
+ ]},
+ { id: "W10", t: "Projects: skills and assistants", where: "Projects", why: "\"Your skills… runs them as ‘Repeats’\" and \"Your assistants… ‘Answers as’\" are hard to follow.", o: [
+   ["now", "Keep", P(`<div class=card><b>Your skills</b><small>Attune runs them as “Repeats”</small></div><div class=card><b>Your assistants</b><small>“Answers as”</small></div>`)],
+   ["A", "Saved steps / Helpers", P(`<div class=card><b>Saved steps</b><small>Things Attune can do again for you</small></div><div class=card><b>Helpers</b><small>Attune answers in a set way, e.g. as your tutor</small></div>`), "rec"],
+   ["B", "Fold both into \"More\"", P(`<div class=card><b>Your projects</b></div><div class=card>More ▸<small>saved steps · helpers</small></div>`)],
+ ]},
+ { id: "W11", t: "\"Improve a prompt for any AI\" (Writing)", where: "Writing", why: "A power-user tool in a life planner, with a long list (Cursor, v0, Bolt.new…).", o: [
+   ["now", "Keep", P(`<div class=pt>Writing</div><div class=card>Improve a prompt for any AI<small>ChatGPT · Claude · Gemini · Cursor · v0 · Bolt.new · Lovable…</small></div>`)],
+   ["A", "Keep, short list", P(`<div class=pt>Writing</div><div class=card>Improve a prompt for any AI<small>ChatGPT · Claude · Gemini · Other</small></div>`), "rec"],
+   ["B", "Move to More (early)", P(`<div class=pt>Writing</div><div class=card>Write · Shorten · Sound human</div><small class=mut>(prompt tools in More)</small>`)],
+   ["C", "Archive it", P(`<div class=pt>Writing</div><div class=card>Write · Shorten · Sound human</div><small class=mut>(archive/ with a README, one prompt brings it back)</small>`)],
+ ]},
+ { id: "W12", t: "\"More (early)\" in the side menu", where: "Side menu", why: "It says \"Still being finished… rough edges\": fine for you, odd for a paying customer.", o: [
+   ["now", "Keep", P(`<div class=card><b>More (early)</b><small>Still being finished — rough edges</small></div>`)],
+   ["A", "\"Labs\"", P(`<div class=card><b>Labs</b><small>New things to try — tell us what you think</small></div>`), "rec"],
+   ["B", "Hide from customers until finished", P(`<div class=card><b>Home · Money · Chat…</b></div><small class=mut>(only in developer mode)</small>`)],
+ ]},
+ { id: "W13", t: "Chat's \"Web · Auto\" button", where: "Chat, next to the box", why: "A new person can't tell what it does.", o: [
+   ["now", "Keep", P(`<span class=chip>Web · Auto</span>`)],
+   ["A", "\"Search the web: Auto\"", P(`<span class=chip>🌐 Search the web: Auto</span><small class=mut>tap: Auto · Always · Never</small>`), "rec"],
+   ["B", "Globe only, words on tap", P(`<span class=chip>🌐</span><small class=mut>tap: “Look things up online? Auto / Always / Never”</small>`)],
+ ]},
+ { id: "W14", t: "Money before a country is set", where: "Money, brand-new person", why: "It shows USD before the person said where they live.", o: [
+   ["now", "Keep (USD until set)", P(`<div class=pt>Money</div><div class=card>USD 0 this month</div>`)],
+   ["A", "Ask in the first minute, pre-filled from the phone", P(`<div class=pt>Where do you live?</div><div class=card><b>🇪🇬 Egypt</b> · EGP ✓<small>from your phone, tap to change</small></div><span class=btn>Next</span>`), "rec"],
+   ["B", "Take the phone's country silently", P(`<div class=pt>Money</div><div class=card>EGP 0 this month</div><small class=mut>(change in Settings)</small>`)],
+ ]},
+];
+let st = { ticks: {}, notes: {} };
+try { st = JSON.parse(localStorage.getItem("attune-wording-picks") || "null") || st; } catch (e) {}
+const save = () => { try { localStorage.setItem("attune-wording-picks", JSON.stringify(st)); } catch (e) {} };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+document.getElementById("fixed").innerHTML = FIXED.map(([a, b]) => `<div class="fx"><div>${a}</div><div>→ ${b}</div></div>`).join("");
+const code = (q, k) => q.id + (k === "now" ? "-keep" : k);
+const draw = () => {
+  document.getElementById("qs").innerHTML = Q.map((q, i) => `<div class="q"><p class="where">${i + 1} of ${Q.length} · ${esc(q.where)}</p><h2>${esc(q.t)}</h2><p class="mut">${esc(q.why)}</p>
+    <div class="opts">${q.o.map(([k, label, ph, rec]) => { const c = code(q, k); return `<div class="opt ${st.ticks[c] ? "on" : ""} ${k === "now" ? "now" : ""}">
+      <label class="head"><input type="checkbox" data-id="${c}" data-q="${q.id}" ${st.ticks[c] ? "checked" : ""}><span><span class="code">${c}</span> ${esc(label)} ${k === "now" ? '<span class="rec" style="background:transparent;border:1px dashed var(--ln);color:var(--mut)">today</span>' : rec ? '<span class="rec">recommended</span>' : ""}</span></label>
+      ${ph}<textarea data-note="${c}" placeholder="Your note on this option" aria-label="Your note on ${c}">${esc(st.notes[c] || "")}</textarea></div>`; }).join("")}</div></div>`).join("");
+  bar();
+};
+const bar = () => {
+  const out = [];
+  for (const q of Q) for (const [k] of q.o) { const c = code(q, k), n = (st.notes[c] || "").trim(); if (st.ticks[c] || n) out.push(c + (st.ticks[c] ? "" : " (note only)") + (n ? " — " + n : "")); }
+  const text = out.join("\n"); document.getElementById("picks").textContent = out.length ? out.join(" · ") : "Nothing ticked yet"; return text;
+};
+document.addEventListener("change", (e) => {
+  const id = e.target.dataset.id; if (!id) return;
+  st.ticks[id] = e.target.checked;
+  if (e.target.checked) { const q = Q.find((x) => x.id === e.target.dataset.q); q.o.forEach(([k]) => { const c = code(q, k); if (c !== id) st.ticks[c] = false; }); }
+  save(); draw();
+});
+document.addEventListener("input", (e) => { const id = e.target.dataset.note; if (!id) return; st.notes[id] = e.target.value; save(); bar(); });
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = bar() || "(nothing picked)", b = document.getElementById("copy"), f = document.getElementById("fallback");
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy my picks"), 1500); }
+  catch (err) { f.style.display = "block"; f.value = text; f.focus(); f.select(); b.textContent = "Select and copy the text"; }
+});
+draw();
+}
+</script>
+</body>
+</html>

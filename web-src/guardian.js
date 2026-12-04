@@ -12,6 +12,7 @@
    Tests: tests/unit/v727guardian.test.mjs.                                                                              */
 import { stillOpen } from "./debts.js";   // REPAIR P3
 import { tr } from "./i18n.js";
+import { showDay, showMonth } from "./when.js";   // v10.9.19: dates the way people write them
 import { progressOf } from "./life.js";
 import { homeCurrency } from "./locale.js";
 import { billsOf, billLine } from "./bills.js";
@@ -46,7 +47,7 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
     add({ id: "late:" + c.id + ":" + late[0].i, kind: "late", amount: amt, person: c.person, days, commitment: c.id,
       title: `${c.person} is ${days} day${days === 1 ? "" : "s"} late`, detail: `${money(amt)} ${c.currency || cur} due since ${late[0].date}`,
       action: "remind", message: reminderText(c, late[0], days, lang),
-      T: [days === 1 ? "{p} is 1 day late" : "{p} is {n} days late", { p: c.person, n: days }], D: ["{a} due since {d}", { a: `${money(amt)} ${c.currency || cur}`, d: late[0].date }] });
+      T: [days === 1 ? "{p} is 1 day late" : "{p} is {n} days late", { p: c.person, n: days }], D: ["{a} due since {d}", { a: `${money(amt)} ${c.currency || cur}`, d: showDay(late[0].date, new Date(now)) }] });
   }
   // double: the same amount at the same merchant within 10 minutes
   // v7.9 (Ali: "I don't know where that came from"): each finding carries the two payments (shown on the card). "Charged twice"
@@ -106,7 +107,7 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
       const lastAmt = per[per.length - 1];
       add({ currency: curM, id: "subs:" + m, kind: "subs", amount: lastAmt * 12, title: `${titleCase(m)}: ${money(lastAmt * 12)} ${curM} a year`,
         detail: `Paid every month since ${months[0]}. Still using it?`, action: "cancel", monthly: lastAmt,
-        T: ["{m}: {a} a year", { m: titleCase(m), a: `${money(lastAmt * 12)} ${curM}` }], D: ["Paid every month since {d}. Still using it?", { d: months[0] }] });
+        T: ["{m}: {a} a year", { m: titleCase(m), a: `${money(lastAmt * 12)} ${curM}` }], D: ["Paid every month since {d}. Still using it?", { d: showMonth(months[0]) }] });
     }
   }
   // fees: bank fees and commissions this month
@@ -155,7 +156,7 @@ export function reminderText(c, s, days, lang) {
   // (v10.9.18 launch recheck: `tr(REMIND.en)` translated a function — nothing — so the message stayed English in 19 languages; now the
   // sentence itself goes through tr(), placeholders kept, in all 20 languages)
   const which = c.kind === "installment" ? (ar ? ` (القسط ${s.i + 1} من ${c.count})` : tr(" (installment {i} of {c})", { i: s.i + 1, c: c.count })) : "";
-  return ar ? REMIND.ar(c.person, amt, which, s.date) : tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏", { n: c.person, a: amt, w: which, d: s.date });
+  return ar ? REMIND.ar(c.person, amt, which, showDay(s.date)) : tr("Hi {n}, hope you're well! Just a friendly reminder about {a}{w}, due on {d}. Thanks a lot 🙏", { n: c.person, a: amt, w: which, d: showDay(s.date) });
 }
 
 // ---- the honest counter ----

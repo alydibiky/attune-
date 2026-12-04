@@ -245,7 +245,7 @@ export function RemindersPanel({ reminders, setReminders, native, flash, onSched
             <p className={label + " mt-4 mb-2"}>{tr("Done")}</p>
             {past.map((r) => (
               <div key={r.id} className="flex items-center gap-2 px-1 py-0.5 text-[12.5px] text-[var(--c-mut)]">
-                <span className="flex-1 min-w-0 break-words" dir="auto">{r.title}</span><span className="tabular-nums">{new Date(r.at).toLocaleDateString(locale())}</span>
+                <span className="flex-1 min-w-0 break-words" dir="auto">{r.title}</span><span className="tabular-nums">{new Date(r.at).toLocaleDateString(locale(), { day: "numeric", month: "short", ...(new Date(r.at).getFullYear() !== new Date().getFullYear() ? { year: "numeric" } : {}) })}</span>
                 <button onClick={async () => { if (await askConfirm("Delete this reminder?")) remove(r.id); }} className="w-11 h-11 grid place-items-center rounded-[12px]" aria-label={tr("Delete")}><X size={13} /></button>
               </div>
             ))}

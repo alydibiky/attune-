@@ -176,17 +176,20 @@ def crawl(br, pages):
             say("crawl %4d %-12s %2d buttons tapped  %3d s" % (w, m, tried, time.time() - t0))
             ctx.close()
     return bad
-with sync_playwright() as p:
-    br = p.chromium.launch()
-    ctx, page, errs = boot(br, "en", 1366)
-    pages = all_pages(page); ctx.close()
-    if os.environ.get("PAGES"): pages = os.environ["PAGES"].split(",")
-    say("pages (%d): %s" % (len(pages), ", ".join(pages)))
-    part = os.environ.get("PART", "sweep,crawl")
-    if "sweep" in part:
-        if "en" not in LANGS: LANGS.insert(0, "en")
-        nb, nl = sweep(br, pages); say("\nSWEEP: %d page problems, %d English lines left over" % (nb, nl))
-    if "crawl" in part:
-        nc = crawl(br, pages); say("\nCRAWL: %d buttons that broke something" % nc)
-    br.close()
-env.close()
+def main():
+    with sync_playwright() as p:
+        br = p.chromium.launch()
+        ctx, page, errs = boot(br, "en", 1366)
+        pages = all_pages(page); ctx.close()
+        if os.environ.get("PAGES"): pages = os.environ["PAGES"].split(",")
+        say("pages (%d): %s" % (len(pages), ", ".join(pages)))
+        part = os.environ.get("PART", "sweep,crawl")
+        if "sweep" in part:
+            if "en" not in LANGS: LANGS.insert(0, "en")
+            nb, nl = sweep(br, pages); say("\nSWEEP: %d page problems, %d English lines left over" % (nb, nl))
+        if "crawl" in part:
+            nc = crawl(br, pages); say("\nCRAWL: %d buttons that broke something" % nc)
+        br.close()
+    env.close()
+
+if __name__ == "__main__": main()   # (v10.9.18: tests/user_view.py imports the helpers without running the recheck)

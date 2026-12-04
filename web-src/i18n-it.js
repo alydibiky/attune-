@@ -6758,6 +6758,7 @@ export const IT = {
   "{b} is due {d}: {a}": "{b} scade {d}: {a}",
   "— it's late": "— è in ritardo",
   "Act now · {n} quiet catches": "Agisci ora · {n} scoperte silenziose",
+  "Act now · 1 quiet catch": "Agisci ora · 1 scoperta silenziosa",
   "{a} at stake": "{a} in gioco",
   "One sentence in any language — Attune builds the schedule:": "Una frase in qualsiasi lingua — Attune crea il piano:",
   "{a} / {b} paid": "{a} / {b} pagati",

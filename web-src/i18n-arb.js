@@ -6743,6 +6743,7 @@ export const ARB = {
   "{b} is due {d}: {a}": "{b} تستحق في {d}: {a}",
   "— it's late": "— متأخرة",
   "Act now · {n} quiet catches": "تصرّف الآن · {n} ملاحظات هادئة",
+  "Act now · 1 quiet catch": "تصرّف الآن · ملاحظة هادئة واحدة",
   "{a} at stake": "{a} معرضة للخطر",
   "One sentence in any language — Attune builds the schedule:": "جملة واحدة بأي لغة — ويبني Attune الجدول الزمني الكامل:",
   "{a} / {b} paid": "تم سداد {a} من {b}",

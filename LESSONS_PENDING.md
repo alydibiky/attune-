@@ -667,3 +667,77 @@ itself — the person still reads and edits it in WhatsApp before it goes.
 
 **Practice task.** Open `web-src/i18n-fr.js`, find the reminder line and check that `{n} {a} {w} {d}` are all there. What would the person
 see if one of them were missing?
+
+## Lesson 22 — One place decides how a date looks (a shared formatter / دالة تنسيق مشتركة)
+
+**What we built and why.** Think of a shop with one rubber stamp for the date: every receipt looks the same. Attune had many pages each
+writing dates their own way, and some printed the computer's own form, "2026-12-03" or "03/12/2026", and "1 days late". People read
+"3 Dec" and "1 day late". Now one small module, `web-src/when.js`, is the stamp: every date a person reads goes through it, in their
+language. The saved data keeps the computer's form (ISO / آيزو), because that sorts and compares safely; only what is SHOWN changes.
+
+**The key code** (`web-src/when.js`):
+```js
+export function showDay(iso, now = new Date()) {            // "2026-12-03" → "3 Dec"
+  const m = ISO_DAY.exec(String(iso || "")); if (!m) return String(iso ?? "");   // not a date? give it back untouched
+  const o = { day: "numeric", month: "short" };
+  if (+m[1] !== now.getFullYear()) o.year = "numeric";      // another year → "3 Mar 2027"
+  return new Date(+m[1], +m[2] - 1, +m[3], 12).toLocaleDateString(dateLocale() || "en-GB", o);  // the person's language
+}
+export const daysLate = (n) => (Math.abs(n) === 1 ? tr("1 day late") : tr("{n} days late", { n: Math.abs(n) }));
+```
+`toLocaleDateString` (دالة المتصفح لكتابة التاريخ) writes the month name in the person's language: "3 ديسمبر" in Arabic, "3 déc." in French.
+
+**Security / safety.** The reminder Attune prepares for someone who owes you now says "due on 5 Nov", not "2026-11-05". A clear date
+avoids a misunderstanding about money between two people. The date is still only written, never sent by itself.
+
+**How it looks.** Subscriptions: "Netflix · You told me · next 2026-12-10" → "next 10 Dec". Guardian: "Laila is 1 days late · 2,000 EGP
+due since 2026-11-05" → "1 day late · due since 5 Nov".
+
+**Practice task.** In `web-src/upkeep-ui.jsx` find `tr("next {d}", …)`. Does its `day()` already write the date nicely, or should it use
+`showDay`? Write your answer and I'll check it.
+
+## Lesson 23 — Customers and testers see different Settings (a feature switch / مفتاح خاصية)
+
+**What we built and why.** A restaurant kitchen has tools the diners never see. "Test every page" and "Make a test pack" are your
+testing tools; a customer opening Settings saw them too. Now they only appear in developer mode (tap the version number 7 times), which a
+Play build can never turn on.
+
+**The key code** (`web-src/attune.jsx`):
+```jsx
+{devMode() ? <><button … data-testid="settings-test-pages">Test every page</button></> : null}
+//  ↑ devMode() = a test build AND the 7 taps. A customer's Play build → false → the row is not drawn at all.
+```
+
+**Security / safety.** "Make a test pack" exports your messages (with names and numbers hidden). Keeping it out of customers' hands means
+nobody exports their messages by mistake, thinking it is a backup.
+
+**How it looks.** Customer Settings: Set up your life · How to use Attune · Settings (no test rows). Your phone with developer mode on: the
+two rows are back.
+
+**Practice task.** Find `KNOW_ADMIN = devMode()` in `web-src/attune.jsx`. What does a customer NOT see because of it?
+
+## Lesson 24 — Show names people know ("NETFLIX.COM" → "Netflix") and don't suggest what is already done
+
+**What we built and why.** Your bank writes "NETFLIX.COM"; you'd say "Netflix". Home's "Attune noticed" card printed the bank's words in
+lower case, "netflix com", and suggested setting up Netflix even though it was already in People & plans. Now `nameOf()` in
+`web-src/suggest.js` uses the known services list (services.js) first, then the person's own words (Title Case only if they were all
+capitals or all small). And `findIdeas(…, known)` drops a payee People & plans already looks after (whole words only, so a person
+called "Ali" can't hide anything else).
+
+**The key code** (`web-src/suggest.js`):
+```js
+export function nameOf(raw) {
+  const svc = serviceOf(raw); if (svc) return svc;            // a known service → its own name ("Netflix")
+  let s = raw.replace(/\.(com|net|org|io|app|eg|co)\b/gi, "");  // drop ".com"
+  if (allCaps(s) || allSmall(s)) s = titleCase(s);            // "CAR WASH" → "Car Wash"; "McDonald's" kept
+  return s;
+}
+```
+
+**Security / safety.** Nothing is set up by itself: the card still asks "Yes / Not now / Never". The fix only stops wrong names and a
+suggestion you would refuse.
+
+**How it looks.** Before: "You logged netflix com 240 on day 10 — 3 months in a row". After: nothing, because Netflix is already in
+People & plans. A new habit shows as "You logged Car Wash 700 on day 1 …".
+
+**Practice task.** What would `nameOf("www.carrefouregypt.com")` give? Run `node -e` with it, or just guess and I'll check.

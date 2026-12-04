@@ -6757,6 +6757,7 @@ export const RU = {
   "{b} is due {d}: {a}": "{b} к оплате {d}: {a}",
   "— it's late": "— просрочено",
   "Act now · {n} quiet catches": "Действуйте сейчас · незаметных находок: {n}",
+  "Act now · 1 quiet catch": "Действуйте сейчас · 1 незаметная находка",
   "{a} at stake": "На кону {a}",
   "One sentence in any language — Attune builds the schedule:": "Одно предложение на любом языке — Attune составит график:",
   "{a} / {b} paid": "Оплачено {a} / {b}",

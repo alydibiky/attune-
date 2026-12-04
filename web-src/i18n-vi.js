@@ -6757,6 +6757,7 @@ export const VI = {
   "{b} is due {d}: {a}": "{b} đến hạn {d}: {a}",
   "— it's late": "— đã trễ",
   "Act now · {n} quiet catches": "Hành động ngay · {n} điều phát hiện âm thầm",
+  "Act now · 1 quiet catch": "Hành động ngay · 1 điều phát hiện âm thầm",
   "{a} at stake": "{a} đang bị đe dọa",
   "One sentence in any language — Attune builds the schedule:": "Một câu bằng bất kỳ ngôn ngữ nào — Attune lập lịch:",
   "{a} / {b} paid": "Đã trả {a} / {b}",

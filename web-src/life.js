@@ -492,9 +492,10 @@ export function progressOf(c, now = Date.now()) {
   // v9.9.38 (the 1M test, part D: "2 people owe you 10,000" — Sara's open 2,500 counted as 0): an open loan / debt (no instalments, no
   // total, not repeating) still has its amount to go; a repeating plan (rent, Netflix, the maid) has none
   const total = c.total || (c.count > 0 ? c.amount * c.count : (!c.every && c.kind !== "regular" && +c.amount > 0 ? +c.amount : 0));
+  // v10.9.19 (customer view): a subscription is taken by the card on its day — its "Next" is the next date from today, never a month in the past
   // (a regular day that passed unticked = they didn't come — not late; its next is today or the next day ahead)
   const today = iso(new Date(now));
-  const next = c.kind === "regular" ? s.find((x) => !x.paid && x.date >= today) || null : s.find((x) => !x.paid) || null;
+  const next = c.kind === "regular" || c.kind === "subscription" ? s.find((x) => !x.paid && x.date >= today) || null : s.find((x) => !x.paid) || null;
   return { paidCount: paid.length, paidAmount: paid.reduce((a, x) => a + x.amount, 0), left: total ? Math.max(0, total - paid.reduce((a, x) => a + x.amount, 0)) : null, next, schedule: s };
 }
 

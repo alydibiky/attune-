@@ -4,6 +4,7 @@
    areas (v6.29: replaced by "Recent" — the last 4 tools with what waits there; TODAY became "What's waiting": also new Scout
    finds, cards to review and a medicine running out). The bottom bar is Home · Chat · Money · Scout · Mind · All (v6.29).
    Tests: tests/unit/v727home.test.mjs (todayList), tests/e2e_v727home.py.                                                       */
+import { showDay } from "./when.js";   // v10.9.19: dates the way people write them
 import * as FT from "./features.js";   // v10.1 F3
 import { CrashCard } from "./crash-ui.jsx";   // v10.8 CR3
 import { useAfterFirstPaint } from "./motion.js";
@@ -137,7 +138,7 @@ export function PersonAsk({ x, onDone }) {
   const done = (v) => {
     const r = payPerson(a.id, a.i, v);
     const got = r.recorded || (v == null ? x.amount : +v) || 0;
-    onDone(r.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(got), l: fmt(r.left), d: r.next ? r.next.date : "—", n: r.next ? fmt(r.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(got) }));
+    onDone(r.left > 0.004 ? tr("Recorded {a} — {l} left, next {d}: {n}", { a: fmt(got), l: fmt(r.left), d: r.next ? showDay(r.next.date) : "—", n: r.next ? fmt(r.next.amount) : "—" }) : tr("Recorded {a} — all paid", { a: fmt(got) }));
   };
   return <div className="py-2 space-y-2" data-testid="home-person-ask">
     <div className="flex items-start gap-3"><span className="c-pill due shrink-0"><span className="c-num">{fmt(x.amount)}</span></span>

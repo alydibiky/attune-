@@ -6759,6 +6759,7 @@ export const TRK = {
   "{b} is due {d}: {a}": "{b} son ödeme {d}: {a}",
   "— it's late": "— gecikti",
   "Act now · {n} quiet catches": "Şimdi ilgilen · {n} sessiz tespit",
+  "Act now · 1 quiet catch": "Şimdi ilgilen · 1 sessiz tespit",
   "{a} at stake": "Riskteki tutar: {a}",
   "One sentence in any language — Attune builds the schedule:": "Herhangi bir dilde tek bir cümle yaz — Attune planı oluşturur:",
   "{a} / {b} paid": "{a} / {b} ödendi",

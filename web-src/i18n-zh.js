@@ -6757,6 +6757,7 @@ export const ZH = {
   "{b} is due {d}: {a}": "{b} 于 {d} 到期：{a}",
   "— it's late": "— 已逾期",
   "Act now · {n} quiet catches": "立即处理 · {n} 个悄悄发现的问题",
+  "Act now · 1 quiet catch": "立即处理 · 1 个悄悄发现的问题",
   "{a} at stake": "涉及 {a}",
   "One sentence in any language — Attune builds the schedule:": "用任何语言说一句话 — Attune 会生成计划：",
   "{a} / {b} paid": "已付 {a} / {b}",

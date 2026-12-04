@@ -6758,6 +6758,7 @@ export const SW = {
   "{b} is due {d}: {a}": "{b} inadaiwa {d}: {a}",
   "— it's late": "— imechelewa",
   "Act now · {n} quiet catches": "Chukua hatua sasa · mambo {n} yaliyonaswa kimya",
+  "Act now · 1 quiet catch": "Chukua hatua sasa · jambo 1 lililonaswa kimya",
   "{a} at stake": "{a} hatarini",
   "One sentence in any language — Attune builds the schedule:": "Sentensi moja kwa lugha yoyote — Attune inajenga ratiba:",
   "{a} / {b} paid": "{a} / {b} zimelipwa",

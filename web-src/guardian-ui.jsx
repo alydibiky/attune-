@@ -119,7 +119,7 @@ export function GuardianPage({ pro, openPlan, flash, remind, unremind }) {
       <OverpayCheck pro={pro} openPlan={openPlan} flash={flash} remind={remind} unremind={unremind} />
       {!F.length ? <p className={"text-[13.5px] " + U.muted} data-testid="guardian-empty">{tr("Nothing to fix right now. The Guardian looks again every time a payment comes in.")}</p> : null}
       {shown.length || hidden.length ? <div className="space-y-3" data-testid="guardian-act">
-      <div className="flex items-center justify-between gap-2 px-1"><span className="font-extrabold text-[14.5px]">{tr("Act now · {n} quiet catches", { n: F.length })}</span>
+      <div className="flex items-center justify-between gap-2 px-1"><span className="font-extrabold text-[14.5px]">{F.length === 1 ? tr("Act now · 1 quiet catch") : tr("Act now · {n} quiet catches", { n: F.length })}</span>
         <span className={U.tag("amber") + " tabular-nums"}>{tr("{a} at stake", { a: fmt(F.reduce((a, f) => a + (f.amount || 0), 0)) })}</span></div>
       {shown.map((f) => (
         <div key={f.id} className={U.cardPad} data-testid="guardian-item">

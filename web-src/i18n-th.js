@@ -6757,6 +6757,7 @@ export const TH = {
   "{b} is due {d}: {a}": "{b} ครบกำหนด {d}: {a}",
   "— it's late": "— ล่าช้าแล้ว",
   "Act now · {n} quiet catches": "ทำตอนนี้ · {n} เรื่องที่จับได้เงียบๆ",
+  "Act now · 1 quiet catch": "ทำตอนนี้ · 1 เรื่องที่จับได้เงียบๆ",
   "{a} at stake": "เดิมพัน {a}",
   "One sentence in any language — Attune builds the schedule:": "ประโยคเดียวภาษาอะไรก็ได้ — Attune สร้างตารางให้:",
   "{a} / {b} paid": "จ่ายแล้ว {a} / {b}",

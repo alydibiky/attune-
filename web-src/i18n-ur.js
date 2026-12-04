@@ -6758,6 +6758,7 @@ export const UR = {
   "{b} is due {d}: {a}": "{b} {d} کو واجب ہے: {a}",
   "— it's late": "— دیر ہو گئی",
   "Act now · {n} quiet catches": "ابھی کریں · {n} خاموش پکڑ",
+  "Act now · 1 quiet catch": "ابھی کریں · 1 خاموش پکڑ",
   "{a} at stake": "{a} داؤ پر",
   "One sentence in any language — Attune builds the schedule:": "کسی بھی زبان میں ایک جملہ — Attune شیڈول بناتا ہے:",
   "{a} / {b} paid": "{a} / {b} ادا",

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attune prices</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm decision sheet for Ali — four price plans, each shown as the real Plan screen a person sees.
+   IDEA: the app's own paywall, printed four times side by side like proofs on a table.
+   PICTURE: four phone mock-ups of Attune's Plan sheet with the chosen country's prices.
+   COLOUR and TYPE: Attune's own — quiet burgundy on warm white, Nunito.
+   LAYOUT: country switch, the comparison strip, the four phones in a row (stacked on a phone), lifetime choices, sticky pick bar. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4f2,#141113);--surf:light-dark(#fff,#1f1a1d);--ink:light-dark(#1c1719,#f1ecee);--mut:light-dark(#6d6367,#b3a8ad);--ln:light-dark(#e6dfe2,#352d31);--acc:light-dark(#7a1f3d,#e07a9a);--soft:light-dark(#f5e6ec,#3a2430);--ok:light-dark(#1f7a4d,#6fd3a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px);max-width:1320px;margin:0 auto}
+h1{font-size:clamp(30px,4.4vw,46px);line-height:1.05;margin:0 0 10px;font-weight:900;text-wrap:balance}
+h2{font-size:24px;margin:0 0 6px;font-weight:900}
+p{margin:0 0 10px;max-width:70ch}.mut{color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}
+.seg button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--ln);background:var(--surf);color:var(--ink);font:800 15px Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.refs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-top:16px}
+.ref{background:var(--surf);border:1px solid var(--ln);border-radius:16px;padding:12px 14px}
+.ref b{display:block;font-size:20px;white-space:nowrap}.ref span{font-size:13.5px;color:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;margin-top:18px}
+.opt{background:var(--surf);border:2px solid var(--ln);border-radius:24px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.opt.on{border-color:var(--acc)}
+.head{display:flex;gap:10px;align-items:flex-start}
+.head input{width:24px;height:24px;margin-top:4px;accent-color:var(--acc);flex:none}
+.code{font-weight:900;color:var(--acc)}.rec{font-size:12.5px;font-weight:800;background:var(--soft);color:var(--acc);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.why{font-size:14.5px;color:var(--mut);margin:0}
+.phone{border:9px solid #1d1a1c;border-radius:34px;background:#faf8f7;color:#1c1719;padding:16px 14px 18px;max-width:300px;width:100%;margin:0 auto;box-shadow:0 14px 30px -18px #0007;font-size:13.5px}
+.notch{width:70px;height:6px;border-radius:9px;background:#d8d2d4;margin:-6px auto 12px}
+.ptitle{display:flex;align-items:center;gap:8px;font-weight:900;font-size:18px}
+.crown{width:30px;height:30px;border-radius:10px;background:#f0dbe3;display:grid;place-items:center}
+.trial{background:#f5e6ec;color:#7a1f3d;border-radius:12px;padding:8px 10px;font-weight:800;margin:10px 0;font-size:13px}
+.row{border:1.5px solid #e3dcdf;border-radius:14px;padding:9px 11px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center;background:#fff}
+.row.sel{border-color:#7a1f3d;background:#fdf6f8}
+.row b{font-size:14.5px}.row small{display:block;color:#6d6367;font-size:12px;line-height:1.3}
+.row .p{font-weight:900;white-space:nowrap;text-align:end}
+.tag{font-size:11px;font-weight:900;color:#fff;background:#7a1f3d;border-radius:999px;padding:1px 7px;margin-inline-start:4px;white-space:nowrap}
+.buy{margin-top:12px;background:#7a1f3d;color:#fff;border-radius:999px;text-align:center;font-weight:900;padding:11px 8px}
+.pay{font-size:11.5px;color:#6d6367;text-align:center;margin-top:7px}
+textarea{width:100%;min-height:64px;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);font:16px Nunito,sans-serif;padding:10px;resize:vertical}
+textarea:focus,button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:4px}td,th{border-bottom:1px solid var(--ln);padding:6px 4px;text-align:start}td.n,th.n{text-align:end;white-space:nowrap}
+.life{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;margin-top:14px}
+.bar{position:fixed;inset:auto 0 0 0;background:var(--surf);border-top:1px solid var(--ln);padding:10px max(4vw,14px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar .picks{flex:1;font-weight:800;font-size:14.5px;overflow-wrap:anywhere}
+.bar button{min-height:44px;padding:0 20px;border-radius:999px;border:0;background:var(--acc);color:#fff;font:900 15px Nunito,sans-serif;cursor:pointer}
+#fallback{display:none;width:100%;min-height:70px}
+@media(max-width:600px){.phone{font-size:13px}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>Attune Pro: set the launch prices</h1>
+  <p>Tick the price plan you want (and a lifetime choice), add a note on anything, then press <b>Copy my picks</b> and paste it to me. Each phone shows the real Plan screen a person sees after the 7-day free trial, with the prices of the country you choose here.</p>
+  <div class="seg" id="ctry" role="group" aria-label="Country"></div>
+  <div class="refs" id="refs"></div>
+  <p class="mut" style="margin-top:10px;font-size:13.5px">Egypt reference prices as published early December 2026: Netflix Basic EGP 110 · Standard 190; Shahid VIP EGP 159.99; ChatGPT Plus ≈ EGP 1,000. US budget apps (YNAB, Monarch) ≈ $99–109 a year. Google Play shows each country its own local price; these are the numbers we would enter in the Play Console.</p>
+</section>
+<section class="band" style="padding-top:0">
+  <h2>1. The price plan</h2>
+  <div class="opts" id="opts"></div>
+</section>
+<section class="band" style="padding-top:0">
+  <h2>2. Lifetime (pay once)</h2>
+  <p class="mut">A lifetime price brings early money, but every lifetime buyer is a subscriber you never earn from again.</p>
+  <div class="life" id="life"></div>
+</section>
+<section class="band" style="padding-top:0">
+  <h2>All countries for the plan you tick</h2>
+  <p class="mut">Monthly · yearly · lifetime, in the money Google Play charges there.</p>
+  <div class="scroll"><table id="all"></table></div>
+</section>
+<div class="bar"><div class="picks" id="picks">Nothing ticked yet</div><button id="copy">Copy my picks</button><textarea id="fallback" readonly aria-label="Your picks to copy"></textarea></div>
+<script>
+{
+const C = { eg: ["Egypt", "EGP ", "Vodafone / Orange / Etisalat"], sa: ["Saudi Arabia", "SAR ", "STC / Mobily / Zain"], us: ["USA", "$", ""], tr: ["Türkiye", "₺", "Turkcell / Vodafone"] };
+// [monthly, yearly, lifetime] per country, per option — Egypt and the Gulf in local money; the US is the high tier, Türkiye the middle one
+const O = [
+  { id: "P1", name: "Keep today's prices", why: "What the app has now. Egypt is below Netflix Basic; the Gulf and the US are under the big budget apps.",
+    p: { eg: [99, 799, 1999], sa: [29.99, 219.99, 549.99], us: [7.99, 59.99, 149.99], tr: [169.99, 1249.99, 3149.99] } },
+  { id: "P2", rec: true, name: "Netflix Basic level in Egypt", why: "Egypt a little up (still under Shahid VIP and Netflix Standard); every other country as today. My pick: easy to compare, room for a launch discount.",
+    p: { eg: [119, 899, 2499], sa: [29.99, 219.99, 549.99], us: [7.99, 59.99, 149.99], tr: [169.99, 1249.99, 3149.99] } },
+  { id: "P3", name: "“It pays for itself”", why: "Higher everywhere, sold on the money the Guardian finds. Fewer buyers, more from each; needs the Guardian to find something in the trial week.",
+    p: { eg: [149, 1199, 2999], sa: [39.99, 279.99, 699.99], us: [9.99, 69.99, 179.99], tr: [199.99, 1499.99, 3749.99] } },
+  { id: "P4", name: "Low entry, grow first", why: "Cheaper everywhere to get many paying users fast, then raise later for new buyers only. Easier first sale, less per person.",
+    p: { eg: [69, 499, 1299], sa: [19.99, 149.99, 399.99], us: [5.99, 44.99, 99.99], tr: [119.99, 899.99, 2249.99] } },
+];
+const LIFE = [
+  { id: "L1", rec: true, name: "Lifetime only as a launch offer", why: "Shown until 31 Jan 2027 (as the app does now), then gone. Early money from fans, without losing subscribers later." },
+  { id: "L2", name: "No lifetime at all", why: "Monthly and yearly only. The cleanest for steady income; some people who hate subscriptions won't buy." },
+  { id: "L3", name: "Lifetime always", why: "Always on the Plan screen. Sells to people who hate subscriptions, but takes the best customers out of the yearly plan." },
+];
+const fmt = (s, v) => s + (v % 1 ? v.toFixed(2) : v.toLocaleString("en-US"));
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+let ctry = "eg", st = { ticks: {}, notes: {} };
+try { st = JSON.parse(localStorage.getItem("attune-prices-picks") || "null") || st; } catch (e) {}
+const save = () => { try { localStorage.setItem("attune-prices-picks", JSON.stringify(st)); } catch (e) {} };
+const phone = (o) => {
+  const [m, y, l] = o.p[ctry], s = C[ctry][1], per = y / 12, save = Math.round((1 - y / (12 * m)) * 100);
+  const perTxt = fmt(s, per >= 10 ? Math.round(per) : Math.round(per * 100) / 100);
+  const lifeOn = !st.ticks.L2;
+  return `<div class="phone" aria-label="Plan screen, ${esc(o.name)}"><div class="notch"></div>
+    <div class="ptitle"><span class="crown">♛</span> Attune Pro</div>
+    <div class="trial">Your 7 free days of Pro ended. Keep everything Attune does for you:</div>
+    <div class="row sel"><div><b>Yearly <span class="tag">BEST VALUE</span></b><small>≈ ${perTxt} a month — save ${save}%</small></div><div class="p">${fmt(s, y)}</div></div>
+    <div class="row"><div><b>Monthly</b><small>cancel any time</small></div><div class="p">${fmt(s, m)}</div></div>
+    ${lifeOn ? `<div class="row"><div><b>Lifetime</b><small>pay once, yours forever${st.ticks.L3 ? "" : " · launch offer"}</small></div><div class="p">${fmt(s, l)}</div></div>` : ""}
+    <div class="buy">Start Pro — ${fmt(s, y)} a year</div>
+    <div class="pay">Card or Google Play balance${C[ctry][2] ? " · or your " + C[ctry][2] + " phone balance" : ""}</div></div>`;
+};
+const card = (o, withPhone) => `<article class="opt${st.ticks[o.id] ? " on" : ""}" data-id="${o.id}">
+  <label class="head"><input type="checkbox" data-tick="${o.id}" ${st.ticks[o.id] ? "checked" : ""}><span><span class="code">${o.id}</span> — <b>${esc(o.name)}</b> ${o.rec ? '<span class="rec">recommended</span>' : ""}</span></label>
+  <p class="why">${esc(o.why)}</p>${withPhone ? phone(o) : ""}
+  <textarea data-note="${o.id}" placeholder="Your note on ${o.id} (optional)" aria-label="Your note on ${o.id}">${esc(st.notes[o.id] || "")}</textarea></article>`;
+function draw() {
+  document.getElementById("ctry").innerHTML = Object.entries(C).map(([k, v]) => `<button aria-pressed="${k === ctry}" data-c="${k}">${esc(v[0])}</button>`).join("");
+  const r = O.find((o) => st.ticks[o.id]) || O[1];
+  document.getElementById("refs").innerHTML = ctry === "eg"
+    ? [["EGP 110", "Netflix Basic, a month"], ["EGP 159.99", "Shahid VIP, a month"], ["EGP 190", "Netflix Standard, a month"], ["≈ EGP 1,000", "ChatGPT Plus, a month"]].map(([b, t]) => `<div class="ref"><b>${b}</b><span>${t}</span></div>`).join("")
+    : ctry === "us" ? [["$109", "YNAB, a year"], ["$99.99", "Monarch Core, a year"], ["$20", "ChatGPT Plus, a month"]].map(([b, t]) => `<div class="ref"><b>${b}</b><span>${t}</span></div>`).join("")
+    : `<div class="ref"><b>${esc(C[ctry][0])}</b><span>Google Play shows this country's own local price</span></div>`;
+  document.getElementById("opts").innerHTML = O.map((o) => card(o, true)).join("");
+  document.getElementById("life").innerHTML = LIFE.map((o) => card(o, false)).join("");
+  document.getElementById("all").innerHTML = `<thead><tr><th>Country (${esc(r.id)})</th><th class="n">Monthly</th><th class="n">Yearly</th><th class="n">Lifetime</th></tr></thead><tbody>` +
+    Object.entries(C).map(([k, v]) => `<tr><td>${esc(v[0])}</td>${r.p[k].map((x) => `<td class="n">${fmt(v[1], x)}</td>`).join("")}</tr>`).join("") + "</tbody>";
+  bar();
+}
+function bar() {
+  const t = [...O, ...LIFE].filter((o) => st.ticks[o.id]).map((o) => o.id + ((st.notes[o.id] || "").trim() ? " — " + st.notes[o.id].trim() : ""));
+  const extra = [...O, ...LIFE].filter((o) => !st.ticks[o.id] && (st.notes[o.id] || "").trim()).map((o) => "note on " + o.id + " — " + st.notes[o.id].trim());
+  const all = [...t, ...extra];
+  document.getElementById("picks").textContent = all.length ? all.join(" · ") : "Nothing ticked yet";
+  return all.join("\n");
+}
+document.addEventListener("click", (e) => {
+  const c = e.target.closest("[data-c]"); if (c) { ctry = c.dataset.c; draw(); }
+});
+document.addEventListener("change", (e) => {
+  const id = e.target.dataset.tick; if (!id) return;
+  st.ticks[id] = e.target.checked;
+  if (e.target.checked && /^P/.test(id)) O.forEach((o) => { if (o.id !== id) st.ticks[o.id] = false; });
+  if (e.target.checked && /^L/.test(id)) LIFE.forEach((o) => { if (o.id !== id) st.ticks[o.id] = false; });
+  save(); draw();
+});
+document.addEventListener("input", (e) => { const id = e.target.dataset.note; if (!id) return; st.notes[id] = e.target.value; save(); bar(); });
+document.getElementById("copy").addEventListener("click", async () => {
+  const text = bar() || "(nothing picked)", b = document.getElementById("copy"), f = document.getElementById("fallback");
+  try { await navigator.clipboard.writeText(text); b.textContent = "Copied ✓"; setTimeout(() => (b.textContent = "Copy my picks"), 1500); }
+  catch (err) { f.style.display = "block"; f.value = text; f.focus(); f.select(); b.textContent = "Select and copy the text"; }
+});
+draw();
+}
+</script>
+</body>
+</html>

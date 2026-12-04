@@ -6757,6 +6757,7 @@ export const KO = {
   "{b} is due {d}: {a}": "{b} 기한 {d}: {a}",
   "— it's late": "— 연체됐어요",
   "Act now · {n} quiet catches": "지금 조치 · 조용히 잡아낸 것 {n}개",
+  "Act now · 1 quiet catch": "지금 조치 · 조용히 잡아낸 것 1개",
   "{a} at stake": "{a}이(가) 걸려 있어요",
   "One sentence in any language — Attune builds the schedule:": "어떤 언어로든 한 문장 — Attune이 일정을 만들어요:",
   "{a} / {b} paid": "{a} / {b} 지불함",

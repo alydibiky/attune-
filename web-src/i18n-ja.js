@@ -6757,6 +6757,7 @@ export const JA = {
   "{b} is due {d}: {a}": "{b} の期限は {d}：{a}",
   "— it's late": "— 遅れています",
   "Act now · {n} quiet catches": "今すぐ対応 · 見つけた問題 {n} 件",
+  "Act now · 1 quiet catch": "今すぐ対応 · 見つけた問題 1 件",
   "{a} at stake": "{a} が関わっています",
   "One sentence in any language — Attune builds the schedule:": "どの言語でも 1 文で — Attune がスケジュールを作ります：",
   "{a} / {b} paid": "{a} / {b} 支払済み",

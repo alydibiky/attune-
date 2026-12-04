@@ -6757,6 +6757,7 @@ export const BN = {
   "{b} is due {d}: {a}": "{b} {d}-এ বকেয়া: {a}",
   "— it's late": "— দেরি হয়ে গেছে",
   "Act now · {n} quiet catches": "এখনই করুন · {n}টি নীরব ধরা",
+  "Act now · 1 quiet catch": "এখনই করুন · ১টি নীরব ধরা",
   "{a} at stake": "{a} ঝুঁকিতে",
   "One sentence in any language — Attune builds the schedule:": "যেকোনো ভাষায় একটি বাক্য — Attune সময়সূচি বানায়:",
   "{a} / {b} paid": "{a} / {b} পরিশোধিত",

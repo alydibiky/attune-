@@ -6758,6 +6758,7 @@ export const IDN = {
   "{b} is due {d}: {a}": "{b} jatuh tempo {d}: {a}",
   "— it's late": "— sudah terlambat",
   "Act now · {n} quiet catches": "Tindak sekarang · {n} temuan diam-diam",
+  "Act now · 1 quiet catch": "Tindak sekarang · 1 temuan diam-diam",
   "{a} at stake": "{a} dipertaruhkan",
   "One sentence in any language — Attune builds the schedule:": "Satu kalimat dalam bahasa apa pun — Attune menyusun jadwalnya:",
   "{a} / {b} paid": "{a} / {b} terbayar",
