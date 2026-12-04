@@ -2466,7 +2466,7 @@ function hawlKeepsRunningOnDip(runningBalance){
 }
 
 /* --- 3. Nisab carat: 24k or 21k ------------------------------------------
-   Islamweb 205648: "العيار الذي يعتمد في تحديد نصاب الزكاة هو عيار 24".
+   Islamweb 365260: "الذي يعتمد في تحديد نصاب الزكاة فيه هو عيار 24" (and 514738: "نصاب الذهب هو 85 جرامًا من عيار 24"). (4 Dec 2026: link checked)
    Dar al-Ifta al-Misriyyah 11653: "نصاب زكاة المال خمسة وثمانون جرامًا من
    الذهب من عيار واحد وعشرين" — and 21692 explains why.
    21k is ~87.5% fine, so the Egyptian threshold is about 12.5% LOWER in
@@ -2484,7 +2484,7 @@ function caratNoteHtml(){
    +zrow((ar?'عيار 24 — إسلام ويب':'24k — Islamweb')+(c===24?' ✓':''), fmt(nisabGoldAt(24),db.currency))
    +zrow((ar?'عيار 21 — دار الإفتاء المصرية':'21k — Dār al-Iftāʾ (Egypt)')+(c===21?' ✓':''), fmt(nisabGoldAt(21),db.currency))
    +'<p class="mini-help">'+(ar?'المستخدم الآن: عيار ':'In use: ')+c+(ar?'':'k')
-   +' · islamweb.net/ar/fatwa/205648 · dar-alifta.org/ar/fatwa/details/11653</p></div>';
+   +' · islamweb.net/ar/fatwa/365260 · dar-alifta.org/ar/fatwa/details/11653</p></div>';
 }
 
 /* --- 4. Jewellery: name the dissent --------------------------------------
@@ -2494,7 +2494,7 @@ function caratNoteHtml(){
    obliging it. Dorar names Ibn Hazm, al-San'ani, Ibn Baz and Ibn 'Uthaymin
    as choosing the obliging view.
    Ibn Baz: "الصواب من قولي العلماء أن الزكاة واجبة في الحلي إذا بلغ النصاب وحال
-   عليه الحول" — binbaz.org.sa/fatwas/7766/القول-الراجح-في-زكاة-الحلي-المباح (Arabic slug required).
+   عليه الحول" — binbaz.org.sa/fatwas/6654/حكم-زكاة-الحلي-المعد-للاستعمال-ومقدارها (4 Dec 2026: link checked; Arabic slug required).
    Dar al-Ifta 22484: "لا زكاة على المرأة في الذهب الذي تملكه بقصد استعمالها
    إياه في التزيُّنِ به".
    So a user who follows Ibn Baz but set the app to Shafi'i was told their
@@ -2507,7 +2507,7 @@ function jewelryNoteHtml(){
    +'<p class="mini-help">'+(ar
      ?'إعدادك الحالي: لا زكاة في الحلي المُعدّ للّبس، وهو قول الجمهور وعليه دار الإفتاء المصرية. لكن ابن باز وابن عثيمين يريان وجوب الزكاة فيه إذا بلغ النصاب. إن كنت تقلّد أحدهما فَعَلِّم خيار «زكاة الحلي» في الإعدادات.'
      :'Your setting: no zakāt on jewellery kept to wear — the jumhūr view, and Dār al-Iftāʾ al-Miṣriyyah’s. But Ibn Bāz and Ibn ʿUthaymīn both hold it IS zakatable once it reaches niṣāb. If you follow either of them, turn on “zakāt on jewellery” in settings.')+'</p>'
-   +'<p class="mini-help">dorar.net/feqhia/2134 · binbaz.org.sa/fatwas/7766/القول-الراجح-في-زكاة-الحلي-المباح · dar-alifta.org/ar/fatwa/details/22484</p></div>';
+   +'<p class="mini-help">dorar.net/feqhia/2134 · binbaz.org.sa/fatwas/6654/حكم-زكاة-الحلي-المعد-للاستعمال-ومقدارها · dar-alifta.org/ar/fatwa/details/22484</p></div>';
 }
 
 /* --- 5. The silver basis was mislabelled as Hanafi ------------------------
@@ -2531,7 +2531,7 @@ function basisLabel(b){
 }
 
 /* --- 6. Debts owed TO you: deferred, not forgiven -------------------------
-   Islamweb 121282: on collecting from a debtor who was insolvent or denying,
+   Islamweb 2861 + 348592 (4 Dec 2026: links checked): on collecting from a debtor who was insolvent or denying,
    the jumhur charge zakat for ALL elapsed years; the Malikis (and Ibn
    'Uthaymin's choice) one year; Abu Hanifa starts a fresh hawl.
    The app said such debts were "excluded", which reads as forgiven.
@@ -2546,7 +2546,7 @@ function doubtfulNoteHtml(){
    +'<p class="mini-help">'+(ar
      ?('استبعدنا '+n+' من حساب هذا العام لأن المدين معسر أو منكر. هذا تأجيل لا إسقاط: إذا قبضتها فالجمهور يوجب زكاة كل السنين الماضية، والمالكية (واختاره ابن عثيمين) سنة واحدة، وأبو حنيفة يستأنف حولًا جديدًا.')
      :('We left '+n+' out of this year’s figure because the debtor is insolvent or denies the debt. That is a deferral, not a write-off: if you collect, the jumhūr charge zakāt for every elapsed year, the Mālikīs (and Ibn ʿUthaymīn’s choice) for one year, and Abū Ḥanīfa starts a fresh ḥawl.'))+'</p>'
-   +'<p class="mini-help">islamweb.net/ar/fatwa/121282 · islamweb.net/ar/fatwa/348592</p></div>';
+   +'<p class="mini-help">islamweb.net/ar/fatwa/2861 · islamweb.net/ar/fatwa/348592</p></div>';
 }
 
 /* --- 7. The hawl is counted in hijri months, not days ---------------------
