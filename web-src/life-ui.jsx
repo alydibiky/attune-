@@ -72,7 +72,7 @@ export function PayBox({ c, ed, setEd, onPay }) {
 export const TICK_DAYS = 7;
 export const tickable = (date, now = Date.now()) => { const d = Date.parse(date + "T12:00:00"), t = new Date(now); t.setHours(12, 0, 0, 0); const diff = Math.round((t.getTime() - d) / 864e5); return diff >= 0 && diff <= TICK_DAYS; };
 const todayIso = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-const longDay = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(dateLocale() || "en-GB", { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return iso; } };
+const longDay = (iso) => showDay(iso);   // v10.9.20 review: "10 Dec" this year, "1 Jan 2027" another year (when.js decides)
 // persona 9 (Ali picked H-C 1): Sara borrowed four times — one card for Sara with what she owes in all, her loans inside
 const pkey = (c) => String(c.person || "").replace(/[أإآ]/g, "ا").replace(/ة$/, "ه").toLowerCase().trim() + "|" + c.dir;
 function byPerson(items) { const m = new Map(); for (const c of items) { const k = c.person ? pkey(c) : c.id; m.set(k, [...(m.get(k) || []), c]); } return [...m.values()]; }
@@ -335,7 +335,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
             <span className={U.tag("amber") + " tabular-nums"}>{tr(soon.length === 1 ? "1 item · {a}" : "{n} items · {a}", { n: soon.length, a: fmt(soon.reduce((a, x) => a + x.amount, 0)) })}</span></div>
           {soon.slice(0, 6).map((x, k) => (
             <div key={k} className="flex items-center gap-2 mt-2"><span className="flex-1 truncate font-semibold" dir="auto">{heading(x.c)}</span>
-              <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : x.date.slice(5)} · <span className="tabular-nums">{fmt(x.amount)}</span></span></div>))}
+              <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : showDay(x.date)} · <span className="tabular-nums">{fmt(x.amount)}</span></span></div>))}
         </div>) : null}
       {!data.items.length && !draft ? <p className={"flex items-center gap-2 text-[13px] " + U.muted}><Sparkles size={14} className="shrink-0 text-[var(--c-acc)]" />{tr("Try: «جمعية ٢٠٠٠ في الشهر لمدة ١٠ شهور ودوري الرابع» or “Netflix 200 every month”.")}</p> : null}
       </div><div className={groups.length || gold.items.length || car.log.length ? RIGHT : "min-w-0"}>

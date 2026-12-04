@@ -164,6 +164,8 @@ function NetCard({ plan, ledger, cur, settled, undo }) {
     <Row l={tr("Income")} v={income} c="var(--c-pos)" w={income} />
     <Row l={tr("Expenses")} v={-expenses} c="var(--c-neg)" w={expenses} />
     <Row l={tr("Left")} v={net} c="var(--c-acc)" w={Math.abs(net)} b />
+    {/* v10.9.20 review: Money said "Earned 0 · No income logged yet" while this said "Income 25,000" — say it is the usual income, not money that came */}
+    {!(mn.income > 0) && !(plan.incomeCame > 0) && income > 0 ? <p className={"m-0 text-[12px] " + U.muted} data-testid="planner-income-expected">{tr("Your income isn't in yet this month — counted at its usual {a}.", { a: fmt(income) })}</p> : null}
     {/* v10.9.19 W6A (Ali's pick): three plain numbers, not "Net 15,595 → goals 0 · free 15,595" */}
     <div className="m-0 text-[13px] rounded-[12px] bg-[var(--c-soft)] px-3 py-2" data-testid="planner-net-goes">{net > 0
       ? <><b className="block text-[14px]">{tr("{n} left this month", { n: fmt(net) })}</b>

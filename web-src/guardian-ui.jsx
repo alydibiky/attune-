@@ -120,11 +120,11 @@ export function GuardianPage({ pro, openPlan, flash, remind, unremind }) {
       {!F.length ? <p className={"text-[13.5px] " + U.muted} data-testid="guardian-empty">{tr("Nothing to fix right now. The Guardian looks again every time a payment comes in.")}</p> : null}
       {shown.length || hidden.length ? <div className="space-y-3" data-testid="guardian-act">
       <div className="flex items-center justify-between gap-2 px-1"><span className="font-extrabold text-[14.5px]">{F.length === 1 ? tr("Act now · 1 quiet catch") : tr("Act now · {n} quiet catches", { n: F.length })}</span>
-        <span className={U.tag("amber") + " tabular-nums"}>{tr("{a} at stake", { a: fmt(F.reduce((a, f) => a + (f.amount || 0), 0)) })}</span></div>
+        {F.length > 1 ? <span className={U.tag("amber") + " tabular-nums"}>{tr("{a} at stake", { a: fmt(F.reduce((a, f) => a + (f.amount || 0), 0)) })}</span> : null}</div>
       {shown.map((f) => (
         <div key={f.id} className={U.cardPad} data-testid="guardian-item">
           <div className="flex items-start gap-3"><div className="flex-1 min-w-0"><b className="block font-extrabold text-[14.5px]" dir="auto">{f.T ? tr(f.T[0], f.T[1]) : f.title}</b><div className={"text-[12.5px] " + U.muted} dir="auto">{f.D ? tr(f.D[0], f.D[1]) : f.detail}</div></div>
-            {f.amount > 0 ? <span className={U.tag(f.kind === "late" || f.kind === "double" ? "red" : "amber")}><span className="tabular-nums">{fmt(f.amount)}</span></span> : null}</div>
+            {f.amount > 0 && !String(f.D ? tr(f.D[0], f.D[1]) : f.detail || "").includes(fmt(f.amount)) && !String(f.T ? tr(f.T[0], f.T[1]) : f.title || "").includes(fmt(f.amount)) ? <span className={U.tag(f.kind === "late" || f.kind === "double" ? "red" : "amber")}><span className="tabular-nums">{fmt(f.amount)}</span></span> : null}</div>
           {f.kind === "late" ? <p className={"mt-2 text-[12.5px] rounded-[12px] p-2.5 bg-[var(--c-bg)] border border-[var(--c-ln)] " + U.muted} dir="auto" data-testid="guardian-message">{f.message}</p> : null}
           {f.kind === "double" && f.txns ? <TwoPayments txns={f.txns} /> : null}
           <div className="flex flex-wrap gap-2 mt-3">

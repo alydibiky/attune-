@@ -43,6 +43,19 @@ function dayLabel(date) {
   try { return new Date(date + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return date; }
 }
 const money = (x) => (x.amount ? (x.cur ? x.cur + " " : "") + fmt(x.amount) : "");
+/* v10.9.20 (Ali's professional review): "Maid 600 · Tomorrow — call the bank · Tomorrow — …" read as if each date belonged to the NEXT item.
+   Now the day comes first and one day's items share it: "Tomorrow: Maid 600, call the bank · Mon 7 Dec: dentist appointment". */
+/** A name kept in its own direction inside a sentence of the other direction (Unicode isolates; invisible). */
+export const iso = (t) => (t ? "\u2068" + t + "\u2069" : t);
+export function comingLine(items) {
+  const g = [];
+  for (const x of items) { const d = dayLabel(x.date), w = x.what + (x.amount ? " " + fmt(x.amount) : ""); const last = g[g.length - 1];
+    if (last && last.d === d) last.w.push(w); else g.push({ d, w: [w] }); }
+  const comma = /^(ar|fa|ur)/.test(dateLocale() || "") ? "، " : /^(zh|ja)/.test(dateLocale() || "") ? "、" : ", ";   // the language's own comma
+  return g.map((y) => y.d + ": " + y.w.join(comma)).join(" · ");
+}
+/** The amount after a title — not when the title already says it ("Netflix: 2,880 EGP a year · EGP 2,880"). */
+export const amountShown = (x, title) => !!x.amount && !String(title || "").replace(/[\s\u00a0\u202f]/g, "").includes(fmt(x.amount).replace(/[\s\u00a0\u202f]/g, ""));
 
 const isoOf = (t) => { const x = new Date(t); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
 /** v9.6 (Ali picked F4 + F1): the week on top — a dot on a day with something due, a red one when money goes out; ‹ › moves a week;
@@ -150,8 +163,10 @@ export function TimelinePage({ navTo, doIt, flash }) {
   const coming = [...feed.week, ...feed.later];
   const answer = (x, a, msg, undo) => { setLog((l) => [...l, { id: x.id + "@" + x.date, q: qText(x), a, msg, undo }]); setV((y) => y + 1); };
   const who = (x) => (x.who || x.what || "").split(" · ")[0];
-  function qText(x) {
-    const act = actionOf(x);
+  function qText(x0) {
+    // v10.9.20 review: a Latin name inside an Arabic question ("هتدفع لـCar wash عن ديسمبر؟") broke the line's order — names are isolated (FSI…PDI)
+    const x = { ...x0, what: iso(x0.what), who: x0.who && iso(x0.who) };
+    const act = actionOf(x0);
     // REPAIR (Ali, 2 Dec): a regular's question is what the plan is about (askMode) — "came?" only for someone who comes
     if (act === "pay" && x.ck === "regular") { const m = modeOf(x), d = new Date(x.date + "T12:00:00");
       if (m === "month" || m === "year") return tr("Pay {w} for {p}?", { w: x.what, p: m === "year" ? x.date.slice(0, 4) : d.toLocaleDateString(dateLocale(), { month: "long" }) });
@@ -211,8 +226,8 @@ export function TimelinePage({ navTo, doIt, flash }) {
             {act === "ask" && l && l.c.person
               ? <PersonAsk x={{ amount: x.amount, title: x.what + (x.late ? " · " + tr("Late") : ""), late: x.late, ask: { id: l.c.id, i: l.i, cur: l.c.currency, person: l.c.person, dir: l.c.dir } }} onDone={(m) => answer(x, m.startsWith(tr("I'll ask again tomorrow")) ? tr("Not yet") : tr("Paid"), m, null)} />
               : <>
-                <p className="m-0 text-[14.5px] font-bold" dir="auto">{qText(x)}{x.amount ? <span className={"ms-1.5 text-[12.5px] tabular-nums " + U.muted} dir="ltr">· {money(x)}</span> : null}</p>
-                {x.late || (!act && x.slip) ? <p className={"m-0 text-[12px] " + (x.late ? "text-[var(--c-neg)] font-bold" : U.muted)} dir="auto">{x.late ? tr("Late") + " · " + dayLabel(x.date) : ""}{!act && x.slip && x.ck !== "regular" ? (x.late ? " — " : "") + (x.D ? tr(x.D[0], x.D[1]) + " — " : "") + tr(x.slip[0], { amount: money(x) || "", who: x.who || "" }) : ""}</p> : null}
+                <p className="m-0 text-[14.5px] font-bold" dir="auto">{qText(x)}{amountShown(x, qText(x)) ? <span className={"ms-1.5 text-[12.5px] tabular-nums " + U.muted} dir="ltr">· {money(x)}</span> : null}</p>
+                {x.late || (!act && x.slip) ? <p className={"m-0 text-[12px] " + (x.late ? "text-[var(--c-neg)] font-bold" : U.muted)} dir="auto">{x.late ? dayLabel(x.date) : ""}{!act && x.slip && x.ck !== "regular" ? (x.late ? " — " : "") + (x.D ? tr(x.D[0], x.D[1]) : tr(x.slip[0], { amount: money(x) || "", who: x.who || "" })) : ""}</p> : null}
                 <div className="flex flex-wrap gap-1.5 mt-2">
                   {act === "pay" && paying === x.id + "@" + x.date ? (() => { const l = lifeOf(x); return l ? <PaidStep c={l.c} i={l.i} onCancel={() => setPaying("")}
                     onDone={(r) => { setPaying(""); answer(x, tr("Paid"), r.recorded ? tr("Recorded in Money: {a} {cur} — {t}", { a: fmt(r.recorded), cur: l.c.currency || "", t: [r.account, r.cat].filter(Boolean).join(" · ") }) : tr("Done"), () => { r.undo(); setV((y) => y + 1); }); }} /> : null; })()
@@ -228,7 +243,7 @@ export function TimelinePage({ navTo, doIt, flash }) {
       </div>
       {coming.length ? <section className={U.card + " p-3"} data-testid="fu-coming">
         <button onClick={() => setAllOpen(!allOpen)} className="w-full min-h-[36px] text-start text-[13px]" aria-expanded={allOpen} data-testid="fu-coming-toggle">
-          <b>{tr("Coming:")}</b> <span dir="auto">{coming.slice(0, 4).map((x) => x.what + (x.amount ? " " + fmt(x.amount) : "") + " · " + dayLabel(x.date)).join(" — ")}</span>
+          <b>{tr("Coming:")}</b> <span dir="auto" data-testid="fu-coming-line">{comingLine(coming.slice(0, 4))}</span>
           <span className={"ms-1 " + U.muted}>{allOpen ? tr("Hide") : tr("See all ({n})", { n: coming.length })}</span></button>
         {allOpen ? <ul className="m-0 mt-2 p-0 list-none" data-testid="fu-coming-all">
           {coming.map((x) => { const I = ICON[x.page] || Bell; return <li key={x.id + "@" + x.date} className="border-t border-[var(--c-ln)]" data-testid="timeline-item" data-kind={x.kind}>

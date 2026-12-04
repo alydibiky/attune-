@@ -1,5 +1,18 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (4 Dec 2026 late night — v10.9.20: Ali "review it as a professional — wordings, logic, effectiveness, UX, design; no mistakes")
+> - Every page captured as a customer (tests/user_view.py, release mode, dev off) at 390 + 1366 px, en + ar, then read line by line.
+> - 18 objective mistakes FIXED in their shared modules, 20 languages, phone + computer; test tests/unit/v10920review.test.mjs (282 checks):
+>   Follow-ups "Coming" grouped by day · no "Late · 1 day late" · no amount twice · Latin names isolated in Arabic lines ·
+>   Guardian amount once + "at stake" only for 2+ · a passed subscription day = "due 3 Dec · 1 day late" · "12-10" → "10 Dec" (life, Home bills) ·
+>   Dates & papers no leading "·" · Money net chip only with income ("This month: …") · Zakāt not named where off · "Yusr" → Attune (20 langs) ·
+>   Home "Spent this month" · Month plan says income is the usual one · Agents no "RUNNING · 0" / 0-check report · Reminders examples per
+>   country/language · Safe-to-spend second line without "·".
+> - 10 CHOICES waiting for Ali's picks (R1–R10, mock-ups, copy bar): https://claude.ai/artifact/VxYoCiU22eTu24BAZMJRQA
+>   (R1 one name for Engine / "AI on this phone", R2 past months on a regular, R3 debt amount twice, R4 Late vs This week, R5 "Renewed"
+>   for papers, R6 Safe to spend vs Month plan, R7 currency order in Arabic, R8 capital first letter, R9 subscriptions total twice, R10 «ماجاش/ماجتش»).
+> - Lesson 32 in LESSONS_PENDING.md.
+
 > ## START HERE (4 Dec 2026 night — the live tester build, Ali: "Why didn't u tell me about expo go?" → "Yeah do option 2")
 > - Expo Go can't run Attune (it is Kotlin + a WebView, not React Native), so the same idea is built in: the **live** flavor
 >   (build.gradle.kts, artifact `attune-apk-live`, same app id as full — installs over it, data kept). Each open / return it asks GitHub

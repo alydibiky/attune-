@@ -3,6 +3,7 @@
    with each part editable, and nothing happens until "Set it" is tapped.     */
 import { PrayerPlanner } from "./prayer-ui.jsx";
 import { askConfirm } from "./confirm.jsx";
+import { ex, exVals } from "./examples.js";   // v10.9.20: examples from the person's country, in their language
 import React, { useState } from "react";
 import { Bell, Trash2, X, Plus, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import * as NAG from "./nag.js";
@@ -212,7 +213,7 @@ export function RemindersPanel({ reminders, setReminders, native, flash, onSched
       {isOpen("plan") ? <PrayerPlanner onSchedule={onSchedule} flash={flash} /> : null}
       {isOpen("how") ? <div className={cardPad} data-testid="rem-how">
         <p className="text-[16px] text-[var(--c-ink)] font-extrabold flex items-center gap-2 m-0"><Bell size={16} className="text-[var(--c-acc)]" />{tr("Reminders & actions")}</p>
-        <p className={"text-[12.5px] mt-1.5 mb-0 " + muted}>{tr("Just say it in Chat: “remind me tomorrow at 9 to call Ahmed”, “صحيني الساعة 6”, “ابعت لمحمود على الواتساب إني هتأخر”. You always confirm first.")}</p>
+        <p className={"text-[12.5px] mt-1.5 mb-0 " + muted}>{tr("Just say it in Chat: “{call}”, “wake me up at 6”, “text {name} on WhatsApp that I'm running late”. You always confirm first.", { call: ex("call"), name: exVals().name })}</p>
         {native && !notify ? (
           <button onClick={() => native.askNotifications && native.askNotifications()} className="mt-3 w-full min-h-[44px] text-start rounded-[12px] border border-[var(--c-warn)]/40 bg-[var(--c-warn)]/10 p-3 text-[12.5px] font-semibold text-[var(--c-warn)] flex items-start gap-2"><AlertTriangle size={14} className="mt-0.5 shrink-0" />
             {tr("Notifications are off for Attune — tap to allow them, or reminders can't appear.")}</button>

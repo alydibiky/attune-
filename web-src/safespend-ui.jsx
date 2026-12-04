@@ -105,7 +105,7 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
           <span className={"text-[12.5px] font-bold " + U.muted}>{tr("Safe to spend today")}</span>
           <b className={"tabular-nums font-black text-[16px] " + good} dir="ltr" data-testid="safe-today">{fmt(s.today)} {s.cur}</b>
-          <span className={"text-[12px] font-semibold " + (s.short > 0 ? "text-[var(--c-warn)]" : U.muted)}>· {line}</span></span>
+          <span className={"basis-full text-[12px] font-semibold " + (s.short > 0 ? "text-[var(--c-warn)]" : U.muted)} data-testid="safe-line">{line}</span></span>
         {open ? <ChevronUp size={15} className={"shrink-0 " + U.muted} /> : <ChevronDown size={15} className={"shrink-0 " + U.muted} />}
       </button>
       {open ? <div className="mt-2.5 pt-2.5 border-t border-[var(--c-ln)]"><Details s={s} setCushion={setCushion} /></div> : null}

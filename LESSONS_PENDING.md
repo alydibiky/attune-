@@ -874,3 +874,27 @@ A fingerprint (hash / بصمة) is a short code computed from a file's bytes: ch
 **Safety.** (1) Only the tester build has it — the Play Store build can't load code from the internet (Google forbids that, and it would be a risk). (2) Files come from a commit's fixed address and each is checked by its fingerprint, so a broken or changed download is thrown away. (3) Paths like `../` are refused, so nothing is written outside its folder. (4) If a new version can't draw its first screen twice, the phone goes back to the screens inside the APK by itself. (5) The offline lock blocks it, and the network log shows it.
 **How it looks.** GitHub `live-preview` → live.txt (list + fingerprints) → only changed files → new folder → page reloads ("Tester: newest screens…").
 **Practice.** Open `app/src/main/assets/www/live.txt`. Pick a line and explain what the two parts are. Then: why does `LivePlan.safePath("../x.js")` return false?
+
+## Lesson 32 — v10.9.20: reviewing the app like a customer (4 Dec 2026)
+**What we built and why.** Like a restaurant critic who orders as a normal guest, we opened every page the way a customer sees it
+(no developer switches), at phone and computer size, in English and Arabic, and read every line. We found 18 mistakes — the same
+amount said three times, dates written like a computer ("12-10"), an old internal name ("Yusr") on the Zakāt card, a dot with
+nothing before it — and fixed each one in the ONE place that decides it (when.js for dates, timeline-ui for the Follow-ups lines).
+**Key code** (`web-src/timeline-ui.jsx`):
+```js
+export const iso = (t) => (t ? "⁨" + t + "⁩" : t);      // keep a name's own direction (عزل الاتجاه)
+export function comingLine(items) {                                 // the day FIRST, then what happens that day
+  const g = [];
+  for (const x of items) { const d = dayLabel(x.date), w = iso(x.what) + (x.amount ? " " + fmt(x.amount) : "");
+    const last = g[g.length - 1];
+    if (last && last.d === d) last.w.push(w); else g.push({ d, w: [w] }); }   // same day → same group
+  return g.map((y) => y.d + ": " + y.w.join(", ")).join(" · ");
+}
+```
+- `iso` wraps a name in two invisible Unicode marks (FSI / PDI) so "Car wash" stays in its place inside an Arabic sentence.
+- the loop groups (تجميع) items by day, so the reader never wonders which date belongs to which item.
+**Safety.** Wording mistakes cost trust in a money app: a line that says "2,000" four times, or "next 3 Dec" on 4 Dec, makes people
+doubt the numbers. Now one module decides each date and each amount, and a test (tests/unit/v10920review.test.mjs, 282 checks) keeps it.
+**How it looks.** Before: "Coming: Maid 600 · Tomorrow — call the bank · Tomorrow — …" → After: "Coming: Tomorrow: Maid 600, call the bank · Mon, Dec 7: dentist appointment".
+**Practice.** In `comingLine`, what would the line say if three items were all "Tomorrow"? Write the expected text, then check it in the app.
+**Terms.** isolate / عزل · group / تجميع · shared module / ملف مشترك · regression test / اختبار يمنع رجوع الغلط.

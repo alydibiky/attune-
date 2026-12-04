@@ -68,7 +68,8 @@ function BalanceHero({ rep, all, account, setAccount, wide, safe }) {
             <span>{fmt(rep.balance)}</span><span className={"ms-1.5 text-[16px] font-bold " + U.muted}>{rep.cur}</span></div>
           {!account && rep.others.length ? <div className={"text-[12.5px] tabular-nums " + U.muted} dir="ltr">{rep.others.map((x) => fmt(x.balance) + " " + x.currency).join(" · ")}</div> : null}
         </div>
-        {safe || (rep.month.in || rep.month.out ? <span className={U.tag(rep.month.net >= 0 ? "green" : "red") + " tabular-nums"} data-testid="money-net">{T("{a} net", { a: amt(rep.month.net, rep.cur, { sign: true }) })}</span> : null)}
+        {/* v10.9.20 review: "−9,405 EGP net" with no income was only the month's spending again, and "net" alone didn't say of what */}
+        {safe || (rep.month.in ? <span className={U.tag(rep.month.net >= 0 ? "green" : "red") + " tabular-nums"} data-testid="money-net">{T("This month: {a}", { a: amt(rep.month.net, rep.cur, { sign: true }) })}</span> : null)}
       </div>
       {all.accounts.length > 1 ? (
         <div className="relative flex flex-wrap gap-1.5 mt-3.5" role="tablist" aria-label={tr("Accounts")} data-testid="money-accounts">
@@ -125,8 +126,8 @@ function ReportCta({ onClick, wide }) {
   return (
     <button onClick={onClick} data-testid="money-open-report"
       className={U.card + " w-full min-h-[48px] px-4 py-3 flex items-center justify-between gap-3 text-start hover:border-[var(--c-acc)] hover:bg-[var(--c-surf-2)]"}>
-      <span className="min-w-0"><span className="block font-extrabold text-[14px]">{wide ? tr("Open Money Report") : tr("See all · Trends, Bills & Zakāt")}</span>
-        {wide ? <span className={"block text-[12px] font-semibold " + U.muted}>{tr("Where the money went, six months of money in and out, Zakāt and the month's full ledger")}</span> : null}</span>
+      <span className="min-w-0"><span className="block font-extrabold text-[14px]">{wide ? tr("Open Money Report") : faithOn("zakat") ? tr("See all · Trends, Bills & Zakāt") : tr("See all · Trends & Bills")}</span>
+        {wide ? <span className={"block text-[12px] font-semibold " + U.muted}>{faithOn("zakat") ? tr("Where the money went, six months of money in and out, Zakāt and the month's full ledger") : tr("Where the money went, six months of money in and out, and the month's full ledger")}</span> : null}</span>
       <span className="shrink-0 inline-flex items-center gap-1 text-[12.5px] font-bold text-[var(--c-acc)]">{tr("Money Report")}<Arrow size={14} /></span>
     </button>);
 }
@@ -179,7 +180,7 @@ export function MoneyCalm({ rep, all, account, setAccount, wide, box, result, cl
             sub={rep.due.length ? T("{n} due ({list})", { n: rep.due.length, list: rep.due.slice(0, 2).map((d) => d.note).join(", ") }) : tr("No bills due this week.")} />
           <Tile label={tr("Zakāt status")} tone="acc" testid="money-kpi-zakat"
             value={!zak ? "—" : zak.noPrice ? tr("Needs a price") : zak.due ? tr("Due") : zak.pct != null ? T("{p}% of niṣāb", { p: zak.pct }) : "—"}
-            sub={!zak ? tr("Open Zakāt in the ledger") : zak.noPrice ? tr("Set today's gold price in Zakāt") : zak.due && zak.amount != null ? T("{a} — as Yusr calculated", { a: amt(zak.amount, all.cur) }) : tr("As Yusr's zakāt engine calculated")} />
+            sub={!zak ? tr("Open Zakāt in the ledger") : zak.noPrice ? tr("Set today's gold price in Zakāt") : zak.due && zak.amount != null ? T("{a} — as Attune worked it out", { a: amt(zak.amount, all.cur) }) : tr("As Attune's zakāt calculator worked it out")} />
         </div>
         {rightNow}
         <ReportCta onClick={openReport} wide />
@@ -298,14 +299,14 @@ function ZakatCard({ zak, cur, openZakat }) {
         <span className="font-extrabold text-[14.5px] flex items-center gap-2"><span aria-hidden="true">🌙</span>{tr("Zakāt & niṣāb")}</span>
         <span className={U.tag("gray")}>{tr("2.5% after a lunar year")}</span>
       </div>
-      {!zak ? <p className={"m-0 text-[12.5px] " + U.muted}>{tr("Open Zakāt to see where you stand — Yusr's engine calculates it.")}</p>
+      {!zak ? <p className={"m-0 text-[12.5px] " + U.muted}>{tr("Open Zakāt to see where you stand — Attune works it out.")}</p>
         : zak.noPrice ? <p className={"m-0 text-[12.5px] " + U.muted}>{tr("Zakāt can't be told yet: there's no gold or silver price. Open Zakāt and set today's price.")}</p>
         : <>
           {zak.base != null && zak.nisab != null ? <p className={"m-0 mb-2 text-[12.5px] " + U.muted}>{T("What counts for zakāt ({b}) against the niṣāb ({n})", { b: amt(zak.base, cur), n: amt(zak.nisab, cur) })}</p> : null}
           {zak.pct != null ? <><div className="h-2 rounded-full bg-[var(--c-surf-2)] border border-[var(--c-ln)] overflow-hidden"><i className="block h-full rounded-full" style={{ width: Math.min(100, zak.pct) + "%", background: zak.due ? "var(--c-warn)" : "var(--c-acc)" }} /></div>
             <div className="flex justify-between mt-1.5 text-[11.5px] font-bold tabular-nums"><span className="text-[var(--c-acc)]" dir="ltr">{amt(zak.base, cur)} ({zak.pct}%)</span><span className={U.muted}>{T("Niṣāb: {a}", { a: amt(zak.nisab, cur) })}</span></div></> : null}
           {zak.due ? <p className="m-0 mt-2 text-[13px] font-extrabold text-[var(--c-warn)]">{zak.amount != null ? T("Zakāt is due: {a}", { a: amt(zak.amount, cur) }) : tr("Zakāt is due")}</p> : null}
-          <p className={"m-0 mt-1.5 text-[11px] " + U.muted}>{tr("Figures from Yusr's zakāt engine, not recalculated.")}</p></>}
+          <p className={"m-0 mt-1.5 text-[11px] " + U.muted}>{tr("Figures from Attune's zakāt calculator, not recalculated.")}</p></>}
     </button>);
 }
 

@@ -6,7 +6,8 @@
 import React, { useMemo, useRef, useState } from "react";
 import { ChevronDown, ExternalLink, FileText as Mail, ClipboardPaste, Bell, Crown, Check, X } from "lucide-react";
 import { tr, dateLocale } from "./i18n.js";
-import { showDay } from "./when.js";   // v10.9.19: "next 3 Dec", never "next 2026-12-03"
+import { showDay, daysLate } from "./when.js";
+import { daysFrom } from "./timeline.js";   // v10.9.19: "next 3 Dec", never "next 2026-12-03"
 import * as O from "./overpay.js";
 import { GmailCard } from "./gmail-ui.jsx";
 import { cancelLink } from "./deadlines.js";
@@ -138,7 +139,7 @@ export function OverpayCheck({ pro, openPlan, flash, remind, unremind }) {
           <div key={l.key} className="border-t border-[var(--c-ln)]" data-testid="overpay-sub" data-from={l.from}>
             <button className="w-full flex items-center gap-3 py-2 min-h-[52px] text-start" onClick={() => setSubOpen(subOpen === l.key ? "" : l.key)} data-testid="sub-row">
               <div className="flex-1 min-w-0"><b className="block text-[14px] font-extrabold truncate" dir="auto">{l.name}</b>
-                <div className={"text-[12.5px] " + U.muted} data-testid="sub-from">{tr(SOURCE_LABEL[l.from])}{l.next ? " · " + tr("next {d}", { d: showDay(l.next) }) : ""}{l.back ? " · " + tr("charged again after you cancelled") : ""}</div></div>
+                <div className={"text-[12.5px] " + U.muted} data-testid="sub-from">{tr(SOURCE_LABEL[l.from])}{l.next ? " · " + (daysFrom(l.next) < 0 ? tr("due {d}", { d: showDay(l.next) }) + " · " + daysLate(daysFrom(l.next)) : tr("next {d}", { d: showDay(l.next) })) : ""}{l.back ? " · " + tr("charged again after you cancelled") : ""}</div></div>
               <span className="tabular-nums font-bold text-[13px] text-end shrink-0">{money(l.amount, l.currency)} <span className={"font-normal " + U.muted}>{tr(CAD[l.cadence] || "a month")}</span></span>
             </button>
             {subOpen === l.key ? <div className="pb-3 space-y-2" data-testid="sub-detail">

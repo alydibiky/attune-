@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attune professional review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;800&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear review from a design studio — the finding first, then what to pick.
+   IDEA: a pharmacy label / test report: what was wrong, what was fixed, what needs Ali's choice.
+   PICTURE: phone mock-ups of the real Attune screens, before → after, in the app's own cream + burgundy.
+   COLOUR and TYPE: white ground, emerald for fixed, pale pink for choices, black text; Schibsted Grotesk; Nunito inside the phones (the app's font).
+   LAYOUT: a summary block, the fixed list, then one option row per choice with its mock-ups; sticky copy bar at the bottom. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#eef5f1);--mut:light-dark(#555,#9db5aa);--em:#00a86b;--pk:light-dark(#ffd6e0,#4a2430);--ln:light-dark(#e4e4e4,#1c3a2c);--card:light-dark(#fafafa,#0a2017)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip;padding-bottom:120px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;font-weight:800;margin:0 0 12px;text-wrap:balance}
+h2{font-size:26px;line-height:1.15;font-weight:800;margin:0 0 10px}
+h3{font-size:18px;margin:0 0 6px}
+p{max-width:70ch}.mut{color:var(--mut)}
+.top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;border:2px solid var(--ink)}
+.top>div{padding:24px}.top .g{background:var(--em);color:#fff}.top .p{background:var(--pk)}
+.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1}
+@media(max-width:700px){.top{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:start;padding:9px 8px;border-bottom:1px solid var(--ln);vertical-align:top}th{font-size:13px;color:var(--mut)}
+td s{color:#b3261e}td b{color:var(--em)}
+.opt{border:2px solid var(--ink);margin:22px 0;padding:18px}
+.opt header{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.code{font-weight:800;background:var(--ink);color:var(--bg);padding:2px 8px;font-size:14px}
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:14px}
+.c{border:1px solid var(--ln);padding:12px;background:var(--card)}
+.c label{display:flex;gap:10px;align-items:center;font-weight:800;cursor:pointer;min-height:44px}
+.c input[type=checkbox]{width:22px;height:22px;accent-color:var(--em)}
+.c textarea{width:100%;font:16px "Schibsted Grotesk",sans-serif;min-height:44px;border:1px solid var(--ln);padding:8px;background:var(--bg);color:var(--ink);margin-top:8px}
+.rec{font-size:12px;font-weight:800;background:var(--em);color:#fff;padding:1px 6px;margin-inline-start:6px}
+/* the phones: the app's own look */
+.ph{font-family:Nunito,sans-serif;background:#f4f2ef;color:#1b1b1b;border-radius:22px;border:6px solid #1b1b1b;padding:12px 10px;margin-top:10px;font-size:13px;line-height:1.35}
+.ph .cd{background:#fff;border:1px solid #e8e4df;border-radius:14px;padding:10px;margin:6px 0}
+.ph .q{background:#faefdd;border-radius:14px;padding:10px;margin:6px 0}
+.ph b{font-weight:800}.ph .m{color:#6d6a66}.ph .r{color:#b3261e;font-weight:700}.ph .t{display:inline-block;background:#f6e3df;color:#7b1e3a;border-radius:999px;padding:1px 8px;font-weight:800;font-size:12px}
+.ph .bt{display:inline-block;border:1px solid #ddd;border-radius:10px;padding:5px 10px;font-weight:800;background:#fff;margin-top:6px}
+.ph .bp{display:inline-block;color:#8a5a00;font-weight:800;padding:5px 10px}
+.ph .ch2{display:inline-block;border:1px solid #ddd;border-radius:10px;padding:4px 7px;margin:2px;text-align:center;font-size:11.5px;background:#fff}
+.ph[dir=rtl]{text-align:right}
+.bar{position:fixed;inset-inline:0;bottom:0;background:var(--ink);color:var(--bg);padding:12px max(5vw,16px);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar code{flex:1 1 260px;font:14px/1.4 "Schibsted Grotesk",sans-serif;white-space:pre-wrap;max-height:80px;overflow:auto}
+.bar button{min-height:44px;padding:0 18px;font:800 15px "Schibsted Grotesk",sans-serif;background:var(--em);color:#fff;border:0;cursor:pointer}
+.bar textarea{display:none;width:100%;min-height:60px;font-size:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+.scroll{overflow-x:auto}
+</style></head><body>
+<div class="band">
+<h1>Attune, reviewed as a customer sees it: 18 mistakes fixed, 10 choices for you</h1>
+<p class="mut">Every page was opened in the customer build (developer mode off) at phone size (390 px) and computer size (1366 px), in English and Egyptian Arabic, with real-looking data: a maid, a car wash, Netflix, Laila owing 2,000, rent and Talabat. Below: what was objectively wrong and is now fixed (with a test, in all 20 languages, phone and computer), then the choices that are a matter of taste. Tick the ones you want, add a note, and copy.</p>
+<div class="top"><div class="g"><div class="big">18</div><b>fixed</b> — wording, logic and layout mistakes, each in the one shared place that decides it. Test: <code>tests/unit/v10920review.test.mjs</code> (282 checks).</div>
+<div class="p"><div class="big">10</div><b>choices</b> — they change how something looks or is named, so you pick.</div></div>
+</div>
+
+<div class="band">
+<h2>Fixed — no choice needed</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Page</th><th>Before</th><th>Now</th></tr></thead><tbody>
+<tr><td>Follow-ups</td><td><s>Coming: Maid 600 · Tomorrow — call the bank · Tomorrow — …</s> (each date read as if it belonged to the next item)</td><td><b>Coming: Tomorrow: Maid 600, call the bank · Mon, Dec 7: dentist appointment · Thu, Dec 10: Netflix 240</b></td></tr>
+<tr><td>Follow-ups</td><td><s>Late · 1 day late — EGP 600 to pay …</s></td><td><b>1 day late — EGP 600 to pay — late fees or a cut service.</b></td></tr>
+<tr><td>Follow-ups</td><td><s>Netflix: 2,880 EGP a year · EGP 2,880</s> + two sentences joined by dashes</td><td><b>Netflix: 2,880 EGP a year</b> — “Paid every month since Sept 2026. Still using it?”</td></tr>
+<tr><td>Follow-ups (Arabic)</td><td><s>هتدفع لـCar wash عن ديسمبر؟</s> — the English name broke the order of the line</td><td><b>Names keep their own direction inside the sentence</b> (invisible Unicode isolates)</td></tr>
+<tr><td>Money Guardian</td><td><s>“2,000 at stake” · badge 2,000 · 2,000 EGP due · …2,000 EGP</s> on one card</td><td><b>The amount once in the line, once in the message</b>; “at stake” only when there are 2 or more catches</td></tr>
+<tr><td>Money Guardian</td><td><s>Gym Membership · next 3 Dec</s> (on 4 Dec)</td><td><b>Gym Membership · due 3 Dec · 1 day late</b></td></tr>
+<tr><td>People &amp; plans</td><td><s>Netflix · 12-10 · 240</s></td><td><b>Netflix · 10 Dec · 240</b></td></tr>
+<tr><td>People &amp; plans</td><td><s>Next: 10 Dec 2026 · 240</s> (this year)</td><td><b>Next: 10 Dec · 240</b> (the year only for another year)</td></tr>
+<tr><td>Home bills card</td><td><s>Rent is due 12-10</s></td><td><b>Rent is due 10 Dec</b></td></tr>
+<tr><td>Dates &amp; papers</td><td><s>Car licence · Dec 10, 2026</s> (a dot with nothing before it)</td><td><b>Car licence · 10 Dec</b></td></tr>
+<tr><td>Money</td><td><s>−9,405 EGP net</s> (no income yet: just the spending again, and “net” of what?)</td><td><b>Shown only when income exists: “This month: +3,200 EGP”</b></td></tr>
+<tr><td>Money</td><td><s>See all · Trends, Bills &amp; Zakāt</s> in countries where Zakāt is off</td><td><b>See all · Trends &amp; Bills</b> there; Zakāt named only where it is on</td></tr>
+<tr><td>Money, Zakāt</td><td><s>“as Yusr calculated”, “Yusr's zakāt engine”</s> — an old internal name, in 20 languages</td><td><b>“as Attune worked it out”, “Attune's zakāt calculator”</b></td></tr>
+<tr><td>Money</td><td><s>Safe to spend today 22 EGP<br>· about 22 a day until Dec 31</s> (a line starting with a dot)</td><td><b>Safe to spend today 22 EGP<br>about 22 a day until Dec 31</b> — the second line on its own</td></tr>
+<tr><td>Home</td><td><s>THIS MONTH 9,405 EGP</s> (9,405 of what?)</td><td><b>SPENT THIS MONTH 9,405 EGP</b></td></tr>
+<tr><td>Month plan</td><td><s>Income 25,000</s> while Money said “Earned 0 · No income logged yet”</td><td><b>+ “Your income isn't in yet this month — counted at its usual 25,000.”</b></td></tr>
+<tr><td>Agents</td><td><s>RUNNING · 0</s> over “No agents yet”, and “Agents report · Checks this week: 0”</td><td><b>Both appear with the first agent</b></td></tr>
+<tr><td>Reminders</td><td><s>“صحيني الساعة 6”, “ابعت لمحمود…”</s> — Arabic examples on the English page</td><td><b>Examples in your language with your country's names</b> (“remind me tomorrow at 9 to call Jake” in the US)</td></tr>
+</tbody></table></div>
+</div>
+
+<div class="band" id="picks">
+<h2>Choices — tick what you want</h2>
+<p class="mut">Each has a recommendation. One option per row is enough; a note is welcome on any of them.</p>
+<div id="opts"></div>
+</div>
+
+<div class="bar"><b>My picks:</b><code id="out">nothing ticked yet</code><button id="copy" type="button">Copy my picks</button><textarea id="fb" aria-label="Your picks, select and copy"></textarea></div>
+
+<script>
+{
+const P=(...h)=>`<div class="ph">${h.join("")}</div>`, PR=(...h)=>`<div class="ph" dir="rtl">${h.join("")}</div>`;
+const OPTS=[
+{id:"R1",t:"One name for the AI page",w:"The Settings row says “AI on this phone”, but 24 messages say “install a model in Engine” and the sheet is titled “Engine”. A customer doesn't know they are the same.",o:[
+ ["A","“AI on this phone” everywhere",true,P('<div class="cd"><b>AI on this phone</b><div class="m">Blaze · ready</div></div><div class="m">To chat with the file, download the AI in <b>Settings › AI on this phone</b>.</div>')],
+ ["B","“Engine” everywhere (Settings row too)",false,P('<div class="cd"><b>Engine</b><div class="m">Blaze · ready</div></div><div class="m">To chat with the file, install a model in <b>Engine</b>.</div>')],
+ ["C","Keep both names",false,P('<div class="cd"><b>AI on this phone</b></div><div class="m">…install a model in <b>Engine</b>.</div>')]]},
+{id:"R2",t:"Past months on a regular (car wash)",w:"The months before you added it show “— 700”, which looks like 5 unpaid months.",o:[
+ ["A","Only from the month you added it",true,P('<div class="cd"><b>Car wash</b><div class="m">700 EGP a month</div><span class="ch2">Dec<br>700?</span><span class="ch2">Jan 27<br>700</span></div>')],
+ ["B","Keep the months, grey “not asked”",false,P('<div class="cd"><b>Car wash</b><br><span class="ch2 m">Aug<br>·</span><span class="ch2 m">Sep<br>·</span><span class="ch2">Dec<br>700?</span><span class="ch2">Jan 27<br>700</span></div>')],
+ ["C","Keep as now",false,P('<div class="cd"><span class="ch2">Aug<br>— 700</span><span class="ch2">Sep<br>— 700</span><span class="ch2">Dec<br>— 700</span></div>')]]},
+{id:"R3",t:"A debt card says the amount twice",w:"“Laila owes you · 2,000 EGP · LEFT TO PAY 2,000”.",o:[
+ ["A","One number until something is paid",true,P('<div class="cd"><b>Laila owes you</b> <span style="float:right"><b>2,000 EGP</b></span><div class="m">since 5 Nov</div></div><div class="cd"><b>Laila owes you</b> <span style="float:right"><b>1,200 left</b></span><div class="m">of 2,000 · 800 paid</div></div>')],
+ ["B","Keep as now",false,P('<div class="cd"><b>Laila owes you</b><span style="float:right" class="m">LEFT TO PAY<br><b>2,000</b></span><div class="m">2,000 EGP</div></div>')]]},
+{id:"R4",t:"“Due this week” holds November's late ones",w:"Late items from November sit under “Due this week”.",o:[
+ ["A","Two parts: Late · This week",true,P('<div class="cd"><b class="r">Late</b><div>You owe Sara <span class="t">1,500</span></div><div>Laila owes you <span class="t">2,000</span></div><b>This week</b><div>Netflix <span class="t">10 Dec · 240</span></div></div>')],
+ ["B","Rename to “Due now”",false,P('<div class="cd"><b>Due now</b><div>You owe Sara <span class="t">Late · 1,500</span></div><div>Netflix <span class="t">10 Dec · 240</span></div></div>')]]},
+{id:"R5",t:"Passport / licence: what the button says",w:"A passport expiry has a “Done” button. You don't “do” a passport — you renew it, and the next date matters.",o:[
+ ["A","“Renewed” → asks the new date",true,P('<div class="cd"><b>Passport</b> <span class="t">in 3 months</span><div class="m">Expires 3 Mar 2027</div><span class="bt">✓ Renewed</span> <span class="bt">Edit</span></div><div class="q">New expiry date? <span class="bt">3 Mar 2034</span></div>')],
+ ["B","Keep “Done”",false,P('<div class="cd"><b>Passport</b><div class="m">3 Mar 2027</div><span class="bt">✓ Done</span></div>')]]},
+{id:"R6",t:"Safe to spend 22 a day vs Month plan “Free to spend 15,595”",w:"Both are right (one is what's in your accounts now, one is the month if your salary comes), but side by side they look like a contradiction.",o:[
+ ["A","Month plan names the difference",true,P('<div class="cd"><b>15,595 left this month</b><div class="m">when your 25,000 comes. Today, before it: safe to spend <b>22 EGP</b> a day.</div></div>')],
+ ["B","Safe to spend counts the expected salary too",false,P('<div class="cd">Safe to spend today <b style="color:#1d7a46">577 EGP</b><div class="m">counting your salary on the 1st</div></div>')],
+ ["C","Keep as now",false,P('<div class="cd">For goals: 0 · Free to spend: 15,595</div>')]]},
+{id:"R7",t:"Amount and currency order in Arabic",w:"Arabic pages show “EGP 600” — Latin letters first, number after.",o:[
+ ["A","٦٠٠ ج.م / 600 ج.م in Arabic",true,PR('<div class="q"><b>جه يوم السبت، 28 نوفمبر؟</b> <span class="m">· 600 ج.م</span></div>')],
+ ["B","600 EGP (number first) in every language",false,PR('<div class="q"><b>جه يوم السبت، 28 نوفمبر؟</b> <span class="m">· 600 EGP</span></div>')],
+ ["C","Keep “EGP 600”",false,PR('<div class="q"><b>جه يوم السبت، 28 نوفمبر؟</b> <span class="m">· EGP 600</span></div>')]]},
+{id:"R8",t:"Notes typed in lowercase",w:"“rent December” next to “Uber” and “Talabat” looks unfinished.",o:[
+ ["A","Capital first letter when shown (not “iPhone”)",true,P('<div class="cd">🏠 <b>Rent December</b><div class="m">Dec 1 · CIB •• 4417 · Rent</div></div>')],
+ ["B","Keep as typed",false,P('<div class="cd">🏠 <b>rent December</b></div>')]]},
+{id:"R9",t:"Guardian: the subscriptions total twice",w:"“YOU PAY A MONTH 840 EGP + $20” and right under it “ALL SUBSCRIPTIONS (3) · 840 EGP + $20 A MONTH”.",o:[
+ ["A","The fold says only “All subscriptions (3)”",true,P('<div class="cd"><div class="m">YOU PAY A MONTH</div><b style="font-size:20px">840 EGP + $20</b><div class="m">All subscriptions (3) ⌄</div></div>')],
+ ["B","Keep as now",false,P('<div class="cd"><b style="font-size:20px">840 EGP + $20</b><div class="m">ALL SUBSCRIPTIONS (3) · 840 EGP + $20 A MONTH</div></div>')]]},
+{id:"R10",t:"Arabic “Didn't come” button",w:"It reads «ماجاش/ماجتش» — a slash for him/her on a button.",o:[
+ ["A","«ماجاش» for a service (maid, car wash) — the name is the service",false,PR('<div class="q"><b>الشغالة جت يوم السبت؟</b><br><span class="bp">جت ✓</span> <span class="bt">ماجتش</span></div>')],
+ ["B","«لأ» — short, no gender",true,PR('<div class="q"><b>Maid جت يوم السبت؟</b><br><span class="bp">أيوه ✓</span> <span class="bt">لأ</span></div>')],
+ ["C","Keep «ماجاش/ماجتش»",false,PR('<div class="q"><span class="bp">جه ✓</span> <span class="bt">ماجاش/ماجتش</span></div>')]]},
+];
+const KEY="attune-review-1204";
+let st={};try{st=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}
+const esc=(s)=>String(s).replace(/[&<>"']/g,(c)=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const box=document.getElementById("opts");
+box.innerHTML=OPTS.map((g)=>`<section class="opt" id="${g.id}"><header><div><span class="code">${g.id}</span> <h3 style="display:inline">${g.t}</h3><p class="mut" style="margin:6px 0 0">${g.w}</p></div></header><div class="ch">${g.o.map(([k,l,rec,mock])=>{const id=g.id+k;return `<div class="c"><label><input type="checkbox" data-id="${id}" ${st[id]&&st[id].on?"checked":""}>${id} — ${l}${rec?'<span class="rec">recommended</span>':""}</label>${mock}<textarea data-n="${id}" placeholder="Your note on this option" aria-label="Your note on ${id}">${esc((st[id]&&st[id].note)||"")}</textarea></div>`}).join("")}</div></section>`).join("");
+const out=document.getElementById("out"),fb=document.getElementById("fb");
+const text=()=>Object.keys(st).filter((k)=>st[k].on).sort().map((k)=>k+(st[k].note?" — "+st[k].note.trim():"")).join("\n");
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}const t=text();out.textContent=t||"nothing ticked yet"};
+box.addEventListener("change",(e)=>{const id=e.target.dataset.id;if(!id)return;st[id]={...(st[id]||{}),on:e.target.checked};save()});
+box.addEventListener("input",(e)=>{const id=e.target.dataset.n;if(!id)return;st[id]={...(st[id]||{}),note:e.target.value};if(e.target.value.trim())st[id].on=true;const cb=box.querySelector(`[data-id="${id}"]`);if(cb&&e.target.value.trim())cb.checked=true;save()});
+document.getElementById("copy").addEventListener("click",async()=>{const t=text();if(!t)return;try{await navigator.clipboard.writeText(t);document.getElementById("copy").textContent="Copied ✓"}catch(e){fb.style.display="block";fb.value=t;fb.select()}setTimeout(()=>document.getElementById("copy").textContent="Copy my picks",2000)});
+save();
+}
+</script>
+</body></html>

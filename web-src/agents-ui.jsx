@@ -740,7 +740,7 @@ export function AgentsPage({ native: N, nativeCall, navTo, flash, onScout, onRes
       {/* (the old Cards / List / Board views stay only for the older browser tests — tests/harness.py sets attune:agents:legacy) */}
       {legacy ? <>
       {/* v9.2 (Ali picked 2A): one card shape for every agent; "Needs you" first, then Working, then Done — List or Board */}
-      <div className="flex items-center gap-2 pt-1"><p className="flex-1 text-[12px] font-extrabold tracking-[0.06em] uppercase text-[var(--c-mut)] m-0" data-testid="agents-running">{T("Running · {n}", { n: r.running })}</p>
+      <div className="flex items-center gap-2 pt-1">{r.running ? <p className="flex-1 text-[12px] font-extrabold tracking-[0.06em] uppercase text-[var(--c-mut)] m-0" data-testid="agents-running">{T("Running · {n}", { n: r.running })}</p> : null}
         {r.running ? <span className="inline-flex rounded-full border border-[var(--c-ln)] bg-[var(--c-surf)] p-0.5" role="group" aria-label={tr("View")} data-testid="agents-view">
           {[["new", "Cards", AppWindow], ["list", "List", ListChecks], ["board", "Board", Kanban]].map(([k, l, Ic]) => <button key={k} onClick={() => setView(k)} aria-pressed={view === k} data-testid={"agents-view-" + k}
             className={"min-h-[36px] px-3 rounded-full text-[12.5px] font-extrabold inline-flex items-center gap-1 " + (view === k ? "bg-[var(--c-soft)] text-[var(--c-acc)]" : "c-sub")}><Ic size={14} />{tr(l)}</button>)}</span> : null}</div>
@@ -763,12 +763,13 @@ export function AgentsPage({ native: N, nativeCall, navTo, flash, onScout, onRes
           {items.map((c) => <div key={c.id} ref={focus === c.id ? (el) => { if (el) { el.scrollIntoView({ block: "start" }); setFocus(""); } } : undefined}>{c.el}</div>)}
         </section>; }) : null}
       </> : <>
-      <p className="m-0 pt-1 text-[12px] font-extrabold tracking-[0.06em] uppercase text-[var(--c-mut)]" data-testid="agents-running">{T("Running · {n}", { n: r.running })}</p>
+      {/* v10.9.20 review: no "RUNNING · 0" heading over "No agents yet", and no report of 0 checks — both come with the first agent */}
+      {r.running ? <p className="m-0 pt-1 text-[12px] font-extrabold tracking-[0.06em] uppercase text-[var(--c-mut)]" data-testid="agents-running">{T("Running · {n}", { n: r.running })}</p> : null}
       {r.running ? <AgentRowsOK cards={cards} open={(c) => { if (c.id === "messages") { setMsgs("list"); return; } if (c.kind === "scout") { try { localStorage.setItem("attune:scout:open", String(c.id).slice(6)); } catch (e) {} navTo && navTo("scout"); return; } if (c.id === "alerts") { navTo && navTo("reminders"); return; } setChat(c.id); }} /> : null}
       </>}
       {!r.running ? <p className={U.card + " p-4 m-0 text-[13.5px] c-sub"} data-testid="agents-empty">{tr("No agents yet. Tap an example above, or write your own — a price to watch, a delivery to track, your usual order, or any app to open.")}</p> : null}
-      <button onClick={() => setRep(true)} className={U.card + " w-full text-start p-4 flex items-center justify-between font-extrabold"} data-testid="agents-open-report">
-        <span>{reportName(tr("See all → Agents report"))} <span className="c-acc" aria-hidden="true">›</span></span><span className="c-sub text-[12.5px] font-bold">{T("Checks this week: {n}", { n: r.checks })}</span></button>
+      {r.running || r.checks ? <button onClick={() => setRep(true)} className={U.card + " w-full text-start p-4 flex items-center justify-between font-extrabold"} data-testid="agents-open-report">
+        <span>{reportName(tr("See all → Agents report"))} <span className="c-acc" aria-hidden="true">›</span></span><span className="c-sub text-[12.5px] font-bold">{T("Checks this week: {n}", { n: r.checks })}</span></button> : null}
     </div>);
 }
 

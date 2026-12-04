@@ -38,6 +38,7 @@ import * as UND from "./understand.js";
 import { BackupPanel, backupNudge } from "./backup-ui.jsx";
 import { looksLikeAction, actionMessages, ACTION_GRAMMAR, ACTION_MAX_TOKENS, buildAction, quickAction, loadReminders, saveReminders, matchReminders, newReminderId, syncToPhone } from "./actions.js";
 import { RemindersPanel, whenText } from "./actions-ui.jsx";
+import { showDay } from "./when.js";   // v10.9.20 review: "10 Dec", never "12-10"
 import { SpeedPanel, benchMessages } from "./speed-ui.jsx";
 import { NewsPage, syncDaily, lessonAhead, LEARN_NOTIFY } from "./daily-ui.jsx";   // v9.1: the Learn page is archived; the news stays
 import { MindPage, keepPicture } from "./mind-ui.jsx";
@@ -6632,14 +6633,14 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
       if (f) return { text: (f.T ? tr(f.T[0], f.T[1]) : f.title) + " — " + (f.D ? tr(f.D[0], f.D[1]) : f.detail || ""), tag: fmtMoneyPlain(f.amount) + " " + allRep.cur, action: tr("Open Money Guardian"), go: "guardian" };
     } catch (e) {}
     const d = allRep.due[0];
-    return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : d.date.slice(5), a: fmtMoneyPlain(d.amount) + " " + d.currency }), tag: d.late ? tr("Late") : tr("This week"), action: tr("Open bills"), ledger: "bills" } : null;
+    return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late ? tr("— it's late") : showDay(d.date), a: fmtMoneyPlain(d.amount) + " " + d.currency }), tag: d.late ? tr("Late") : tr("This week"), action: tr("Open bills"), ledger: "bills" } : null;
   }, [wide, ver]);
 
   const mcats = React.useMemo(() => Object.fromEntries([...moneyCats(ledgerNow, "expense", arUI), ...moneyCats(ledgerNow, "income", arUI)].map((c) => [c.id, c])), [ledgerNow, arUI]);
   if (!bundled) return (
     <div className="bg-slate-900 rounded-[20px] border border-slate-800 p-5 shadow-[0_2px_10px_rgba(0,0,0,0.06)]">
       <p className="text-sm text-slate-300">{tr("Money isn't bundled in this build.")}</p>
-      <p className="text-xs text-slate-500 mt-1">{tr("The Yusr document wasn't embedded. On the phone it loads from local assets.")}</p>
+      <p className="text-xs text-slate-500 mt-1">{tr("The money page wasn't embedded. On the phone it loads from local assets.")}</p>
     </div>
   );
 
@@ -6763,7 +6764,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
                     hunting through the message. */}
                 <div className="text-slate-500">{tr("read from: “")}{parsed.amountSource}”</div>
                 <div className="text-slate-500">
-                  confidence: {parsed.confidence} {tr("· account: you choose, in Yusr")}
+                  confidence: {parsed.confidence} {tr("· account: you choose, in Attune")}
                 </div>
               </div>
             ) : null}
@@ -6786,7 +6787,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
               ) : null}
             </div>
             <p className="text-xs text-slate-500 mb-3">
-              {tr("Answered on this device from the figures Yusr calculated. Ask follow-ups — it keeps the thread. For zakāt it is handed the app's own numbers and forbidden from recomputing them: it explains, it does not rule.")}
+              {tr("Answered on this device from the figures Attune worked out. Ask follow-ups — it keeps the thread. For zakāt it is handed the app's own numbers and forbidden from recomputing them: it explains, it does not rule.")}
             </p>
 
             {chat.length ? (
@@ -6799,7 +6800,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
                       {m.text}
                     </div>
                     {m.zakat ? (
-                      <p className="text-[10px] text-slate-600 mt-1">{tr("figures from Yusr's zakāt engine, not recalculated")}</p>
+                      <p className="text-[10px] text-slate-600 mt-1">{tr("figures from Attune's zakāt calculator, not recalculated")}</p>
                     ) : null}
                   </div>
                 ))}
@@ -6832,7 +6833,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
                 <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-slate-400 mb-1">{tr("What stands out")}</p>
                 <p className="text-sm text-slate-200 whitespace-pre-wrap leading-relaxed">{analysis}</p>
                 <p className="text-[10px] text-slate-600 mt-1.5">
-                  {tr("Every figure here is one Yusr calculated — the model may not produce a new number.")}
+                  {tr("Every figure here is one Attune worked out — the model may not produce a new number.")}
                 </p>
               </div>
             ) : null}
