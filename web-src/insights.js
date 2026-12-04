@@ -139,15 +139,21 @@ export function saveSeen(v, st = typeof localStorage !== "undefined" ? localStor
 /* v10.6 (smoothness: Home took up to 1.5 s to come back on a phone filled like Ali's — "Attune noticed" matched every payment against
    every person each time Home opened): the same stores (same number of things, the same newest one), the same people, the same hour
    → the same answer, remembered. */
-let LAST = { k: "", v: [] };
 const fp = (x) => { const a = Array.isArray(x) ? x : (x && (x.txns || x.items || x.pots)) || []; const z = a[a.length - 1]; return a.length + ":" + (z ? String(z.id || z.ts || z.at || "") + String(z.amount || "") + String(z.done || "") : ""); };
 // (v10.9.9 A3: Attune's own saved chat answers changed the key on EVERY question — the whole look ran again each time, ~0.5 s on a full
 // phone; only what the person saved counts now)
 const AUTO = new Set(["chat", "ask", "instant", "copilot", "web", "research"]);
 const fpOwn = (m) => { if (!Array.isArray(m)) return fp(m); let n = 0, t = 0; for (const r of m) if (r && !AUTO.has(r.kind)) { n++; if ((r.ts || 0) > t) t = r.ts || 0; } return n + ":" + t; };
+// (4 Dec, Ali: "much faster"): Home asks with the notes count, the brain (every Chat answer) without it — with ONE kept answer each threw
+// the other's away, so both were worked out again at every start (~0.3 s at phone speed). A few answers are kept; a caller that does not
+// give the notes count (the brain) takes the one Home worked out for the same stores.
+const KEPT = new Map();
 export function insightsCached(stores = {}, dir = { items: [] }, opts = {}) {
   const now = opts.now || Date.now();
-  const k = [fp(stores.ledger), fp(stores.life), fp(stores.reminders), fp(stores.radar), fp(stores.pots), fpOwn(stores.memory), fp(dir), JSON.stringify(opts.seen || {}).length, opts.notesPending || 0, Math.floor(now / 3600e3)].join("|");
-  if (k === LAST.k) return LAST.v;
-  const v = insights(stores, dir, opts); LAST = { k, v }; return v;
+  const base = [fp(stores.ledger), fp(stores.life), fp(stores.reminders), fp(stores.radar), fp(stores.pots), fpOwn(stores.memory), fp(dir), JSON.stringify(opts.seen || {}).length, Math.floor(now / 3600e3)].join("|");
+  const np = opts.notesPending || 0, hit = KEPT.get(base);
+  if (hit && (opts.notesPending === undefined || hit.has(np))) return opts.notesPending === undefined ? (hit.get(np) || [...hit.values()].pop()) : hit.get(np);
+  const v = insights(stores, dir, opts);
+  if (!KEPT.has(base)) { if (KEPT.size >= 4) KEPT.delete(KEPT.keys().next().value); KEPT.set(base, new Map()); }
+  const m = KEPT.get(base); if (m.size >= 8) m.clear(); m.set(np, v); return v;
 }

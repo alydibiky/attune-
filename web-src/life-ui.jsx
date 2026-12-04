@@ -75,10 +75,13 @@ const longDay = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDate
 const pkey = (c) => String(c.person || "").replace(/[أإآ]/g, "ا").replace(/ة$/, "ه").toLowerCase().trim() + "|" + c.dir;
 function byPerson(items) { const m = new Map(); for (const c of items) { const k = c.person ? pkey(c) : c.id; m.set(k, [...(m.get(k) || []), c]); } return [...m.values()]; }
 // v9.0 (Ali: "open each person's history by pressing on him"): a tap on a person opens everything with them (PersonHistory)
+// (4 Dec, Ali: "much faster in every page"): People & plans draws every plan as a full card (80 plans ≈ 3,000 pieces on the screen); cards
+// below the screen are laid out only when they are scrolled to — the same look, ~half the time to open (measured: 0.47 → 0.25 s at phone speed)
+const OFFSCREEN = { contentVisibility: "auto", containIntrinsicSize: "auto 220px" };
 function PersonCard({ list, onWho }) {
   const c0 = list[0], left = list.reduce((a, c) => a + (progressOf(c).left || 0), 0);
   return (
-    <div className={U.cardPad} data-testid="life-person">
+    <div className={U.cardPad} style={OFFSCREEN} data-testid="life-person">
       <button onClick={() => onWho(c0.person)} className="w-full flex items-start gap-3 text-start" data-testid="life-person-open">
         <span className="w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)] shrink-0"><Users size={17} /></span>
         <div className="flex-1 min-w-0"><b className="block font-extrabold text-[14.5px]" dir="auto">{heading(c0)}</b>
@@ -131,7 +134,7 @@ function Item({ c, onTick, onRemove, onPay, onWho, onPayer }) {
   // a regular (the maid every Saturday): the last few days and the next one — ticked = she came, and it's in Money
   const show = c.kind === "regular" ? pr.schedule.slice(Math.max(0, pr.schedule.length - 6)) : pr.schedule.slice(0, 24);
   return (
-    <div className={U.cardPad} data-testid="life-item" data-open-id={"life:" + c.id}>
+    <div className={U.cardPad} style={OFFSCREEN} data-testid="life-item" data-open-id={"life:" + c.id}>
       <div className="flex items-start gap-3">
         <span className="w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)] shrink-0"><Users size={17} /></span>
         <div className="flex-1 min-w-0">

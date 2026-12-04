@@ -56,21 +56,52 @@ export function keysOf(p) {
 const GENERIC_ROLE = new Set("work friend family client colleague neighbour neighbor relative cousin boss customer supplier شغل الشغل صاحبي صديق قريب جار عميل زميل".split(" "));
 const tokens = (text) => fold(text).trim().split(" ").filter(Boolean).map(canon);
 
-/** The cards a piece of text names: [{ key, at, ids: [card ids] }] — longest name first ("ahmed samir" before "ahmed"). */
-export function mentions(text, dir) {
-  const ws = tokens(text), items = (dir && dir.items) || [], out = [], used = new Set();
+// (4 Dec, Ali: "much faster in every page"): the name index was rebuilt from the whole directory on EVERY call — mentions() runs once per
+// payment / note / chat while Attune starts (~0.5 s at phone speed). It is built once per directory list and kept. The directory is
+// only ever changed by making a new list (touch / addCard / updateCard / removeCard / mergeCards here), so the same list = the same people;
+// its length and first / last card are checked too (a list grown in place). A NEW list with the same people (read again from storage)
+// is recognised by its signature — every card's id, kind, name, aliases, role and contact name.
+const IDX = new WeakMap(), MEMO = new WeakMap(), FIRSTS = new WeakMap(); let LAST = null;
+const sigOf = (items) => { let s = items.length + ""; for (const p of items) s += "\u0001" + (p && p.id) + "\u0002" + (p && p.kind) + "\u0002" + (p && p.name) + "\u0002" + ((p && p.aliases) || []).join("\u0003") + "\u0002" + (p && p.role) + "\u0002" + (p && p.contact && p.contact.name); return s; };
+const edge = (items) => items.length + "\u0001" + (items[0] && items[0].id) + "\u0001" + (items.length && items[items.length - 1] && items[items.length - 1].id);
+function indexOf(items) {
+  const own = IDX.get(items);
+  if (own && own.edge === edge(items)) return own.index;
+  const sig = sigOf(items);
+  if (LAST && LAST.sig === sig) { IDX.set(items, { ...LAST, edge: edge(items) }); return LAST.index; }   // (the same people read again into a new list)
   const index = new Map();
   for (const p of items) for (const k of keysOf(p)) { if (!index.has(k)) index.set(k, new Set()); index.get(k).add(p.id); }
+  FIRSTS.set(index, new Set([...index.keys()].map((k) => k.split(" ")[0])));   // (the first word of every name — a word that starts none is skipped)
+  LAST = { sig, index }; IDX.set(items, { sig, index, edge: edge(items) });
+  return index;
+}
+/** The kept name index for this directory (the same people → the same object): lets a reader keep its own answers per directory. */
+export const peopleIndex = (dir) => indexOf((dir && dir.items) || []);
+/** The cards a piece of text names: [{ key, at, ids: [card ids] }] — longest name first ("ahmed samir" before "ahmed"). */
+export function mentions(text, dir) {
+  const items = (dir && dir.items) || [], index = indexOf(items);
+  // (4 Dec: the same text read again — a payment's note on every start — is answered from what was found for it; a fresh copy each
+  // time, so a reader that changes its answer never changes the kept one)
+  let memo = MEMO.get(index); if (!memo) { memo = new Map(); MEMO.set(index, memo); }
+  const t = String(text == null ? "" : text), had = memo.get(t);
+  if (had) return had.map((m) => ({ key: m.key, at: m.at, ids: [...m.ids] }));
+  const ws = tokens(t), out = [], used = new Set(), firsts = FIRSTS.get(index);
   for (let n = 4; n >= 1; n--) for (let i = 0; i + n <= ws.length; i++) {
-    if ([...Array(n).keys()].some((j) => used.has(i + j))) continue;
+    let taken = false; for (let j = 0; j < n; j++) if (used.has(i + j)) { taken = true; break; }
+    if (taken) continue;
     // «لأحمد» / «لاحمد» / "w ahmed": a one-letter Arabic / Franco prefix stuck to the name
-    const k = ws.slice(i, i + n).join(" "), k2 = n === 1 && /^[لبوف]/.test(ws[i]) ? canon(ws[i].slice(1)) : null;
+    const k2 = n === 1 && /^[لبوف]/.test(ws[i]) ? canon(ws[i].slice(1)) : null;
+    if (!firsts.has(ws[i]) && !k2) continue;   // (no name starts with this word: most words — nothing to build)
+    const k = n === 1 ? ws[i] : ws.slice(i, i + n).join(" ");
     const hit = index.get(k) || (k2 && index.get(k2));
     if (!hit) continue;
     for (let j = 0; j < n; j++) used.add(i + j);
     out.push({ key: index.get(k) ? k : k2, at: i, ids: [...hit] });
   }
-  return out.sort((a, b) => a.at - b.at);
+  out.sort((a, b) => a.at - b.at);
+  if (memo.size >= 20000) memo.clear();
+  memo.set(t, out.map((m) => ({ key: m.key, at: m.at, ids: [...m.ids] })));
+  return out;
 }
 
 const STOP = new Set("the a an and or of to in on at for with from by is was are my me i you he she it we they this that what which who when how much many did do does have has had paid pay gave give owe owes about last time ل في من على عن مع ده دي اللي انا انت هو هي احنا كام ايه مين امتي فين هل دفعت اديت".split(" ").map((w) => fold(w).trim()));

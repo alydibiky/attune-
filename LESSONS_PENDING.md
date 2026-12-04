@@ -473,3 +473,45 @@ even with nothing typed (first call 37 ms → 0.4 ms). Biggest freeze on Money's
 
 **Practice task.** In `toYusr`, what would happen if we forgot `waitRef.current = []` before delivering? Write down what the person would see
 in Money after adding one payment early. (Hint: count how many times the engine is asked to save it if "ready" came twice.)
+
+---
+
+## Lesson 16 — Keep the tool, don't rebuild it every time (caching / الكاش: نحتفظ بالأداة بدل ما نعملها من الأول)
+
+**What we built and why.** Imagine a baker who builds a new oven for every loaf, then throws it away. The bread is the same — it is just
+very slow. Attune did that in four places: (1) every date on a screen («3 Dec 2026») built a new date-writer (a *formatter* / مُنسِّق) and
+threw it away — People & plans built one per row; (2) the people finder (`mentions`) rebuilt its list of names for every payment it read;
+(3) "Attune noticed" read all ~5,000 payments, notes and reminders again after any change; (4) Home parsed the whole Money book up to
+3 times per draw just to ask "is this a brand-new app?". Now each one is built ONCE and kept (cached / محفوظ), and rebuilt only when what it
+depends on really changes. At phone speed: Attune's start froze ~5.1 s in total → ~3.5 s; People & plans opens in ~0.25 s instead of ~1 s.
+
+**The key code** (`web-src/fastfmt.js`, shortened):
+```js
+const cache = new Map();                                   // language + options → the formatter already built
+const fast = function (locales, options) {
+  const key = name + "|" + locales + "|" + JSON.stringify(options);   // what this date-writer is for (المفتاح)
+  let f = cache.get(key);                                  // built before? use it
+  if (!f) { f = new Intl.DateTimeFormat(locales, withDefaults(options)); cache.set(key, f); }   // first time only
+  return f.format(this);                                   // write the date — the same words as before
+};
+Date.prototype.toLocaleDateString = fast;                  // ONE place: all 305 dates in the app get faster
+```
+`withDefaults` adds what the browser itself adds when you ask for "a date" with no parts (day / month / year) — so the words are exactly
+the same. The test compares the old and new on 73,467 dates × languages × options: all identical.
+
+**Security / safety.** A cache is a copy, and a stale copy can lie. The rules kept: (1) the key holds everything the answer depends on (the
+language, every option; for people: every name, alias and role) — a renamed person is read again at once; (2) a formatter remembers the time
+zone, so the cache is emptied whenever Attune comes back to the screen (after travel the dates are right); (3) every answer given out is a
+fresh copy, so a page that changes its copy can't change the kept one; (4) anything unusual goes to the browser's own function, unchanged;
+(5) each cache has a size limit, so memory can't grow forever. Nothing here reads or sends private data anywhere.
+
+**How it looks.**
+```
+ before:  row 1 ─► build formatter ─► write ─► throw away      (×80 rows, again on every open)
+ after:   row 1 ─► build formatter ─► keep ┐
+          row 2 ─────────────────────────► use the kept one ─► write
+          row 80 ────────────────────────► use the kept one ─► write
+```
+
+**Practice task.** `insightsCached` in `web-src/insights.js` keeps up to 4 answers. Write down two things that must be in its key so a NEW
+payment shows up in "Attune noticed" at once (hint: look at `fp(stores.ledger)` — what does it read from the Money book?).

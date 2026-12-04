@@ -85,11 +85,17 @@ const LINE_APP = { fit: "Food", money: "Money", reminders: "Reminder", fleet: "F
 const LINE_COL = { fit: "#B35C0F", money: "var(--c-area-money, #1E7A43)", reminders: "#6B4FB8", fleet: "#2E7D4F", country: "#A0522D", care: "#B83B5E", life: "var(--c-area-fu, #9A5B05)", radar: "#8A5A00", learn: "#0E7C86" };
 const readArr = (k) => { const v = readJSON(k); return Array.isArray(v) ? v : []; };
 // v8.7 (V-D): nothing written anywhere yet — no money, food, reminders, people & plans, dates or agents
+// (4 Dec, Ali: "much faster in every page"): it parsed the whole Money book and five other stores, up to 3 times per Home draw (~0.13 s at
+// phone speed on a full phone). The answer is kept until one of the six stores' text changes (comparing the text is far cheaper than parsing it).
+const FRESH_KEYS = [["ledger.v3", "txns"], ["attune:fit:v1", "days"], ["attune:reminders:v1", "items"], ["attune:life:v1", "items"], ["attune:radar:v1", "items"], ["attune:agents:v1", "agents"]];
+let freshMemo = { raw: null, v: false };
 const freshApp = () => { try {
-  const j = (k) => { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { return null; } };
+  const raw = FRESH_KEYS.map(([k]) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } });
+  if (freshMemo.raw && raw.every((r, i) => r === freshMemo.raw[i])) return freshMemo.v;
+  const j = (s) => { try { return JSON.parse(s || "null"); } catch (e) { return null; } };
   const n = (v, k) => (v ? (Array.isArray(v) ? v.length : Array.isArray(v[k]) ? v[k].length : Object.keys(v[k] || {}).length) : 0);
-  return !n(j("ledger.v3"), "txns") && !n(j("attune:fit:v1"), "days") && !n(j("attune:reminders:v1"), "items") && !n(j("attune:life:v1"), "items")
-    && !n(j("attune:radar:v1"), "items") && !n(j("attune:agents:v1"), "agents");
+  const v = FRESH_KEYS.every(([, k], i) => !n(j(raw[i]), k));
+  freshMemo = { raw, v }; return v;
 } catch (e) { return false; } };
 /** v8.7 P3-7: Money & Follow-ups · Fit & Food · Agents — one live line each, a tap opens the place. */
 function HeroCards({ data, navTo }) {

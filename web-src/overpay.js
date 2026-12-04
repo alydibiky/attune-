@@ -225,7 +225,10 @@ export function overpayCheck({ ledger, notes = [], emails = [], radar, now = Dat
   // charges by service (a merchant that is not a known service counts only when paid 3+ months with steady amounts)
   const by = new Map();
   // v10.9.12 REPAIR P1: dedupe.js decides (a receipt email can come up to 3 days after the bank's SMS; another currency / account / payee is another charge)
-  const same = (x, e) => samePayment({ ...x, type: "charge", party: x.service || x.merchant }, { ...e, type: "charge", party: e.service || e.merchant }, { days: 3, byDay: true });
+  // (4 Dec, Ali: "much faster": each charge was compared in full with every earlier one of the same shop — 250 Talabat orders ≈ 30,000
+  // comparisons, ~0.5 s on Home at phone speed. samePayment never matches two different amounts, so that is checked first, the same way)
+  const amt = (x) => Math.abs(Number(x.amount) || 0);
+  const same = (x, e) => Math.abs(amt(x) - amt(e)) <= 0.01 && samePayment({ ...x, type: "charge", party: x.service || x.merchant }, { ...e, type: "charge", party: e.service || e.merchant }, { days: 3, byDay: true });
   // v10.9.10: charges that name the email account first (two Claude accounts = two subscriptions), then the rest — a bank SMS joins
   // the account whose email is the same charge (the bank AND the email: once)
   const charges = ev.filter((x) => x.type === "charge").sort((a, b) => (b.acct ? 1 : 0) - (a.acct ? 1 : 0));

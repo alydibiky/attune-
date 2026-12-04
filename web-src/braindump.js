@@ -73,9 +73,12 @@ const T = {
 const HEADER = /^(this week|this weekend|next week|to ?do|todo|today's list|الأسبوع ده|الاسبوع ده|هذا الأسبوع|مهام|المهام|esta semana|cette semaine|à faire|diese woche|zu tun|esta semana|questa settimana|на этой неделе|bu hafta|minggu ini|इस हफ़्ते|اس ہفتے|این هفته|এই সপ্তাহে|wiki hii|สัปดาห์นี้|tuần này|本周|这周|今週|이번 주)$/iu;
 const NOSPACE = new Set(["zh", "ja", "th"]);
 const ALL = (k) => Object.values(T[k]).flat();
+// (4 Dec, Ali: "much faster in every page"): these ~60 patterns in 20 languages and the weekday names below were built while Attune
+// STARTED (~0.3 s at phone speed), before anyone typed. Each is built the first time it is read now — the same patterns.
 const RX = {};
-for (const k of Object.keys(T)) { const sp = ALL(k).filter((w) => !/[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f\uac00-\ud7af]/.test(w)), ns = ALL(k).filter((w) => /[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f]/.test(w)), ko = ALL(k).filter((w) => /[\uac00-\ud7af]/.test(w));
-  RX[k] = [sp.length ? W(sp, k === "buy" || k === "call" || k === "pay" ? "(?:[وفل])?" : "") : null, ns.length ? C(ns) : null, ko.length ? C(ko) : null].filter(Boolean); }
+for (const k of Object.keys(T)) Object.defineProperty(RX, k, { configurable: true, enumerable: true, get() { const v = rxOf(k); Object.defineProperty(RX, k, { value: v, enumerable: true }); return v; } });
+function rxOf(k) { const sp = ALL(k).filter((w) => !/[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f\uac00-\ud7af]/.test(w)), ns = ALL(k).filter((w) => /[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f]/.test(w)), ko = ALL(k).filter((w) => /[\uac00-\ud7af]/.test(w));
+  return [sp.length ? W(sp, k === "buy" || k === "call" || k === "pay" ? "(?:[وفل])?" : "") : null, ns.length ? C(ns) : null, ko.length ? C(ko) : null].filter(Boolean); }
 // any action word at all (a piece without one, right after a shopping clause, is one more thing to buy)
 const ACTION = (x) => ["spent", "pay", "buy", "outof", "call", "gift"].some((k) => has(k, x)) || TASKV.test(x) || TASKC.test(x);
 // common task verbs in every language (a piece that has one is its own to-do, never one more thing to buy)
@@ -92,8 +95,9 @@ const strip = (k, s) => RX[k].reduce((x, re) => x.replace(new RegExp(re.source, 
 
 // ---- weekdays: Intl names in every language (long + short), plus Egyptian Arabic forms ------------------------------------------
 const LOCS = ["en", "ar", "es", "fr", "de", "pt", "it", "ru", "tr", "id", "hi", "ur", "fa", "bn", "sw", "th", "vi", "zh", "ja", "ko"];
-const WD = [];   // [regex, weekday]
-(() => {
+let WD_ = null;   // [regex, weekday] — built on first use
+const wdList = () => WD_ || (WD_ = buildWD());
+function buildWD() { const WD = [];
   const seen = new Map();
   for (const l of LOCS) for (const style of ["long", "short"]) { let f; try { f = new Intl.DateTimeFormat(l, { weekday: style }); } catch (e) { continue; }
     for (let i = 0; i < 7; i++) { const n = f.format(new Date(2026, 10, 1 + i)).toLowerCase().replace(/\.$/, ""); if (n.length >= 2 && !seen.has(n)) seen.set(n, i); } }
@@ -106,7 +110,8 @@ const WD = [];   // [regex, weekday]
     const cjk = /[\u3040-\u30ff\u4e00-\u9fff\u0e00-\u0e7f\uac00-\ud7af]/.test(n);
     WD.push([cjk ? C([n]) : W([n], "(?:[بلو]|ي?وم\\s|on\\s)?"), i, n]);
   }
-})();
+  return WD;
+}
 const iso = (t) => { const d = new Date(t); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
 const mid = (t) => { const d = new Date(t); d.setHours(12, 0, 0, 0); return d.getTime(); };
 /** The day said in a clause → "YYYY-MM-DD" (a weekday = the next one, today counts), the text without it. */
@@ -116,7 +121,7 @@ export function dayIn(s, now = Date.now()) {
   if (has("after", t)) { date = iso(mid(now) + 2 * DAY); for (const re of RX.after) take(re); }
   else if (has("tomorrow", t)) { date = iso(mid(now) + DAY); for (const re of RX.tomorrow) take(re); }
   else if (has("today", t)) { date = iso(mid(now)); for (const re of RX.today) take(re); }
-  if (!date) for (const [re, i] of WD) if (re.test(t)) { const d = new Date(mid(now)), add = (i - d.getDay() + 7) % 7; date = iso(d.getTime() + add * DAY); take(re); break; }
+  if (!date) for (const [re, i] of wdList()) if (re.test(t)) { const d = new Date(mid(now)), add = (i - d.getDay() + 7) % 7; date = iso(d.getTime() + add * DAY); take(re); break; }
   if (!date) {   // the Nth of the month: "on the 1st", «يوم 1», "el día 5", "le 3", "am 1.", "dia 1", "tanggal 1", "1 तारीख", "1号", "1日", "1일" …
     const m = /(?<![\p{L}])(?:on the |the |يوم |yom |el día |el |le |am |dia |il |tanggal |tarehe |ngày |วันที่ |ayın )(\d{1,2})(?:st|nd|rd|th|\.|'?[iıuü])?(?!\d|[.,:]\d)/iu.exec(t) || /(?<![\d.,])(\d{1,2})(?:(?:st|nd|rd|th| तारीख| تاریخ| তারিখ|-го|-e| ام)(?![\p{L}\d])|(?:号|日|일)(?!\d))/iu.exec(t);
     if (m && +m[1] >= 1 && +m[1] <= 31) { const d = new Date(mid(now)); if (d.getDate() > +m[1]) d.setMonth(d.getMonth() + 1, 1); d.setDate(Math.min(+m[1], new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); date = iso(d.getTime()); t = t.replace(m[0], " "); }

@@ -6,7 +6,7 @@
    part of the app, the money summed by code; Chat writes the answer from that and shows where each fact came from.
    Pure (stores in); tests: tests/unit/v880links.test.mjs.                                                                   */
 import { dateLocale } from "./i18n.js";
-import { resolve, mentions, fold as efold, labelOf } from "./entities.js";
+import { resolve, mentions, fold as efold, labelOf, peopleIndex } from "./entities.js";
 import { progressOf } from "./life.js";
 
 // Topics: what something is about, in English, Egyptian Arabic and Franco. [key, en, ar, words]
@@ -65,7 +65,21 @@ export function itemsOf(s = {}) {
 }
 
 /** What one item is about: { people: [card ids], topics: [keys], goals: [names] }. */
+// (4 Dec, Ali: "much faster in every page"): "Attune noticed" (insights) and Chat's links tag EVERY payment, note and reminder — ~5,000 on
+// a full phone, all again after any change (~0.4 s at phone speed). An item's tags depend only on its words, its "who", the goals and
+// the people, so they are kept per text for the same people (peopleIndex) — after one new payment only that payment is read.
+const TAGS = new WeakMap();
 export function tagOf(it, dir, goals = []) {
+  const idx = peopleIndex(dir); let memo = TAGS.get(idx); if (!memo) { memo = new Map(); TAGS.set(idx, memo); }
+  const v = (x) => (x == null ? "\u0004" : String(x)), key = v(it.title) + "\u0001" + v(it.text) + "\u0001" + (it.who || "") + "\u0001" + (it.src === "goals" && it.goal ? it.goal : "") + "\u0001" + goals.join("\u0002");
+  const had = memo.get(key);
+  if (had) return { people: [...had.people], topics: [...had.topics], goals: [...had.goals] };
+  const r = tagOf0(it, dir, goals);
+  if (memo.size >= 30000) memo.clear();
+  memo.set(key, { people: [...r.people], topics: [...r.topics], goals: [...r.goals] });
+  return r;
+}
+function tagOf0(it, dir, goals) {
   const hay = [it.title, it.text].join(" "), people = new Set();
   for (const m of mentions(hay + (it.who ? " " + it.who : ""), dir)) if (m.ids.length === 1) people.add(m.ids[0]); else for (const id of m.ids) people.add(id + "?");   // "?" = could be
   const topics = TOPICS.filter((t) => t[3].test(hay)).map((t) => t[0]);

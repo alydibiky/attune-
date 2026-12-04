@@ -1,4 +1,5 @@
 import React from "react";
+import "../fastfmt.js";   // (4 Dec: date / number formatters built once and kept — first, before any page draws)
 import { createRoot } from "react-dom/client";
 import App from "../attune.jsx";
 import { preloadPages } from "../lazy.jsx";

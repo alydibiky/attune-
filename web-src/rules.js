@@ -129,7 +129,10 @@ const RX = {};
 // languages that add endings to a word (Turkish «maaşım», Persian «کارهامو», Bengali «ফান্ডে», Russian «зарплату», Arabic «صامتا»):
 // their words of 4+ letters may be followed by more letters
 const SUFFIXED = new Set(["tr", "fa", "ur", "hi", "bn", "sw", "ko", "ar", "arb", "ru", "id"]);
-for (const [k, by] of Object.entries(W)) {
+// (4 Dec, Ali: "much faster in every page"): these patterns were all built while Attune STARTED (~0.2 s at phone speed); each is built
+// the first time it is read now — the same pattern.
+for (const k of Object.keys(W)) Object.defineProperty(RX, k, { configurable: true, enumerable: true, get() { const v = rxFor(W[k]); Object.defineProperty(RX, k, { value: v, enumerable: true }); return v; } });
+function rxFor(by) {
   const strict = new Set(), loose = new Set(), tight = new Set();
   for (const [L, list] of Object.entries(by)) for (const w0 of list) { const w = fold(w0); if (NOSPACE.test(w)) tight.add(w); else if (SUFFIXED.has(L) && w.length >= 4 && !/^[a-z]+$/.test(w)) loose.add(w); else strict.add(w); }
   const by_len = (set) => [...set].sort((a, b) => b.length - a.length).map(esc).join("|");
@@ -137,7 +140,7 @@ for (const [k, by] of Object.entries(W)) {
   if (strict.size) parts.push("(?<![\\p{L}\\p{M}])(?:و|ف)?(?:" + by_len(strict) + ")(?![\\p{L}\\p{M}])");
   if (loose.size) parts.push("(?<![\\p{L}\\p{M}])(?:و|ف|ب|ل|ال)?(?:" + by_len(loose) + ")");
   if (tight.size) parts.push("(?:" + by_len(tight) + ")");
-  RX[k] = new RegExp(parts.join("|") || "(?!)", "u");
+  return new RegExp(parts.join("|") || "(?!)", "u");
 }
 export const has = (k, t) => RX[k].test(t);
 export const which = (k, t) => { const m = RX[k].exec(t); return m ? m[0] : null; };
