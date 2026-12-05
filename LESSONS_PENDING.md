@@ -898,3 +898,26 @@ doubt the numbers. Now one module decides each date and each amount, and a test 
 **How it looks.** Before: "Coming: Maid 600 · Tomorrow — call the bank · Tomorrow — …" → After: "Coming: Tomorrow: Maid 600, call the bank · Mon, Dec 7: dentist appointment".
 **Practice.** In `comingLine`, what would the line say if three items were all "Tomorrow"? Write the expected text, then check it in the app.
 **Terms.** isolate / عزل · group / تجميع · shared module / ملف مشترك · regression test / اختبار يمنع رجوع الغلط.
+
+## Lesson 33 — v10.9.21: one helper for money text, one name for the AI place (5 Dec 2026)
+**What we built and why.** Like a shop that prints every price tag from the same machine, Attune now writes every "amount + currency"
+through ONE function (`withCur` in curshow.js). That made Ali's pick R7A — Arabic shows "600 ج.م", number first — a change in one
+place instead of fifty. The same idea gave the AI page one name (`aiName()` in showtext.js): "AI on this phone" on a phone,
+"AI on this computer" on a computer — never "Engine" in one message and another name in the next.
+**Key code** (`web-src/curshow.js`):
+```js
+const AR = { EGP: "ج.م", SAR: "ر.س", AED: "د.إ" /* … */ };
+export const curLabel = (c, lang = getLang()) => (arabicUI(lang) && AR[c]) || c;   // the label for this language
+export const withCur = (numText, c, lang = getLang()) => {
+  const l = curLabel(c, lang); if (!l) return String(numText);
+  return arabicUI(lang) && l !== c ? "⁧" + numText + " " + l + "⁩"   // Arabic: kept right-to-left
+                                   : numText + " " + l;                         // others: "600 EGP"
+};
+```
+- `AR` is a lookup table (جدول بحث): code → Arabic short form.
+- `⁧ … ⁩` is an invisible right-to-left "isolate" (عزل): the pair reads correctly even inside a left-to-right number box.
+**Safety.** Money text that changes order between pages makes people misread amounts. One helper = one rule everywhere; the test
+(tests/unit/v10921picks.test.mjs, 689 checks) fails if a page writes "EGP 600" again or if any message says "Engine".
+**How it looks.** Follow-ups in Arabic: «جه يوم السبت؟ · 600 ج.م» with buttons «أيوه ✓» / «لأ».
+**Practice.** Add Iraq's dinar to the `AR` table (code IQD) — it is already there; find which line, and what `withCur("50", "IQD", "ar")` returns.
+**Terms.** helper function / دالة مساعدة · lookup table / جدول بحث · isolate / عزل · placeholder {ai} / خانة بتتملي.

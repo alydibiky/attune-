@@ -10,6 +10,7 @@
    The SAVED counter only counts what the person did and marked (honest: it is the number Pro is sold on).
    Pure logic; store "attune:guardian:v1" = { saved: [{id, kind, amount, at, what}], dismissed: [ids] }.
    Tests: tests/unit/v727guardian.test.mjs.                                                                              */
+import { withCur } from "./curshow.js";   // v10.9.21 R7A: "2,880 ج.م" in Arabic
 import { stillOpen } from "./debts.js";   // REPAIR P3
 import { tr } from "./i18n.js";
 import { showDay, showMonth } from "./when.js";   // v10.9.19: dates the way people write them
@@ -100,14 +101,14 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
       const rise = last - avg;
       add({ currency: curM, id: "creep:" + m + ":" + months[months.length - 1], kind: "creep", amount: rise * 12, title: `${titleCase(m)} went up ${Math.round((rise / avg) * 100)}%`,
         detail: `${money(avg)} → ${money(last)} ${curM} a month: ${money(rise * 12)} more a year`, action: "review",
-        T: ["{m} went up {n}%", { m: titleCase(m), n: Math.round((rise / avg) * 100) }], D: ["{a} → {b} a month: {y} more a year", { a: money(avg), b: `${money(last)} ${curM}`, y: `${money(rise * 12)} ${curM}` }] });
+        T: ["{m} went up {n}%", { m: titleCase(m), n: Math.round((rise / avg) * 100) }], D: ["{a} → {b} a month: {y} more a year", { a: money(avg), b: withCur(money(last), curM), y: withCur(money(rise * 12), curM) }] });
     }
     // subs: paid every month (3 of the last 3 months) to a subscription
     if (SUBS.test(m + " " + list.map((t) => t.note).join(" ")) && months.length >= 3) {
       const lastAmt = per[per.length - 1];
       add({ currency: curM, id: "subs:" + m, kind: "subs", amount: lastAmt * 12, title: `${titleCase(m)}: ${money(lastAmt * 12)} ${curM} a year`,
         detail: `Paid every month since ${months[0]}. Still using it?`, action: "cancel", monthly: lastAmt,
-        T: ["{m}: {a} a year", { m: titleCase(m), a: `${money(lastAmt * 12)} ${curM}` }], D: ["Paid every month since {d}. Still using it?", { d: showMonth(months[0]) }] });
+        T: ["{m}: {a} a year", { m: titleCase(m), a: withCur(money(lastAmt * 12), curM) }], D: ["Paid every month since {d}. Still using it?", { d: showMonth(months[0]) }] });
     }
   }
   // fees: bank fees and commissions this month
@@ -115,7 +116,7 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
   if (fees.length) {
     const tot = fees.reduce((a, t) => a + t.amount, 0);
     add({ id: "fees:" + mo, kind: "fees", amount: tot, title: `${money(tot)} ${cur} in bank fees this month`, detail: `${fees.length} fee${fees.length === 1 ? "" : "s"} — ask your bank, or switch to a free account`, action: "review",
-      T: ["{a} in bank fees this month", { a: `${money(tot)} ${cur}` }], D: ["{n} fees — ask your bank, or switch to a free account", { n: fees.length }] });
+      T: ["{a} in bank fees this month", { a: withCur(money(tot), cur) }], D: ["{n} fees — ask your bank, or switch to a free account", { n: fees.length }] });
   }
   // due: a bill in the next 3 days (Money's bills)
   for (const r of (ledger && ledger.recurring) || []) {
@@ -131,7 +132,7 @@ export function findings({ ledger, life, now = Date.now(), dismissed = [], lang 
     add({ id: "bill:" + b.kind + ":" + b.status + ":" + mo, kind: "bill", amount: b.status === "high" ? b.thisMonth - b.usual : 0,   // (a bill not come yet is not money at stake)
       title: what.split(" — ")[0], detail: what.split(" — ")[1] || "", ar: whatAr, bill: b, action: "review",
       T: b.status === "high" ? ["{b} is {n}% higher than usual", { b: b.label, n: b.pct }] : ["{b} hasn't come this month", { b: b.label }],
-      D: b.status === "high" ? ["{a} vs {u} usually — check the meter reading", { a: money(b.thisMonth), u: `${money(b.usual)} ${cur}` }] : ["It usually comes around day {d} — about {u}", { d: b.usualDay, u: `${money(b.usual)} ${cur}` }] });
+      D: b.status === "high" ? ["{a} vs {u} usually — check the meter reading", { a: money(b.thisMonth), u: withCur(money(b.usual), cur) }] : ["It usually comes around day {d} — about {u}", { d: b.usualDay, u: withCur(money(b.usual), cur) }] });
   }
   const order = { late: 0, double: 1, due: 2, bill: 2.5, creep: 3, fees: 4, subs: 5 };
   return out.sort((a, b) => order[a.kind] - order[b.kind] || b.amount - a.amount);

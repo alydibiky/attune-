@@ -116,7 +116,7 @@ function Item({ x, onDone, onEdit, onDelete, onPatch, unlock }) {
   const tone = x.status === "done" ? "gray" : left <= 2 ? "red" : left <= D.alertDays(x) ? "amber" : "green";
   // R3 (Ali picked, 10 Nov 2026): a document (ID, passport, visa, licence, bank card…) looks like the real card; the rest keep the list card
   const isDoc = x.kind === "expiry";
-  const paper = isDoc || (x.kind === "other" && /passport|licen[cs]e|\bID\b|identity|visa|insurance|registration|residen|permit|جواز|رخص|بطاق|تأشير|تاشير|إقامة|اقامة|تأمين|تامين/i.test(x.title || ""));
+  const paper = isDoc || (!["trial", "renewal", "return", "warranty"].includes(x.kind) && /passport|licen[cs]e|\bID\b|identity|visa|insurance|registration|residen|permit|جواز|رخص|بطاق|تأشير|تاشير|إقامة|اقامة|تأمين|تامين/i.test(x.title || ""));
   const nDetails = (x.fields || []).length;
   return (
     <div className={U.cardPad} data-testid="radar-item" data-doc={isDoc ? "1" : ""}>

@@ -1,5 +1,13 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (5 Dec 2026 — v10.9.21: Ali's review picks R10B R1A R2A R3A R4A R5A R6A R7A R8A R9A — all built)
+> - R1A one name: `aiName()` (showtext.js) = "AI on this phone" / "AI on this computer"; no on-screen line says "Engine" (30 lines rewritten with {ai}, 20 langs, guide too).
+> - R7A `curshow.js` withCur/curLabel: Arabic "600 ج.م" (RTL isolate), others "600 EGP" — Follow-ups, Money, Guardian, Safe to spend, Home, People & plans.
+> - R2A regular boxes from the month added · R3A a debt says its amount once ("1,200 left · of 2,000 · 800 paid") · R4A Late / This week apart ("Due now")
+> - R5A papers: "Renewed" → new expiry date, card kept · R6A Month plan: "Counts your 25,000 income when it comes. Today, before it: safe to spend 22 EGP a day."
+> - R8A capFirst (showtext.js) on Money rows · R9A Guardian fold "All subscriptions (3)" · R10B Arabic «أيوه ✓» / «لأ».
+> - Test tests/unit/v10921picks.test.mjs (689 checks). Lesson 33.
+
 > ## START HERE (4 Dec 2026 late night — v10.9.20: Ali "review it as a professional — wordings, logic, effectiveness, UX, design; no mistakes")
 > - Every page captured as a customer (tests/user_view.py, release mode, dev off) at 390 + 1366 px, en + ar, then read line by line.
 > - 18 objective mistakes FIXED in their shared modules, 20 languages, phone + computer; test tests/unit/v10920review.test.mjs (282 checks):
