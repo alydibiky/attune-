@@ -4,7 +4,9 @@
    Thursday nights, about 450). An amount counts as the same within ±15% of its usual (median) amount. One idea at a time, best first; "No" / "Never" keeps it
    away for good. Pure; tests: tests/suggest (10,000 histories) + tests/unit/v9918suggest.test.mjs.                                */
 const DAY = 864e5, WEEK = 7 * DAY;
-const norm = (s) => String(s || "").toLowerCase().normalize("NFKC").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\p{L}\p{M}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+const norm0 = (s) => String(s || "").toLowerCase().normalize("NFKC").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\p{L}\p{M}\p{N} ]/gu, " ").replace(/\s+/g, " ").trim();
+// (5 Dec, speed: Home's card read every payment's note this way on every start) — the same text, the same answer, kept
+const NORM = new Map(); const norm = (s) => { const k = String(s || ""); let v = NORM.get(k); if (v === undefined) { v = norm0(k); if (NORM.size >= 20000) NORM.clear(); NORM.set(k, v); } return v; };
 const near = (a, usual) => Math.abs(a - usual) <= 0.15 * usual;   // within 15% of the usual amount ("about 450"; a jump of 40% is not the same)
 const day0 = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
 import { serviceOf, sameService } from "./services.js";
@@ -25,17 +27,19 @@ export function findIdeas(txns = [], state = {}, now = Date.now(), known = []) {
   const no = (state && state.no) || {};
   const rows = (txns || []).map((t) => ({ at: t.at || (t.date ? Date.parse(t.date + "T12:00:00") : 0), amount: +t.amount || 0, who: norm(t.payee || t.note || t.what), raw: String(t.payee || t.note || t.what || ""), type: t.type || "expense", time: t.time || null }))
     .filter((r) => r.at > 0 && r.amount > 0 && r.who && r.at <= now && r.at >= now - 400 * DAY).sort((a, b) => a.at - b.at);
+  // (5 Dec, speed): each payment's weekday and day start worked out once (were made again for every weekday tried — 7 dates per payment)
+  for (const r of rows) { const d = new Date(r.at); r.wd = d.getDay(); r.d0 = day0(r.at); }
   const byWho = {}; for (const r of rows) (byWho[r.who] = byWho[r.who] || []).push(r);
   const ideas = [];
   for (const [who, list] of Object.entries(byWho)) {
     if (list.length < 3) continue;
     // weekly: the same weekday, consecutive weeks, ≥ 3 in a row ending recently, amounts within ±10%
     for (let wd = 0; wd < 7; wd++) {
-      const on = list.filter((r) => new Date(r.at).getDay() === wd);
+      const on = list.filter((r) => r.wd === wd);
       let run = [], best = [];
       for (const r of on) {
-        if (run.length && Math.round((day0(r.at) - day0(run[run.length - 1].at)) / WEEK) === 1 && near(r.amount, median(run.map((x) => x.amount)))) run.push(r);   // ±10% of its usual amount
-        else if (run.length && day0(r.at) === day0(run[run.length - 1].at)) continue;
+        if (run.length && Math.round((r.d0 - run[run.length - 1].d0) / WEEK) === 1 && near(r.amount, median(run.map((x) => x.amount)))) run.push(r);   // ±10% of its usual amount
+        else if (run.length && r.d0 === run[run.length - 1].d0) continue;
         else run = [r];
         if (run.length >= best.length) best = [...run];
       }

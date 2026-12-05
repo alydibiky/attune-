@@ -4,6 +4,7 @@
    (real Fajr / Maghrib times — Egyptian General Authority angles), body fat from measurements
    (US Navy), a 7-day plan with one shopping list, a day score and a weekly report.           */
 import { tr } from "./i18n.js";
+import { phoneTimeZone } from "./country.js";   // (5 Dec, speed: the time zone read once a minute, not per call)
 import { MEALS, RECIPES, food, recipeNutrients, mealPlan, dayTotals, today, sumN } from "./fit.js";
 
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -142,7 +143,7 @@ export const CITIES = {
 export const COUNTRY_CITY = { eg: "cairo", sa: "riyadh", ae: "dubai", kw: "kuwait", qa: "doha", tr: "istanbul", bh: "manama", om: "muscat", jo: "amman", lb: "beirut",
   my: "kl", pk: "karachi", id: "jakarta", ma: "casablanca", dz: "algiers", tn: "tunis", ng: "lagos" };
 /** The person's city when they never chose one: the phone's time zone if a city has it, else their country's first city, else Cairo. */
-export function homeCity(cc, tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })()) {
+export function homeCity(cc, tz = phoneTimeZone()) {
   const byCountry = COUNTRY_CITY[String(cc || "").toLowerCase()];
   if (byCountry && CITIES[byCountry].tz === tz) return byCountry;
   const byZone = Object.keys(CITIES).find((k) => CITIES[k].tz === tz);

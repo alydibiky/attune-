@@ -166,7 +166,15 @@ export function upcoming(code, day, n = 3) {
 export const daysBetween = (a, b) => Math.round((at(+b.slice(0, 4), +b.slice(5, 7), +b.slice(8, 10)) - at(+a.slice(0, 4), +a.slice(5, 7), +a.slice(8, 10))) / 864e5);
 
 /** A guess from the phone: its time zone (Africa/Cairo → eg), else its region (ar-EG → eg), else null. */
-export function guessCountry(nav = typeof navigator !== "undefined" ? navigator : {}, tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) { return ""; } })()) {
+// (5 Dec, speed): asking the phone for its time zone builds a whole date formatter (~1 ms at phone speed) and pages asked for it hundreds
+// of times while Attune starts — it is read again at most once a minute (a trip to another time zone is still seen)
+let TZ_KEPT = { at: -1e12, tz: "" };
+export function phoneTimeZone(now = Date.now()) {
+  if (now - TZ_KEPT.at < 60e3 && now >= TZ_KEPT.at) return TZ_KEPT.tz;
+  let tz = ""; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch (e) { tz = ""; }
+  TZ_KEPT = { at: now, tz }; return tz;
+}
+export function guessCountry(nav = typeof navigator !== "undefined" ? navigator : {}, tz = phoneTimeZone()) {
   const TZ = { "Africa/Cairo": "eg", "Asia/Riyadh": "sa", "Asia/Dubai": "ae", "Asia/Kuwait": "kw", "Asia/Qatar": "qa", "Asia/Bahrain": "bh", "Asia/Muscat": "om", "Asia/Amman": "jo", "Asia/Beirut": "lb",
     "Africa/Casablanca": "ma", "Africa/Algiers": "dz", "Africa/Tunis": "tn", "Europe/Istanbul": "tr", "Asia/Karachi": "pk", "Asia/Kolkata": "in", "Asia/Calcutta": "in", "Asia/Jakarta": "id", "Asia/Kuala_Lumpur": "my",
     "Europe/London": "gb", "Europe/Berlin": "de", "Europe/Paris": "fr", "Europe/Madrid": "es", "Europe/Rome": "it", "Europe/Lisbon": "pt", "Europe/Amsterdam": "nl", "America/Sao_Paulo": "br", "America/Mexico_City": "mx",

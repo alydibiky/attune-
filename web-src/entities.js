@@ -37,7 +37,14 @@ const canon = (w) => CANON.get(w) || w;
 export const nameKey = (w) => canon(fold(w).trim());
 /** Common first names (Egypt / Arab world, both scripts) — a word that is one of these is a name even without a capital. */
 // (v10.9.13: «على» "on" is never «علي» Ali — the two only look the same once ى is folded to ي; it was read as a name in «اتصل على 010…»)
-export const isFirstName = (w) => !/^\s*على\s*$/.test(String(w || "")) && CANON.has(fold(w).trim());
+// (5 Dec, Ali: "do the speed work"): asked for every word of every note while "Attune noticed" is worked out at start — the answer for a
+// word never changes, so it is kept (a pure function of the word; the kept list is emptied past 50,000 words)
+const FIRST_OF = new Map();
+export const isFirstName = (w) => {
+  const s = String(w == null ? "" : w), had = FIRST_OF.get(s); if (had !== undefined) return had;
+  const v = !/^\s*على\s*$/.test(s) && CANON.has(fold(s).trim());
+  if (FIRST_OF.size >= 50000) FIRST_OF.clear(); FIRST_OF.set(s, v); return v;
+};
 
 /** Every way a card can be called, folded and with name spellings made one ("Ahmed the plumber" → "ahmed the plumber", "ahmed"). */
 export function keysOf(p) {
@@ -180,7 +187,17 @@ const VERB_EN = /\b(?:paid|pay|to|from|with|gave|give|lent|lend|borrowed from|ow
 const VERB_AR = /(?:^|\s)(?:دفعت\s*ل|دفعتل|ادفع\s*ل|اديت|إديت|ادّيت|اديته|سلفت|استلفت\s*من|خدت\s*من|كلمت|قابلت|زرت|بعتّ?\s*ل|قول\s*ل|فكرني\s*اكلم|الحاج|الأستاذ|الاستاذ|دكتور|د\.|عم|طنط|خالتي|عمتي)\s*([ء-ي]{3,}(?:\s[ء-ي]{3,})?)/g;
 const NOT_NAME = new Set("الف ألف جنيه دولار ريال درهم يورو فلوس كاش البيت الشغل المحل السوبر الصيدليه الدكتور الدكتوره امبارح النهارده بكره الشهر الاسبوع اليوم ساعه مبلغ شويه كمان تاني عشان علشان".split(" ").map((w) => fold(w).trim()));
 /** Names in a text that no card has (and you didn't skip): ["Ahmed", "أسامة"] — from "paid Ahmed", «اديت أسامة», a first name. */
+// (5 Dec, speed): the same note read again on every start is answered from what was found for it — per name index (the same people)
+// and the same skipped names; a fresh copy each time, so a caller that changes its list never changes the kept one
+const NEWMEMO = new WeakMap();
 export function newNames(text, dir) {
+  const index = peopleIndex(dir), sk = ((dir && dir.skip) || []).join("\u0001"), key = sk + "\u0000" + String(text || "");
+  let memo = NEWMEMO.get(index); if (!memo) { memo = new Map(); NEWMEMO.set(index, memo); }
+  const had = memo.get(key); if (had) return [...had];
+  const v = newNames0(text, dir);
+  if (memo.size >= 20000) memo.clear(); memo.set(key, v); return [...v];
+}
+function newNames0(text, dir) {
   const t = String(text || ""), out = new Map(), known = new Set(), skip = new Set((dir && dir.skip) || []);
   for (const m of mentions(t, dir)) known.add(m.key.split(" ")[0]);
   const add = (raw) => {

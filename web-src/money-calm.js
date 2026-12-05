@@ -10,7 +10,20 @@ const iso = (t) => { const x = new Date(t); return `${x.getFullYear()}-${String(
 const DAY = 86400000;
 
 /** The overview of a ledger at `now` → { cur, balance, others, monthIn, monthOut, budget, weeks, latest, due, owed, owe }. */
+// (5 Dec, speed): Home asked for it two or three times in one draw (its numbers, the Today list, the Money line) — each time over every
+// payment. The answer depends only on the ledger's lists, its currency and the day, so it is kept for the same lists read again
+// (readJSON hands back the same arrays until the ledger really changes) and the same day; each caller gets its own copy of the lists.
+const OVK = typeof WeakMap === "function" ? new WeakMap() : null;
 export function moneyOverview(L, now = Date.now()) {
+  const txs = L && L.txns;
+  if (!OVK || !Array.isArray(txs)) return moneyOverview0(L, now);
+  const cur = homeCurrency(L), today = iso(now), had = OVK.get(txs);
+  const same = had && had.cur === cur && had.today === today && had.acc === L.accounts && had.rec === L.recurring && had.debts === L.debts && had.budgets === L.budgets && had.n === txs.length;
+  const v = same ? had.v : moneyOverview0(L, now);
+  if (!same) OVK.set(txs, { cur, today, acc: L.accounts, rec: L.recurring, debts: L.debts, budgets: L.budgets, n: txs.length, v });
+  return { ...v, others: [...v.others], weeks: [...v.weeks], latest: [...v.latest], due: [...v.due], owed: [...v.owed], owe: [...v.owe] };
+}
+function moneyOverview0(L, now = Date.now()) {
   const cur = homeCurrency(L);
   const accounts = (L && L.accounts) || [], txns = (L && L.txns) || [];
   const curOf = (accId) => { const a = accounts.find((x) => x.id === accId); return (a && a.currency) || cur; };

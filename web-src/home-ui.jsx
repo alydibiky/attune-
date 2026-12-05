@@ -540,7 +540,8 @@ export function PhoneHome({ navTo, onAsk, openAll, name, guardian, doIt, tools =
         <SalaryHomeCard />
         <MonthCard />
         <ProNotes trial={trial} only="typed" />
-        <SuggestCard flash={null} />
+        {/* (5 Dec, speed): read every payment for a habit — comes a moment after the first screen, like the other heavy cards */}
+        {painted ? <SuggestCard flash={null} /> : null}
         {minimal ? <OnThisDayCard records={cmd && cmd.api && cmd.api.records ? cmd.api.records() : []} open={(x) => (x.src === "money" ? navTo("money") : cmd && cmd.openRecord ? cmd.openRecord({ id: x.id }) : navTo("memory"))} /> : null}
       </div> : null}
       {/* v9.9.22 P3 / P1: today's birthday with a ready wish (from 9:00), else one "say hi" a day */}

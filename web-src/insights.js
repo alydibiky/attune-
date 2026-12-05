@@ -69,11 +69,15 @@ export function insights(stores = {}, dir = { items: [] }, { now = Date.now(), s
       en: tr("{who} has owed you {amt} for {span}. A gentle reminder?", { who, amt: (n0(left) + " " + cur).trim(), span: age >= 60 ? tr("{n} months", { n: Math.round(age / 30) }) : tr("{n} weeks", { n: Math.round(age / 7) }) }), ar: `${who} عليه ${n0(left)} ${cur} من ${age >= 60 ? Math.round(age / 30) + " شهور" : Math.round(age / 7) + " أسابيع"}. نفكّره بلطف؟` });
   }
   // ---- surge: a topic far above its usual this month (vs the 3 months before)
-  const ym = (ts) => new Date(ts).toISOString().slice(0, 7), thisM = ym(now);
+  // (5 Dec, speed): a UTC day is all in one month — worked out once per day, not once per payment (the same "2026-12" text)
+  const YM = new Map(), ym = (ts) => { const d = Math.floor(ts / DAY); let m = YM.get(d); if (m === undefined) { m = new Date(ts).toISOString().slice(0, 7); YM.set(d, m); } return m; }, thisM = ym(now);
   const prevMs = [1, 2, 3].map((k) => { const d = new Date(now); d.setDate(1); d.setMonth(d.getMonth() - k); return ym(d.getTime()); });
   const dayOfMonth = new Date(now).getDate();
+  // (5 Dec, speed): each payment's month worked out once — the old code made it again for every topic and month (~25 × 4 × every payment).
+  // The sums are added in the same order as before, so the numbers are the same to the last digit.
+  const months = new Set([thisM, ...prevMs]), payM = pays.map((x) => { const m = ym(x.it.ts); return months.has(m) ? m : null; });
   for (const [key] of TOPICS) {
-    const of = (m) => pays.filter((x) => x.t.topics.includes(key) && ym(x.it.ts) === m).reduce((a, x) => a + x.it.amount, 0);
+    const of = (m) => { let a = 0; for (let i = 0; i < pays.length; i++) if (payM[i] === m && pays[i].t.topics.includes(key)) a = a + pays[i].it.amount; return a; };
     const nowSum = of(thisM), usual = prevMs.map(of), avg = usual.reduce((a, b) => a + b, 0) / 3;
     if (usual.filter((v) => v > 0).length < 2 || avg <= 0) continue;
     const ratio = nowSum / avg;
@@ -99,7 +103,7 @@ export function insights(stores = {}, dir = { items: [] }, { now = Date.now(), s
     push({ k: "twice", id: "twice:" + a.id + ":" + b.id, score: 88, open: "money", en: tr("{amt} to {name} twice on {day} — charged twice, or two real payments?", { amt: (n0(a.amount) + " " + cur).trim(), name: ka.name, day: fmtDay(a.ts) }), ar: `${n0(a.amount)} ${cur} لـ${ka.name} مرتين يوم ${fmtDay(a.ts, true)} — اتخصموا مرتين ولا دول دفعتين فعلاً؟` });
   }
   // ---- big: this month's one big expense against your usual size
-  { const month = pays.filter((x) => ym(x.it.ts) === thisM), all = pays.filter((x) => now - x.it.ts < 120 * DAY).map((x) => x.it.amount);
+  { const month = pays.filter((x, i) => payM[i] === thisM), all = pays.filter((x) => now - x.it.ts < 120 * DAY).map((x) => x.it.amount);
     const typical = median(all), top = month.sort((a, b) => b.it.amount - a.it.amount)[0];
     if (top && all.length >= 10 && typical > 0 && top.it.amount >= typical * 8 && top.it.amount >= 1000 && now - top.it.ts < 7 * DAY)
       push({ k: "big", id: "big:" + top.it.id, score: 50, open: "money", en: tr("A big one: {amt} for {title} — your usual payment is about {typ}. Planned?", { amt: (n0(top.it.amount) + " " + cur).trim(), title: top.it.title, typ: n0(typical) }), ar: `مبلغ كبير: ${n0(top.it.amount)} ${cur} لـ${top.it.title} — المعتاد حوالي ${n0(typical)}. كان مخطط له؟` }); }
@@ -142,6 +146,7 @@ export function saveSeen(v, st = typeof localStorage !== "undefined" ? localStor
 /* v10.6 (smoothness: Home took up to 1.5 s to come back on a phone filled like Ali's — "Attune noticed" matched every payment against
    every person each time Home opened): the same stores (same number of things, the same newest one), the same people, the same hour
    → the same answer, remembered. */
+const fpAgents = (x) => { const a = (x && x.agents) || []; return a.length + ":" + a.map((g) => String(g && g.id) + ((g && g.best3 && g.best3[0] && g.best3[0].price) || "")).join(","); };
 const fp = (x) => { const a = Array.isArray(x) ? x : (x && (x.txns || x.items || x.pots)) || []; const z = a[a.length - 1]; return a.length + ":" + (z ? String(z.id || z.ts || z.at || "") + String(z.amount || "") + String(z.done || "") : ""); };
 // (v10.9.9 A3: Attune's own saved chat answers changed the key on EVERY question — the whole look ran again each time, ~0.5 s on a full
 // phone; only what the person saved counts now)
@@ -153,7 +158,9 @@ const fpOwn = (m) => { if (!Array.isArray(m)) return fp(m); let n = 0, t = 0; fo
 const KEPT = new Map();
 export function insightsCached(stores = {}, dir = { items: [] }, opts = {}) {
   const now = opts.now || Date.now();
-  const base = [fp(stores.ledger), fp(stores.life), fp(stores.reminders), fp(stores.radar), fp(stores.pots), fpOwn(stores.memory), fp(dir), JSON.stringify(opts.seen || {}).length, Math.floor(now / 3600e3)].join("|");
+  // (5 Dec, speed): only what the findings read is in the key — reminders and dates are never used by them, and People & plans saving its
+  // reminders as Attune starts made it all run twice (~0.2 s at phone speed); the agents' finds ARE used (goalFind) and were missing
+  const base = [fp(stores.ledger), fp(stores.life), fp(stores.pots), fpAgents(stores.agents), fpOwn(stores.memory), fp(dir), JSON.stringify(opts.seen || {}).length, Math.floor(now / 3600e3)].join("|");
   const np = opts.notesPending || 0, hit = KEPT.get(base);
   if (hit && (opts.notesPending === undefined || hit.has(np))) return opts.notesPending === undefined ? (hit.get(np) || [...hit.values()].pop()) : hit.get(np);
   const v = insights(stores, dir, opts);
