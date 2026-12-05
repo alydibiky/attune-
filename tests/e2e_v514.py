@@ -5,7 +5,7 @@ Artifacts and Themes.
 """
 import os, base64
 from playwright.sync_api import sync_playwright
-from harness import Env, new_page, check, real_errors, finish, HERE
+from harness import Env, new_page, check, real_errors, finish, HERE, set_web
 
 env = Env(); errors = []
 
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     q_body = [b for b in bodies(page) if (b.get("max_tokens") or 0) > 1][0]
     sys_prompt = "\n".join(str(m.get("content")) for m in q_body["messages"])
     check("Never stop at a generic label" in sys_prompt, "a photo question asks for type, likely make/model and facts — not just 'a mobile crane'")
-    page.locator("button:has-text('Web')").first.click()
+    set_web(page, "Always")
     # v6.35: the search finds pages about THIS crane (a model number must be on the page — research.js onTopic)
     page.evaluate("""() => { window.__mock.searchHits = [
       { title: "Demag AC 100 all-terrain crane", url: "https://example.com/demag-ac-100", source: "web", text: "The Demag AC 100 is a 100 tonne all-terrain crane with 5 axles and a 50 m boom." },
@@ -78,7 +78,7 @@ with sync_playwright() as p:
     check("Rewrite the new message" in rewrite and "what is this crane" in rewrite, "…the rewrite sees the conversation")
     check("image_url" in rewrite, "…and the photo the follow-up is about")
     check("Demag AC 100" in str(b[-1]["messages"][-1]["content"]), "…and the grounded answer is asked the full question")
-    page.locator("button:has-text('Web')").first.click()   # web off
+    set_web(page, "Never")   # web off
 
     # ---- 2. the composer never covers the last answer's buttons ----
     page.wait_for_timeout(400)

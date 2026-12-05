@@ -1,5 +1,14 @@
 # Attune — start here (handoff for the next chat, 7 Nov 2026 — v9.8)
 
+> ## START HERE (5 Dec 2026 — v10.9.22: Ali "do the speed work now")
+> - Heavy-phone start profiled (CPU ×6, 3,000 payments, 1,500 notes, 500 reminders) and cut in the shared modules, same answers:
+>   entities.newNames / isFirstName kept per text · insights: month per payment once, cache key = what it reads (agents in, reminders out) ·
+>   suggest.findIdeas weekday once · money-calm.moneyOverview kept per ledger + day · country.phoneTimeZone once a minute · SuggestCard after first paint.
+> - Measured (old → new, 3 runs each): phone 390 frozen 3.24–3.36 → 2.52–3.05 s; computer 1366 1.04–1.19 → 1.01–1.15 s (no change, already fast).
+> - Test tests/unit/v10922speed.test.mjs; full suite run. 4 browser tests had drifted from Ali's own picks (W13A web button = 3 states → new
+>   harness.set_web; R1A "AI on this phone"; names shown "Talabat") — tests updated, the app was right.
+> - OPEN (speed): the main file + React's first draw (attune.jsx split, after Ali's phone test); Mind's first open. Lesson 34.
+
 > ## START HERE (5 Dec 2026 — v10.9.21: Ali's review picks R10B R1A R2A R3A R4A R5A R6A R7A R8A R9A — all built)
 > - R1A one name: `aiName()` (showtext.js) = "AI on this phone" / "AI on this computer"; no on-screen line says "Engine" (30 lines rewritten with {ai}, 20 langs, guide too).
 > - R7A `curshow.js` withCur/curLabel: Arabic "600 ج.م" (RTL isolate), others "600 EGP" — Follow-ups, Money, Guardian, Safe to spend, Home, People & plans.

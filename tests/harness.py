@@ -185,6 +185,15 @@ def finish():
     sys.exit(0 if not fails else 1)
 
 
+def set_web(page, state):
+    """v10.9.19 W13A: the web button cycles Auto → Always → Never → Auto; tap it until it says `state`."""
+    b = page.locator("[data-testid=web-toggle]").first
+    for _ in range(3):
+        if state in b.inner_text(): return
+        b.click(); page.wait_for_timeout(80)
+    assert state in b.inner_text(), "the web button never said " + state
+
+
 def to_tables(page, timeout=8000):
     """v6.18: a Business system opens on its Home (the new shell); the tables' tools are in its Tables tab."""
     page.wait_for_selector("[data-testid=biz-system], [data-testid=erp-systemview]", timeout=timeout)

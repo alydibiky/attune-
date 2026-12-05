@@ -168,7 +168,7 @@ with sync_playwright() as pw:
 
     # 2. engine: speed-first recommendation
     page.locator("header button:has-text('AI not downloaded')").click()
-    page.wait_for_selector("text=Engine on this phone", timeout=5000)
+    page.wait_for_selector("text=AI on this phone", timeout=5000)   # (v10.9.21 R1A: one name for the AI place)
     rec = page.locator("text=Recommended for this device").locator("xpath=..")
     rec_name = rec.locator("p.text-base").inner_text()
     # v5.7: in the Android app the fast engine (LiteRT-LM, GPU) comes first.

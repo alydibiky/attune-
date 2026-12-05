@@ -921,3 +921,33 @@ export const withCur = (numText, c, lang = getLang()) => {
 **How it looks.** Follow-ups in Arabic: «جه يوم السبت؟ · 600 ج.م» with buttons «أيوه ✓» / «لأ».
 **Practice.** Add Iraq's dinar to the `AR` table (code IQD) — it is already there; find which line, and what `withCur("50", "IQD", "ar")` returns.
 **Terms.** helper function / دالة مساعدة · lookup table / جدول بحث · isolate / عزل · placeholder {ai} / خانة بتتملي.
+
+## Lesson 34 — v10.9.22: remembering answers so the phone starts faster (5 Dec 2026)
+**What we built and why.** Imagine a waiter asked "what's in the soup?" fifty times in one evening: the first time they go to the
+kitchen, then they remember. When Attune opens on a full phone it asked the same questions hundreds of times — "is this word a
+person's name?", "which month is this payment in?", "what time zone is the phone in?" — and worked each answer out again. Now each
+answer is worked out once and kept (memoize / نحفظ الإجابة), in the ONE shared module that decides it (entities.js, insights.js,
+suggest.js, money-calm.js, country.js). On a heavy phone (CPU ×6) the start freeze went from about 3.3 s to about 2.8 s; the answers are the same.
+**Key code** (`web-src/entities.js`):
+```js
+const NEWMEMO = new WeakMap();                                // one notebook per list of people
+export function newNames(text, dir) {
+  const index = peopleIndex(dir);                             // the same object until the people change
+  const key = skipList(dir) + "\u0000" + String(text || "");  // the key = everything the answer depends on
+  let memo = NEWMEMO.get(index); if (!memo) NEWMEMO.set(index, (memo = new Map()));
+  const had = memo.get(key); if (had) return [...had];        // a COPY: a caller can't spoil the kept answer
+  const v = newNames0(text, dir);                             // the old function, unchanged
+  if (memo.size >= 20000) memo.clear(); memo.set(key, v); return [...v];
+}
+```
+- `WeakMap` (خريطة ضعيفة): when the old list of people is thrown away, its notebook goes with it — no memory left behind.
+- the cache key (مفتاح الحفظ) holds every input the answer reads: add a person or skip a name → a new key → a fresh answer.
+- `[...had]` returns a copy (نسخة), so a page that changes the list can't change the next answer.
+- `memo.clear()` at 20,000: a ceiling so the notebook can't grow forever.
+**Safety.** A remembered answer is dangerous if it goes stale: a new contact still shown as "a new name", or a new bill missed on Money.
+Every cache here is keyed on exactly what the answer reads (and the day, for Money), and tests/unit/v10922speed.test.mjs compares the kept
+answer with a fresh one on hundreds of random households (3,000 texts, 150 + 300 + 100 households) — plus "a new card is seen at once",
+"a new bill is seen at once", "another day is worked out again", "your payments are never changed".
+**How it looks.** Nothing changes on screen — that is the point. Before → after on a heavy phone: Home appears with ~0.5 s less frozen time.
+**Practice.** In `moneyOverview` the key includes today's date. What would go wrong if it didn't? (Hint: a bill due "tomorrow" at 11 pm.)
+**Terms.** memoize / نحفظ الإجابة · cache key / مفتاح الحفظ · stale / قديمة ومش محدثة · copy / نسخة · WeakMap / خريطة ضعيفة · profile / قياس الوقت.

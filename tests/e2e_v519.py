@@ -6,7 +6,7 @@ only from its own Stop button.
 """
 import json
 from playwright.sync_api import sync_playwright
-from harness import Env, new_page, check, real_errors, finish, HERE, to_tables, leave_apps
+from harness import Env, new_page, check, real_errors, finish, HERE, to_tables, leave_apps, set_web
 
 env = Env(); errors = []
 
@@ -43,7 +43,7 @@ with sync_playwright() as p:
 
     # ---- 1. web: the spec table deep in the page reaches the model ----
     page.evaluate(SEARCH)
-    page.locator("button:has-text('Web')").first.click()
+    set_web(page, "Always")
     # v5.30 FAST research (the default): searches at the same time, code picks the passages,
     # ONE model pass — like Gemini
     page.evaluate("() => { const M = window.__mock; M.fakeQueue = ['**Two trims** [1]: Pro 598 hp, Ultra 845 hp.']; M.bodies = []; M.searchLog = []; }")
@@ -84,7 +84,7 @@ with sync_playwright() as p:
     prompt = json.dumps(prompt) if not isinstance(prompt, str) else prompt
     check("845 hp" in prompt and "CNY 369,900" in prompt, "…the passages code kept reach the one writing pass")
     check("complete, expert research report" in prompt and "Where sources differ" in prompt, "the deep report: direct answer, sections, disagreements, gaps")
-    page.locator("button:has-text('Web')").first.click()
+    set_web(page, "Never")
 
     # v5.31 — Web off, a question about prices: the answer offers a web search, one tap does it
     page.evaluate("() => { const M = window.__mock; M.fakeQueue = ['About 300,000 CNY.', '**CNY 309,900** [1]', '**CNY 309,900** [1]', '**CNY 309,900** [1]']; M.bodies = []; M.searchLog = []; }")
@@ -95,7 +95,7 @@ with sync_playwright() as p:
     chip.click()
     page.wait_for_function("() => document.querySelectorAll(\"button[title='Regenerate']\").length >= 4", timeout=60000)
     check(len(page.evaluate("window.__mock.searchLog")) >= 1 and page.locator("[data-testid=cite]").count() >= 1, "…one tap searches the web for that question (Web stays off afterwards)")
-    check(page.locator("button:has-text('Web')").first.get_attribute("class").find("border-teal-600") < 0, "…and the Web switch itself stays off")
+    check("Never" in page.locator("[data-testid=web-toggle]").first.inner_text(), "…and the Web switch itself stays off (Never)")
 
     # (v9.1: this section used Business — archived with it in archive/business/tests/mixed/e2e_v519.py)
     # ---- 3. a broken screen stays in its screen ----

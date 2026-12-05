@@ -22,7 +22,7 @@ def open_row(page, note, amount):
     rows = page.locator("[data-testid=money-list-row]")
     for i in range(rows.count()):
         tx = rows.nth(i).inner_text()
-        if note in tx and "Online" not in tx and amount in tx: rows.nth(i).click(); break
+        if note.lower() in tx.lower() and "Online" not in tx and amount in tx: rows.nth(i).click(); break   # (v10.9.19: names shown the people's way — "Talabat", not "talabat")
     page.wait_for_selector("[data-testid=money-tx-sheet]")
 with sync_playwright() as p:
     br = p.chromium.launch()
