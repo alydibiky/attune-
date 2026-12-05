@@ -28,7 +28,7 @@ with sync_playwright() as p:
     page.evaluate("(() => { localStorage.setItem('attune:dayset:v1', JSON.stringify({ simple: true })); window.dispatchEvent(new CustomEvent('attune-dayset')); })()")
     page.wait_for_selector("[data-testid=simple-home]", timeout=5000)
     tiles = page.evaluate("[...document.querySelectorAll('[data-testid=simple-home] button[data-testid^=simple-]')].map(b => b.dataset.testid)")
-    check(tiles[:1] == ["simple-menu"] and "simple-talk" in tiles and "simple-lists" in tiles and "simple-prayer" not in tiles, "Simple mode: five big buttons, Talk to Attune first; no prayer button while prayer times are off: %s" % tiles)
+    check(tiles[:1] == ["simple-menu"] and "simple-talk" in tiles and ("simple-lists" in tiles) != ("simple-prayer" in tiles), "Simple mode: five big buttons, Talk to Attune first; prayer OR lists (v10.9.19 C1A: prayer follows the country): %s" % tiles)
     page.click("[data-testid=simple-money]"); page.wait_for_timeout(800)
     check(page.locator("[data-testid=money-bar]").count() == 1, "…a big button opens its page (Money)")
     page.evaluate("window.dispatchEvent(new CustomEvent('attune-open',{detail:{mode:'home'}}))"); page.wait_for_selector("[data-testid=simple-home]")

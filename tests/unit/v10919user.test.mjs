@@ -47,7 +47,7 @@ for (const f of fs.readdirSync(new URL("../../web-src/", import.meta.url)).filte
 // 6. Ali's wording picks W1A–W14A (4 Dec 2026) — each one in the screen's source, and every new line in all 20 languages
 const src = (f) => fs.readFileSync(new URL("../../web-src/" + f, import.meta.url), "utf8");
 const picks = [
-  ["W1A", app.includes('tr("AI on this phone")') && app.includes('tr("AI not downloaded")') && app.includes('data-testid="engine-advanced"') && !app.includes('tr("No model")') && !/Zenith\+|Everest/.test(src("device.js").match(/what: "[^"]*"/g).join(" "))],
+  ["W1A", (app.includes('tr("AI on this phone")') || app.includes("aiName()")) && app.includes('tr("AI not downloaded")') && app.includes('data-testid="engine-advanced"') && !app.includes('tr("No model")') && !/Zenith\+|Everest/.test(src("device.js").match(/what: "[^"]*"/g).join(" "))],
   ["W2A", src("home-ui.jsx").includes('tr("Ask or tell Attune anything…")') && !src("home-ui.jsx").includes("Type / for a command")],
   ["W3A", !/tr\("See all"\)\}<\/span>\s*<span[^>]*>\{tr\("My report"\)\}/.test(src("home-ui.jsx"))],
   ["W4A", src("firstmin-ui.jsx").includes('data-testid="fm-progress"') && src("firstmin-ui.jsx").includes("Your spending added by itself") && !src("firstmin-ui.jsx").includes('tr("On your phone, in the Attune app")')],

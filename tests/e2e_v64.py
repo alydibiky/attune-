@@ -30,7 +30,7 @@ with sync_playwright() as p:
     page.wait_for_selector("text=Running now", timeout=10000)
 
     # ---- 1. the engine log: shown with a header, copied, sent ----
-    page.locator("button:has-text('Engine log')").first.click()
+    page.locator("[data-testid=engine-show-log], button:has-text('AI log')").first.click()
     page.wait_for_selector("[data-testid=engine-log]", timeout=4000)
     log = page.locator("[data-testid=engine-log]").inner_text()
     check(re.match(r"Attune \d+\.\d+", log) and "38 tok/s" in log, "the log shows the app version first, then the engine's lines")

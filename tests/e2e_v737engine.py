@@ -23,7 +23,7 @@ with sync_playwright() as p:
           "no Fingerprint / Delete / Restart buttons on the page itself")
     page.click("[data-testid=engine-more]")
     m = page.locator("[data-testid=engine-menu]").inner_text()
-    check("Restart engine" in m and "Engine log" in m and "Details" in m, "⋯ has Restart, Engine log, Details: %s" % m.replace("\n", " | "))
+    check("Restart the AI" in m and "AI log" in m and "Details" in m, "⋯ has Restart the AI, AI log, Details (v10.9.21 R1A): %s" % m.replace("\n", " | "))
     page.click("[data-testid=engine-show-log]"); page.wait_for_selector("[data-testid=engine-log]")
     check("Attune" in page.locator("[data-testid=engine-log]").inner_text(), "the log opens, with Copy")
     page.locator("[data-testid=engine-model-more]").first.click()

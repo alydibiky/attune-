@@ -32,7 +32,7 @@ with sync_playwright() as p:
         lst = page.locator("[data-testid=subs-list]")
         check(lst.count() == 1, "%d: Money Guardian shows the one list" % w)
         head = page.locator("[data-testid=overpay-all]").inner_text()
-        check("(4)" in head and "1,040" in head and "$40" in head, "%d: All subscriptions (4) · 1,040 EGP + $40: %s" % (w, head))
+        check("(4)" in head and "subscriptions" in head.lower(), "%d: All subscriptions (4) (v10.9.21 R9A: the count only, the sums are on the rows): %s" % (w, head))
         rows = page.locator("[data-testid=overpay-sub]")
         names = rows.all_inner_texts()
         check(len(names) == 4 and sum("Netflix" in x for x in names) == 1 and sum("Claude" in x for x in names) == 2, "%d: one Netflix, two Claude lines" % w)
