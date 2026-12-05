@@ -1,3 +1,4 @@
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { recallRaw, forgetRecallCache } from "./notecache.js";
 import { ex as exOf } from "./examples.js";   // v10.9.19 C1A
 import { pageIn } from "./motion.js";   // v10.7 OK-AN   // v10.6 one fetch shared
@@ -1597,19 +1598,19 @@ const LocalEngine = {
         }
         LocalEngine.ready = true; return;
       }
-      if (e.state === "error") throw new Error(e.error || "The model stopped — open Engine");
+      if (e.state === "error") throw new Error(e.error || tr("The model stopped — open “{ai}”", { ai: aiName() }));
       if (LocalEngine._gen !== gen) throw new Error("Stopped");
-      if (Date.now() - t0 > 5 * 60000) throw new Error("The model is taking too long to load — open Engine and check the log");
+      if (Date.now() - t0 > 5 * 60000) throw new Error(tr("The model is taking too long to load — open “{ai}” and check the log", { ai: aiName() }));
       if (e.state === "idle") {
         // A model is installed but asleep (Android freed it in the background): wake it, don't send the user to Engine.
         let w = "none"; try { w = String(NATIVE.wake ? NATIVE.wake() : "none"); } catch (x) {}
-        if (w === "none") throw new Error("No model is installed — open Engine and install one");
+        if (w === "none") throw new Error(tr("No model is installed — open “{ai}” and install one", { ai: aiName() }));
         if (typeof onStatus === "function") { try { onStatus("Waking up the model…"); } catch (x) {} }
         await new Promise((r) => setTimeout(r, 800));
         continue;
       }
       if (LocalEngine._gen !== gen) throw new Error("Stopped");
-      if (Date.now() - t0 > 5 * 60000) throw new Error("The model is taking too long to load — open Engine and check the log");
+      if (Date.now() - t0 > 5 * 60000) throw new Error(tr("The model is taking too long to load — open “{ai}” and check the log", { ai: aiName() }));
       if (typeof onStatus === "function") {
         try { onStatus("Loading the model" + (e.phase ? " · " + e.phase : "") + (e.loadingFor ? " · " + e.loadingFor + " s" : "")); } catch (x) {}
       }
@@ -1810,7 +1811,7 @@ const LocalEngine = {
             try { await nativeCall("setSpeed", { safe: true }); } catch (x) {}
             return LocalEngine.run(prompt, image, { ...o, _safeRetry: true });
           }
-          throw new Error(tr("This model writes nonsense on this phone, even in safe mode. Pick another model in Engine (Core works well) and tell us which one failed."));
+          throw new Error(tr("This model writes nonsense on this phone, even in safe mode. Pick another model in “{ai}” (Core works well) and tell us which one failed.", { ai: aiName() }));
         }
         if (looped) { LAST_STATS.looped = looped.where; LocalEngine.lastLooped = looped.where;
           // Went round in circles while THINKING, before any answer: one more
@@ -1965,11 +1966,11 @@ let LAST_ENGINE = "cloud";         // which engine actually served the last call
 async function callClaude(content, meta) {
   if (meta && meta.prefix) PrefixCache.note(meta.prefix);
   const image = meta && meta.image;
-  if (!LocalEngine.ready && !NATIVE) throw new Error("No model loaded — open Engine and load one");
+  if (!LocalEngine.ready && !NATIVE) throw new Error(tr("No model loaded — open “{ai}” and load one", { ai: aiName() }));
   // Vision needs a vision-capable local model (Qwen 3.5 / Gemma 4 with its
   // photo reader). Saying so beats silently ignoring the photo.
   if (NATIVE) await LocalEngine.waitReady(meta && meta.onStatus);
-  if (image && !LocalEngine.vision) throw new Error("This model can't read photos — install one marked 📷 in Engine");
+  if (image && !LocalEngine.vision) throw new Error(tr("This model can't read photos — install one marked 📷 in “{ai}”", { ai: aiName() }));
   const out = await LocalEngine.run(content, image, meta || {});
   if (!out || !out.trim()) throw new Error("The model returned nothing — try again, or a larger model");
   LAST_ENGINE = "device";
@@ -1991,9 +1992,9 @@ async function warmChat(messages) {
   try { await LocalEngine.run("", null, { messages, maxTokens: 1, think: false, background: true, warm: true, temperature: 0 }); return true; } catch (e) { return false; }
 }
 async function callChat(messages, image, meta) {
-  if (!LocalEngine.ready && !NATIVE) throw new Error("No model loaded — open Engine and load one");
+  if (!LocalEngine.ready && !NATIVE) throw new Error(tr("No model loaded — open “{ai}” and load one", { ai: aiName() }));
   if (NATIVE) await LocalEngine.waitReady(meta && meta.onStatus);
-  if (image && !LocalEngine.vision) throw new Error("This model can't read photos — install one marked 📷 in Engine");
+  if (image && !LocalEngine.vision) throw new Error(tr("This model can't read photos — install one marked 📷 in “{ai}”", { ai: aiName() }));
   const out = await LocalEngine.run("", image, { ...(meta || {}), messages });
   if (!out || !out.trim()) throw new Error("The model returned nothing — try again");
   LAST_ENGINE = "device";
@@ -6419,7 +6420,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
         return;
       }
       if (modelStateRef.current !== "ready") {
-        reply({ ok: false, why: "No model is loaded. Open Engine in Attune and load one." });
+        reply({ ok: false, why: "No model is loaded. Open “AI on this phone” in Attune and load one." });
         return;
       }
       try {
@@ -6826,7 +6827,7 @@ function MoneyTab({ fresh = 0, remember, flash, modelState, myLang, tier, trialP
               ) : null}
             </div>
             {modelState !== "ready" ? (
-              <p className="mt-2 text-xs text-slate-500">{tr("Load a model in Engine and this answers with no signal.")}</p>
+              <p className="mt-2 text-xs text-slate-500">{tr("Load a model in “{ai}” and this answers with no signal.", { ai: aiName() })}</p>
             ) : null}
             {analysis ? (
               <div className="mt-3 border-t border-slate-800 pt-3">
@@ -9359,7 +9360,7 @@ export default function App() {
     // (2 = SIGNALED: the phone's memory / battery manager, or swiping Attune away) is not Attune breaking — Engine's log only. The tester
     // sees the same as everyone: a crash, an engine crash, not responding, out of memory, while on screen.
     if (!x.fg || ![3, 4, 5, 6].includes(x.reason)) return;
-    const t = setTimeout(() => showToast(tr("Attune closed unexpectedly last time: {why}{m}.", { why: tr(x.why), m: x.model ? " (" + x.model + ")" : "" }) + tip + " " + tr("It's in the Engine log — send it from Engine."), 9000), 1500);
+    const t = setTimeout(() => showToast(tr("Attune closed unexpectedly last time: {why}{m}.", { why: tr(x.why), m: x.model ? " (" + x.model + ")" : "" }) + tip + " " + tr("It's in the AI log — send it from “{ai}”.", { ai: aiName() }), 9000), 1500);
     return () => clearTimeout(t);
   }, []);
   const gate = (fn) => (proActive ? fn() : setShowUpgrade(true));
@@ -9383,8 +9384,8 @@ export default function App() {
     // model and shows the loading progress where the answer will appear.
     if (!willRunLocal() && !(NATIVE && modelState === "starting")) {
       if (modelState === "starting") { flash(tr("The model is still loading into memory — one moment")); return false; }
-      if (modelState === "downloading") { flash(tr("The model is still downloading — see Engine")); return false; }
-      flash(tr("Load a model in Engine first — everything runs on this device")); setShowEngine(true); return false;
+      if (modelState === "downloading") { flash(tr("The model is still downloading — see “{ai}”", { ai: aiName() })); return false; }
+      flash(tr("Load a model in “{ai}” first — everything runs on this device", { ai: aiName() })); setShowEngine(true); return false;
     }
     // v8.7 (Ali picked persona 3's point 2): answers run on the phone and cost nothing — Free answers without a daily limit;
     // Pro is for what acts or matters (agents that act, Deal Check, Chat X-Ray, exports, reports)
@@ -10094,7 +10095,7 @@ export default function App() {
     webOn,
     // v10.9.19 W13A (Ali's pick): one button, three plain states — "Search the web: Auto" (Attune decides) → Always → Never → Auto
     toggleWeb: () => {
-      if (NATIVE && airGap) { flash(tr("Offline lock is on — turn it off in Engine to search the web")); return; }
+      if (NATIVE && airGap) { flash(tr("Offline lock is on — turn it off in “{ai}” to search the web", { ai: aiName() })); return; }
       if (webOn) { setWebOn(false); setWebAuto(false); } else if (webAuto) setWebOn(true); else setWebAuto(true);
     },
     setWebAuto,
@@ -10548,7 +10549,7 @@ export default function App() {
     convert: async (job, ctx) => {
       const fs = CR.filesFor(job.input.files);
       const target = job.input.format === "translate" ? "translate" : CR.targetFor(fs.kind, job.input.format);
-      if (target === "translate" && !cmdRef.current.modelUsable) throw CR.need(tr("Translating needs an AI model — open Engine and install one."), "engine");
+      if (target === "translate" && !cmdRef.current.modelUsable) throw CR.need(tr("Translating needs an AI model — open “{ai}” and install one.", { ai: aiName() }), "engine");
       if (CR.needsNative(fs.kind, target, "docx") && !NATIVE) throw CR.need(tr("PDF files are converted by the Android app — open Attune on your phone."));
       const o = await CR.runConversion({ files: fs, target, tLang: job.input.to || "en", tFmt: "docx" },
         { nativeCall: NATIVE ? nativeCall : null, native: NATIVE, modelReady: cmdRef.current.modelUsable, canReadPhotos: !!LocalEngine.vision, alive: ctx.alive,
@@ -10558,7 +10559,7 @@ export default function App() {
       return { file: { name: o.name, mime: o.mime, b64: o.b64 || null, text: o.text || null, size: o.size }, note: o.note || "" };
     },
     humanize: async (job, ctx) => {
-      if (!cmdRef.current.modelUsable) throw CR.need(tr("Humanizing needs an AI model — open Engine and install one."), "engine");
+      if (!cmdRef.current.modelUsable) throw CR.need(tr("Humanizing needs an AI model — open “{ai}” and install one.", { ai: aiName() }), "engine");
       ctx.progress(10, tr("Rewriting so it sounds like you…"));
       const t = await aiHumanize(job.input.text, cmdRef.current.hzSample, cmdRef.current.profile);
       if (!t) throw new Error(tr("The model gave back nothing — try again"));
@@ -10567,7 +10568,7 @@ export default function App() {
     translate: async (job, ctx) => {
       // persona 2: «ترجم صباح الخير للإنجليزي» with no model — a common phrase comes from the phrasebook at once, model or not
       { const q = TR.quickPhrase(job.input.text, job.input.to); if (q) return { text: q }; }
-      if (!cmdRef.current.modelUsable) throw CR.need(tr("Translating needs an AI model — open Engine and install one."), "engine");
+      if (!cmdRef.current.modelUsable) throw CR.need(tr("Translating needs an AI model — open “{ai}” and install one.", { ai: aiName() }), "engine");
       const pieces = TR.piecesOf(job.input.text);
       let gloss = []; try { gloss = JSON.parse(localStorage.getItem("attune:translate:glossary") || "[]"); } catch (e) {}
       const out = await TR.translatePieces(pieces, (m, o2) => callChat(m, null, { maxTokens: o2.maxTokens, temperature: 0.2, think: false }),
@@ -10873,7 +10874,7 @@ export default function App() {
           {LEGACY_NAV ? <button onClick={() => setShowEngine(true)} className={`${wide ? "hidden " : ""}flex items-center gap-1 min-h-[40px] text-[12px] font-bold px-3 rounded-full border shrink-0 ${modelState === "ready" ? "border-teal-700 text-teal-300 bg-teal-500/10" : modelState === "starting" ? "border-amber-700 text-amber-200" : "border-slate-700 text-slate-400"}`}>
             <Cpu size={12} />{engineText}</button>
           : !(AI_MODES.has(mode) || modelState === "starting" || modelState === "downloading") ? null   // persona 2 (P2-D): only where the AI is used
-          : <button onClick={() => setShowEngine(true)} data-testid="header-model" aria-label={tr("Engine") + ": " + engineText}
+          : <button onClick={() => setShowEngine(true)} data-testid="header-model" aria-label={aiName() + ": " + engineText}
               className={`${wide ? "hidden " : ""}flex items-center gap-1.5 text-[12.5px] font-bold h-10 min-h-[40px] px-3.5 rounded-full bg-slate-900 border border-slate-800 text-slate-200 shrink-0 max-w-[45%]`}>
             <span className={"w-2 h-2 rounded-full shrink-0 " + (modelState === "ready" ? "bg-teal-400" : modelState === "starting" || modelState === "downloading" ? "bg-amber-400 animate-pulse" : "bg-slate-600")} />
             <span className="truncate">{modelState === "ready" || modelState === "starting" || modelState === "downloading" ? engineText : NATIVE && (installedModels || []).length ? tr("Asleep") : tr("AI not downloaded")}</span></button>}
@@ -11091,7 +11092,7 @@ export default function App() {
                   question goes to the internet; the answer still comes from
                   the model on this device. */}
               <div className="flex items-center gap-2 mt-2 flex-wrap">
-                <button onClick={() => { if (NATIVE && airGap) { flash(tr("Offline lock is on — turn it off in Engine to look things up")); return; } setWebOn(!webOn); }}
+                <button onClick={() => { if (NATIVE && airGap) { flash(tr("Offline lock is on — turn it off in “{ai}” to look things up", { ai: aiName() })); return; } setWebOn(!webOn); }}
                   className={`text-[11px] px-2.5 py-1.5 rounded-full border flex items-center gap-1.5 ${
                     NATIVE && airGap ? "border-slate-800 text-slate-600" :
                     webOn ? "border-teal-600 bg-teal-500/10 text-teal-300" : "border-slate-700 text-slate-400"}`}>
@@ -11991,7 +11992,7 @@ export default function App() {
           </div>
         )}
         {/* v5.29 UX: not on Chat — the fixed message box covered it (half-hidden text) */}
-        {!wide && LEGACY_NAV && (mode === "home" || mode === "tools") ? <p className="text-center text-xs text-slate-500 mt-6">{tr("Attune · the AI runs on your device · no account, no sign-in · web lookup only when a question needs it (Auto) — switch Auto off in Engine")}</p> : null}
+        {!wide && LEGACY_NAV && (mode === "home" || mode === "tools") ? <p className="text-center text-xs text-slate-500 mt-6">{tr("Attune · the AI runs on your device · no account, no sign-in · web lookup only when a question needs it (Auto) — switch Auto off in “{ai}”", { ai: aiName() })}</p> : null}
       </div>
       {toast && <div className="calm fixed z-[300] bottom-5 left-1/2 -translate-x-1/2 max-w-[calc(100vw-32px)] bg-[var(--c-ink)]! text-[var(--g-solid,var(--c-bg))] text-[14px] font-bold px-5 py-3 rounded-[20px] shadow-[0_8px_28px_rgba(0,0,0,0.3)]" dir="auto">{toast}</div>}
       <ConfirmHost />
@@ -12088,7 +12089,7 @@ export default function App() {
             <section>
               <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-0 mb-3">{tr("Account and this device")}</p>
               <div className="grid grid-cols-4 gap-3" data-testid="more-settings">
-                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><Cpu size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{tr("AI on this phone")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("Works offline — nothing leaves your phone")}</span></button>
+                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><Cpu size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{aiName()}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("Works offline — nothing leaves your phone")}</span></button>
                 <button onClick={() => { setShowProfile(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-soft)] text-[var(--c-acc)]"><User size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{tr("Your profile")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5">{tr("Name, country, how Attune talks to you")}</span></button>
                 <button onClick={() => { setShowUpgrade(true); setMoreOpen(false); }} className="min-h-[96px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] hover:border-[var(--c-acc)] transition-colors duration-150 p-3.5 text-start"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-[var(--c-acc-2)]/15 text-[var(--c-acc-2)]"><Crown size={17} /></span><span className="block text-[14px] font-extrabold text-[var(--c-ink)] mt-2.5">{isPro(tier) ? tr("Pro") : trialLeft > 0 ? tr("Pro trial") : tr("Plan")}</span><span className="block text-[12px] text-[var(--c-mut)] mt-0.5 tabular-nums">{!isPro(tier) && trialLeft > 0 ? tr("{n} days left", { n: trialLeft }) : tr(creditLabel)}</span></button>
                 {(() => { const nb = backupNudge(); return (
@@ -12140,7 +12141,7 @@ export default function App() {
               </>}
               <p className="text-[12px] font-extrabold uppercase tracking-[0.08em] text-[var(--c-mut)] mt-4 mb-2 px-0.5">{tr("Settings")}</p>
               <div className="grid grid-cols-3 gap-2" data-testid="more-settings">
-                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Cpu size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{tr("AI on this phone")}</span></button>
+                <button onClick={() => { setShowEngine(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Cpu size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{aiName()}</span></button>
                 <button onClick={() => { setShowProfile(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><User size={18} className="text-[var(--c-acc)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{tr("Your profile")}</span></button>
                 <button onClick={() => { setShowUpgrade(true); setMoreOpen(false); }} className="min-h-[76px] rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] active:bg-[var(--c-surf-2)] p-3 text-start"><Crown size={18} className="text-[var(--c-acc-2)]" /><span className="block text-[12.5px] font-extrabold text-[var(--c-ink)] mt-1.5 leading-tight">{isPro(tier) ? tr("Pro") : trialLeft > 0 ? tr("Pro trial") : tr("Plan")}</span><span className="block text-[11px] text-[var(--c-mut)] tabular-nums">{!isPro(tier) && trialLeft > 0 ? tr("{n} days left", { n: trialLeft }) : tr(creditLabel)}</span></button>
                 {(() => { const nb = backupNudge(); return (
@@ -12644,7 +12645,7 @@ function Onboard({ profile, setProfile, close, flash, brain = null }) {
               <p className="m-0 text-[12.5px] text-[var(--c-mut)]">{tr("The AI that answers, reads photos and writes — on your phone, private. {s}. Best on Wi-Fi.", { s: brain.rec.size })}</p>
               {brainOn ? <p className="m-0 text-[13px] font-bold text-[var(--c-acc)]" data-testid="onboard-brain-started">{tr("Downloading — you can use the app meanwhile.")}</p>
                 : <div className="flex gap-2"><button onClick={() => { setBrainOn(true); brain.go(); }} className="min-h-[44px] px-4 rounded-[12px] bg-[var(--c-btn,var(--c-acc))] text-[var(--c-on-btn,var(--c-on-acc))] text-[13.5px] font-extrabold" data-testid="onboard-brain-now">{tr("Download now")}</button>
-                  <span className="self-center text-[12.5px] text-[var(--c-mut)]">{tr("or later, from Engine")}</span></div>}
+                  <span className="self-center text-[12.5px] text-[var(--c-mut)]">{tr("or later, from “{ai}”", { ai: aiName() })}</span></div>}
             </div> : null}
             <div className="flex items-center justify-between mt-4 gap-2">
               <button onClick={() => setStep(step - 1)} className="min-h-[44px] text-[13.5px] font-bold text-[var(--c-mut)] px-3 rounded-[12px] hover:text-[var(--c-ink)]">{tr("← Back")}</button>
@@ -12766,8 +12767,8 @@ function NativeEnginePanel({ n, modelState, dlPct, flash }) {
         <p className="flex-1 min-w-0 text-[15px] text-slate-100 truncate" data-testid="engine-status">{e.modelId ? labelFor(e.modelId) + " · " : ""}{tr(stateText).toLowerCase()}{e.state === "starting" ? <LoadSecs e={e} /> : null}</p>
         <button onClick={() => setMenu(menu === "engine" ? null : "engine")} aria-label={tr("More")} className="w-9 h-9 grid place-items-center rounded-full text-slate-400 hover:bg-slate-800" data-testid="engine-more"><MoreVertical size={18} /></button>
         {menu === "engine" ? <Pop>
-          {e.modelId ? <MenuItem testid="engine-restart" onClick={async () => { try { await nativeCall("restart", ""); flash(tr("Engine restarted")); } catch (err) { flash(String(err.message || err)); } }}>{tr("Restart engine")}</MenuItem> : null}
-          <MenuItem testid="engine-show-log" onClick={() => { let t = ""; try { t = NATIVE.log(); } catch (err) {} setLog(log === null ? (t || "The log is empty.") : null); }}>{log === null ? tr("Engine log") : tr("Hide log")}</MenuItem>
+          {e.modelId ? <MenuItem testid="engine-restart" onClick={async () => { try { await nativeCall("restart", ""); flash(tr("The AI restarted")); } catch (err) { flash(String(err.message || err)); } }}>{tr("Restart the AI")}</MenuItem> : null}
+          <MenuItem testid="engine-show-log" onClick={() => { let t = ""; try { t = NATIVE.log(); } catch (err) {} setLog(log === null ? (t || "The log is empty.") : null); }}>{log === null ? tr("AI log") : tr("Hide log")}</MenuItem>
           <MenuItem testid="engine-details" onClick={() => setDetails(!details)}>{details ? tr("Hide details") : tr("Details")}</MenuItem>
           <MenuItem testid="engine-fell" onClick={async () => { let l = []; try { l = JSON.parse(localStorage.getItem("attune:fell-to-model") || "[]"); } catch (e) {} const t = l.map((x) => x.t + (x.g ? `  → router: ${x.g.kind} ${Math.round(x.g.p * 100)}%` : "")).join("\n");
             try { await navigator.clipboard.writeText(t); flash(tr("Copied {n} sentences Home didn't read by itself", { n: l.length })); } catch (e) { flash(tr("Nothing to copy")); } }}>{tr("Copy what Home didn't understand")}</MenuItem>
@@ -12854,7 +12855,7 @@ function NativeEnginePanel({ n, modelState, dlPct, flash }) {
     <div className="space-y-3 mb-5">
       {/* status */}
       <div className={box}>
-        <p className={head + " flex items-center gap-1.5"}><Cpu size={13} /> {tr("Engine on this phone")}</p>
+        <p className={head + " flex items-center gap-1.5"}><Cpu size={13} /> {aiName()}</p>
         <p className={`text-sm ${e.state === "ready" ? "text-teal-300" : e.state === "error" ? "text-amber-300" : "text-slate-300"}`}>
           {tr(stateText)}{e.modelId ? " · " + labelFor(e.modelId) : ""}
         </p>
@@ -12874,10 +12875,10 @@ function NativeEnginePanel({ n, modelState, dlPct, flash }) {
         ) : null}
         <div className="flex flex-wrap gap-1.5 mt-2">
           {e.modelId ? <button className={small} onClick={async () => {
-            try { await nativeCall("restart", ""); flash(tr("Engine restarted")); } catch (err) { flash(String(err.message || err)); } }}>{tr("Restart engine")}</button> : null}
+            try { await nativeCall("restart", ""); flash(tr("The AI restarted")); } catch (err) { flash(String(err.message || err)); } }}>{tr("Restart the AI")}</button> : null}
           {e.modelId && NATIVE && NATIVE.engineTune ? <EngineTune small={small} flash={flash} /> : null}
           <button className={small} onClick={() => { let t = ""; try { t = NATIVE.log(); } catch (err) {} setLog(log === null ? (t || "The log is empty.") : null); }}>
-            {log === null ? tr("Engine log") : tr("Hide log")}</button>
+            {log === null ? tr("AI log") : tr("Hide log")}</button>
         </div>
         {log !== null ? (() => {
           // v6.4 (Ali: "make the engine log can be copied so I can send it"): Copy and Send, with the
@@ -13078,7 +13079,7 @@ function EngineModal({ device, setRamOverride, bestTier, activeTier, setTierId, 
     <div className="fixed inset-0 z-50 bg-black/70 flex items-start justify-center p-4 overflow-auto" onClick={close}>
       <div className="calm bg-slate-900 text-slate-200 border border-slate-800 rounded-[20px] shadow-[0_16px_48px_rgba(0,0,0,0.35)] max-w-xl w-full p-5 my-8" onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-1">
-          <h2 className="text-[22px] font-black tracking-tight text-white flex items-center gap-2.5 m-0"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-teal-500/10 text-teal-300"><Cpu size={17} /></span> {tr("Engine")}</h2>
+          <h2 className="text-[22px] font-black tracking-tight text-white flex items-center gap-2.5 m-0"><span className="w-9 h-9 rounded-[12px] grid place-items-center bg-teal-500/10 text-teal-300"><Cpu size={17} /></span> {aiName()}</h2>
           <button onClick={close} className="w-11 h-11 -m-2 grid place-items-center rounded-[12px] text-slate-400 hover:text-slate-200 hover:bg-slate-800" aria-label={tr("Close")}><X size={20} /></button>
         </div>
         <p data-intro="" className="text-[12.5px] text-slate-400 mt-1 mb-4">{tr("Run the AI on your own hardware. Nothing leaves the device, nothing costs per use.")}</p>

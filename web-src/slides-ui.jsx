@@ -6,6 +6,7 @@
    Word or PDF, with a chart and computed facts when an Excel / CSV file is given. Facts can come
    from the web or from your own file; figures not found there are never drawn and are flagged.
    Engine + drawing: slides.js. PDFs: Android makePdf. */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { noteProUse } from "./trialuse.js";
 import React, { useState, useRef, useEffect, useMemo } from "react";
 import { Presentation, FileText, Loader2, Download, Check, ChevronRight, ChevronLeft, ArrowUp, ArrowDown, Trash2, Wand2, Globe, Paperclip, X, Copy, Eye, BarChart3, Play, SlidersHorizontal } from "lucide-react";
@@ -347,7 +348,7 @@ export function SlidesReports({ llm, webPages, nativeCall, saveFile, flash, mode
 
   const start = () => {
     if (!prompt.trim()) { setErr(tr("Write what it should be about first.")); return false; }
-    if (!modelReady) { setErr(tr("This needs an AI model — open Engine and install one.")); openEngine && openEngine(); return false; }
+    if (!modelReady) { setErr(tr("This needs an AI model — open “{ai}” and install one.", { ai: aiName() })); openEngine && openEngine(); return false; }
     if (!pro && dayUsed() >= FREE_PER_DAY) { flash && flash(tr("Free includes 3 presentations or reports a day — Pro is unlimited")); openPlan && openPlan(); return false; }
     return true;
   };

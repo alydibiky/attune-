@@ -2,6 +2,7 @@
    agent as one calm card (what it watches, the last check, what it found) — Scout and Message alerts among them — and
    "See all → Agents report". Any app opens by its name ("open Uber", «افتح طلبات»). Agents never sign in, book or pay: a price
    is read, an order is copied into the app, a delivery is read from the store app's own notification. Logic: agents.js. */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { reportName } from "./dash-kit.jsx";   // v10.9.19 W9A
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import * as G from "./guardian.js";
@@ -527,7 +528,7 @@ export function AgentsPage({ native: N, nativeCall, navTo, flash, onScout, onRes
     if (onResearchBg) {
       flash && flash(tr("Researching in the background — you can leave Attune; I'll tell you when it's ready"));
       const r = await onResearchBg(a, q); setSt(A.loadAgents());
-      if (r && !r.ok) flash && flash(r.why === "model" ? tr("Install an AI model in Engine to research") : r.why === "offline" ? tr("Offline lock is on — turn it off in Engine to search the web") : tr("The research didn't finish — try again"));
+      if (r && !r.ok) flash && flash(r.why === "model" ? tr("Install an AI model in “{ai}” to research", { ai: aiName() }) : r.why === "offline" ? tr("Offline lock is on — turn it off in “{ai}” to search the web", { ai: aiName() }) : tr("The research didn't finish — try again"));
       return;
     }
     if (!onResearch) { flash && flash(tr("Research runs in Chat with the web on")); return; }

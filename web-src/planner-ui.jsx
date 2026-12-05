@@ -1,6 +1,8 @@
 /* ---- v8.7 (Ali picked the money planner's option A, 28 Oct): one page for the month — the income split into fixed · savings ·
    everyday · free, the savings goals (emergency, travel, a car…) with this month's share, and everyday spending from the last
    3 months. Logic in planner.js (Actual Budget's envelope idea, MIT). The Home box does the same in words («خطة الشهر»).       */
+import { useSafe } from "./safespend-ui.jsx";   // v10.9.21 R6A
+import { withCur } from "./curshow.js";
 import React, { useMemo, useState } from "react";
 import { Plus, PiggyBank } from "lucide-react";
 import { tr, getLang, isRTL, dateLocale } from "./i18n.js";
@@ -155,6 +157,7 @@ const COL = { fixed: "#4A5852", pots: "var(--c-acc)", flex: "#7FB8A0", free: "#C
 
 /** v9.6 P2: the month in one picture — income, expenses, net — and where the net went (the goals, by itself at the month's end). */
 function NetCard({ plan, ledger, cur, settled, undo }) {
+  const safe = useSafe(0);
   const mn = monthNet(ledger, plan.month), income = Math.max(plan.income, mn.income), expenses = mn.expenses || plan.fixedTotal + plan.flexTotal, net = income - expenses;
   const max = Math.max(1, income, expenses);
   const Row = ({ l, v, c, w, b }) => <div className="grid grid-cols-[76px_1fr_auto] items-center gap-2 text-[13px]"><span className={b ? "font-extrabold" : "font-semibold"}>{l}</span>
@@ -165,7 +168,11 @@ function NetCard({ plan, ledger, cur, settled, undo }) {
     <Row l={tr("Expenses")} v={-expenses} c="var(--c-neg)" w={expenses} />
     <Row l={tr("Left")} v={net} c="var(--c-acc)" w={Math.abs(net)} b />
     {/* v10.9.20 review: Money said "Earned 0 · No income logged yet" while this said "Income 25,000" — say it is the usual income, not money that came */}
-    {!(mn.income > 0) && !(plan.incomeCame > 0) && income > 0 ? <p className={"m-0 text-[12px] " + U.muted} data-testid="planner-income-expected">{tr("Your income isn't in yet this month — counted at its usual {a}.", { a: fmt(income) })}</p> : null}
+    {/* v10.9.21 R6A (Ali's pick): the plan says it counts the income to come, and what is safe today before it — so it never reads as
+        the opposite of Safe to spend ("Free to spend 15,595" next to "22 a day") */}
+    {!(mn.income > 0) && !(plan.incomeCame > 0) && income > 0 ? <p className={"m-0 text-[12px] " + U.muted} data-testid="planner-income-expected">{safe && safe.short <= 0 && safe.perDay != null
+      ? tr("Counts your {a} income when it comes. Today, before it: safe to spend {s} a day.", { a: fmt(income), s: withCur(fmt(safe.perDay), safe.cur) })
+      : tr("Your income isn't in yet this month — counted at its usual {a}.", { a: fmt(income) })}</p> : null}
     {/* v10.9.19 W6A (Ali's pick): three plain numbers, not "Net 15,595 → goals 0 · free 15,595" */}
     <div className="m-0 text-[13px] rounded-[12px] bg-[var(--c-soft)] px-3 py-2" data-testid="planner-net-goes">{net > 0
       ? <><b className="block text-[14px]">{tr("{n} left this month", { n: fmt(net) })}</b>

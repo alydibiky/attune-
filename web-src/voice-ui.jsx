@@ -5,6 +5,7 @@
    The brain is voice-cmd.js (code, no guessing); anything that is not a message goes to the Home box (doIt) — money, reminders,
    Agents, apps — and its answer is spoken. Sending: the chat's own notification reply (ChatInbox.kt, exactly that chat), else
    the app opens with the text ready and the person picks the contact. */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import React, { useEffect, useRef, useState } from "react";
 import { X, Send, Mic, Check, Pencil, Car, MessageCircle, MapPin, Volume2 } from "lucide-react";
 import { tr, getLang, isRTL } from "./i18n.js";
@@ -137,7 +138,7 @@ export function VoiceScreen({ native: N, nativeCall, onClose, doIt, ask, openToo
       if (line && talk) history.current = [...history.current, { role: "user", content: text }, { role: "assistant", content: line }].slice(-8);
       const ok = !!line;
       line = line || (ask ? (ui === "ar" ? "معرفتش أرد دلوقتي — جرّب تاني." : tr("I couldn't answer just now — try again."))
-        : (ui === "ar" ? "علشان أرد على أي سؤال، نزّل موديل ذكاء اصطناعي من «المحرك». الأوامر (ابعت لـ… · فكرني… · افتح…) شغالة من غيره." : tr("To answer any question, install an AI model in Engine. Commands (send…, remind me…, open…) work without one.")));
+        : (tr("To answer any question, install an AI model in “{ai}”. Commands (send…, remind me…, open…) work without one.", { ai: aiName() })));
       setSay(line); setCard({ kind: "done", ok });
       await speakOut(line, ui);
       // a conversation keeps going hands-free, like a call

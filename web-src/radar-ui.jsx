@@ -109,12 +109,14 @@ function Form({ init, onSave, onCancel, photo, live, onPatch, unlock }) {
 }
 
 function Item({ x, onDone, onEdit, onDelete, onPatch, unlock }) {
+  const [renew, setRenew] = useState("");
   const left = D.daysLeft(x), [img, setImg] = useState(""), [kit, setKit] = useState(false), [copied, setCopied] = useState(false), [more, setMore] = useState(false);
   const K = kit ? D.cancelKit(x, getLang() === "ar" ? "ar" : "en") : null;
   const when = left < 0 ? tr("{n} days ago", { n: -left }) : left === 0 ? tr("today") : left === 1 ? tr("tomorrow") : left < 60 ? tr("in {n} days", { n: left }) : left < 730 ? tr("in {n} months", { n: Math.round(left / 30.4) }) : tr("in {n} years", { n: Math.round(left / 365) });
   const tone = x.status === "done" ? "gray" : left <= 2 ? "red" : left <= D.alertDays(x) ? "amber" : "green";
   // R3 (Ali picked, 10 Nov 2026): a document (ID, passport, visa, licence, bank card…) looks like the real card; the rest keep the list card
   const isDoc = x.kind === "expiry";
+  const paper = isDoc || (x.kind === "other" && /passport|licen[cs]e|\bID\b|identity|visa|insurance|registration|residen|permit|جواز|رخص|بطاق|تأشير|تاشير|إقامة|اقامة|تأمين|تامين/i.test(x.title || ""));
   const nDetails = (x.fields || []).length;
   return (
     <div className={U.cardPad} data-testid="radar-item" data-doc={isDoc ? "1" : ""}>
@@ -134,9 +136,16 @@ function Item({ x, onDone, onEdit, onDelete, onPatch, unlock }) {
           <ChevronDown size={14} className={more ? "rotate-180" : ""} />{tr("Details ({n})", { n: nDetails })}</button> : null) : null}
       {nDetails && (!isDoc || more) ? <DocDetails x={x} onPatch={onPatch || (() => {})} unlock={unlock} edit={false} /> : null}
       {img ? <img src={img} alt="" className="mt-2 max-h-64 rounded-[12px] border border-[var(--c-ln)]" /> : null}
+      {renew ? <div className="mt-2.5 flex flex-wrap items-end gap-2" data-testid="radar-renew-ask">
+        <label className="block"><span className={"block text-[12.5px] font-bold " + U.muted}>{tr("New expiry date?")}</span>
+          <input type="date" className={U.inp + " w-auto"} value={renew} onChange={(e) => setRenew(e.target.value)} data-testid="radar-renew-date" /></label>
+        <button className={U.btnP} disabled={!renew || renew <= x.date} onClick={() => { onPatch && onPatch(x.id, { date: renew, status: "" }); setRenew(""); }} data-testid="radar-renew-save">{tr("Save")}</button>
+        <button className={U.btnS + " " + U.muted} onClick={() => setRenew("")}>{tr("Cancel")}</button></div> : null}
       {x.status !== "done" ? (
         <div className="flex flex-wrap gap-2 mt-2.5">
-          {(DONE_ACTS[x.kind] || DONE_ACTS.other).map(([o, l], i) => <button key={o} className={i === 0 ? U.btnP : U.btnS} onClick={() => onDone(x, o)} data-testid={"radar-" + o}>{i === 0 ? <Check size={14} /> : null}{tr(l)}</button>)}
+          {/* v10.9.21 R5A (Ali's pick): a paper (passport, licence, ID, visa…) is RENEWED, not "done" — it asks the new expiry date and keeps the card */}
+          {paper ? <button className={U.btnP} onClick={() => setRenew(renew ? "" : x.date)} aria-expanded={!!renew} data-testid="radar-renewed"><Check size={14} />{tr("Renewed")}</button>
+          : (DONE_ACTS[x.kind] || DONE_ACTS.other).map(([o, l], i) => <button key={o} className={i === 0 ? U.btnP : U.btnS} onClick={() => onDone(x, o)} data-testid={"radar-" + o}>{i === 0 ? <Check size={14} /> : null}{tr(l)}</button>)}
           {D.cancelLink(x) ? <button className={U.btnS} onClick={() => window.dispatchEvent(new CustomEvent("attune-agent", { detail: { link: D.cancelLink(x), plan: null, inApp: false } }))} data-testid="radar-cancel-page">{tr("Where to cancel")}</button> : null}
           {x.kind === "trial" || x.kind === "renewal" ? <button className={U.btnS} onClick={() => setKit(!kit)} aria-expanded={kit} data-testid="radar-kit">{tr("Cancel kit")}</button> : null}
           {x.kind === "return" || x.kind === "warranty" ? <button className={U.btnS} onClick={() => openOwed({ letter: { title: x.kind === "return" ? "Return request" : "Warranty claim", text: x.kind === "return" ? O.returnLetter(x, { lang: getLang() === "ar" ? "ar" : "en" }) : O.warrantyLetter(x, { lang: getLang() === "ar" ? "ar" : "en" }) } })} data-testid="radar-letter">{tr("Write the request")}</button> : null}

@@ -2,6 +2,7 @@
    code as the Convert page, as a job with its progress on Home). Moved as it was from convert-ui.jsx (v5.39–v6.41 notes kept);
    the page and the job both call runConversion. Throws an Error (with .need = "engine" when a model is missing); returns null when
    cancelled (alive() false). Tests: the converter e2e suites + tests/e2e_v748commands.py.                                        */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { tr, getLang } from "./i18n.js";
 import * as C from "./convert.js";
 import * as TR from "./translate.js";
@@ -61,7 +62,7 @@ export async function runConversion({ files, target, tLang = "ar", tFmt = "pdf",
     const text = {};
     for (const p of r.pages) text[p.n] = p.text;
     if (scans.length) {
-      if (!modelReady || !canReadPhotos) note = tr("{n} scanned page(s) have no text layer — install a model marked 📷 in Engine to read them.", { n: scans.length });
+      if (!modelReady || !canReadPhotos) note = tr("{n} scanned page(s) have no text layer — install a model marked 📷 in “{ai}” to read them.", { ai: aiName(), n: scans.length });
       else {
         const imgs = await nativeCall("pdfImages", { b64: await readB64(f0), pages: scans.slice(0, 40), width: 1400 });
         for (let i = 0; i < imgs.images.length; i++) {
@@ -109,7 +110,7 @@ export async function runConversion({ files, target, tLang = "ar", tFmt = "pdf",
     }
     if (got.length && got.every(Boolean)) { blocks = got.flatMap((b, i) => (i && b.length ? [{ ...b[0], pageBreak: true }, ...b.slice(1)] : b)); note = tr("Read on this phone with its layout and tables — check names and numbers."); }
     else {
-      if (!modelReady || !canReadPhotos) throw need(tr("Reading a photo needs a model marked 📷 — open Engine."), "engine");
+      if (!modelReady || !canReadPhotos) throw need(tr("Reading a photo needs a model marked 📷 — open “{ai}”.", { ai: aiName() }), "engine");
       const parts = [];
       for (let i = 0; i < files.list.length; i++) {
         if (!alive()) return null;

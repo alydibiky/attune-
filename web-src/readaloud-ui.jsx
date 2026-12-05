@@ -2,6 +2,7 @@
    Chat (a photo with "read it"), Translate (a photo). Voice first: the phone says what the paper is, then reads it all, a
    sentence at a time with the sentence lit up; big buttons; Slower; "Read it in my language" through the checked translator.
    Then it acts: a due date → Deadline Radar, medicines → Family health, a bill → Money. Logic: readaloud.js (all code).    */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { photoOk, askRetake } from "./photogate.js";
 import React, { useEffect, useRef, useState } from "react";
 import { choosePhoto } from "./photopick.js";
@@ -48,7 +49,7 @@ function ReadSheet({ init, readText, llm, native, remind, flash, onClose }) {
   useEffect(() => { if (ex && ex.say.length) play(ex.say, ui, 0, "say"); }, [text]);
   const onFile = async (file) => { if (!file) return; const u = await shrink(file); if (!u) return; if (!(await photoOk(u, cam.current))) return; setImg(u); setText(""); await ocr(u); };
   const translate = async () => {
-    if (!llm) return flash && flash(tr("Load a model in Engine to translate"));
+    if (!llm) return flash && flash(tr("Load a model in “{ai}” to translate", { ai: aiName() }));
     stop(); setBusy(tr("Translating…"));
     try { const res = await TR.translatePieces(R.sentences(text), llm, { lang: ui, language: ui === "ar" ? "Arabic" : "English" }); setShown(res.map((r) => r.text).join("\n")); }
     catch (e) { flash && flash(tr("Couldn't translate it")); }

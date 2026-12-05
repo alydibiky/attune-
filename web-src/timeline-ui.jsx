@@ -1,6 +1,7 @@
 /* ---- v9.9: FU6 — Attune asks, you answer (the FU1 page is in archive/followups-fu1/). Before: v6.38 (upgrade M3) — Follow-ups → Timeline: everything coming up on one list by day — reminders, dates, People & plans
    payments, bills, debts and the promises people made in chats — each with "what slips if you skip this" and a tap that opens
    the page that owns it. Code only (timeline.js), from the same stores those pages keep. */
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import { ex } from "./examples.js";   // v10.9.19 C1A: names and amounts from the person's country
 import { loadSubs } from "./subslist.js";   // v10.9.13 D6A: the one subscriptions list
 const subsLines = () => { try { return loadSubs().lines; } catch (e) { return []; } };
@@ -42,7 +43,7 @@ function dayLabel(date) {
   if (n < 0) return daysLate(n);
   try { return new Date(date + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "short", day: "numeric", month: "short" }); } catch (e) { return date; }
 }
-const money = (x) => (x.amount ? (x.cur ? x.cur + " " : "") + fmt(x.amount) : "");
+const money = (x) => (x.amount ? withCur(fmt(x.amount), x.cur) : "");   // R7A: number first ("600 EGP", "600 ج.م")
 /* v10.9.20 (Ali's professional review): "Maid 600 · Tomorrow — call the bank · Tomorrow — …" read as if each date belonged to the NEXT item.
    Now the day comes first and one day's items share it: "Tomorrow: Maid 600, call the bank · Mon 7 Dec: dentist appointment". */
 /** A name kept in its own direction inside a sentence of the other direction (Unicode isolates; invisible). */

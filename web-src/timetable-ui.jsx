@@ -2,6 +2,7 @@
    The photo is read twice when the phone can: the text reader (positions → grid) AND the small photo model (JSON) — rows both agree
    on are sure, rows only one read are marked "check this". Nothing is saved before the person checks the table and taps Save.
    Logic: timetable.js (tested). Reached from Reminders ("From a timetable photo"), the Home box ("my timetable") and Chat. */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { photoOk, askRetake } from "./photogate.js";
 import React, { useState } from "react";
 import { ImagePlus, Loader2, Trash2, Check, AlertTriangle, CalendarDays as CalendarClock } from "lucide-react";
@@ -24,7 +25,7 @@ export function TimetablePage({ nativeCall, native, runVision, flash, navTo }) {
     try { if (runVision) { setBusy(tr("Checking it with the photo model…")); b = T.fromModel(await runVision(T.MODEL_PROMPT, { media: im.media, data: im.b64 })); } } catch (e) {}
     setBusy("");
     const out = a.length && b.length ? T.merge(a, b) : T.clean(a.length ? a : b);
-    if (!out.length) { setErr(runVision ? tr("I couldn't read classes in this photo. Try a sharper photo or a screenshot of the timetable.") : tr("I couldn't read classes in this photo. An Arabic or handwritten timetable needs a model marked 📷 in Engine.")); return; }
+    if (!out.length) { setErr(runVision ? tr("I couldn't read classes in this photo. Try a sharper photo or a screenshot of the timetable.") : tr("I couldn't read classes in this photo. An Arabic or handwritten timetable needs a model marked 📷 in “{ai}”.", { ai: aiName() })); return; }
     setRows(out.map((c, i) => ({ ...c, k: i + 1 })));
   };
   const set = (k, patch) => setRows((rs) => rs.map((r) => (r.k === k ? { ...r, ...patch, check: false } : r)));

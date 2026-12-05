@@ -4,6 +4,8 @@
    Money Report: where the money went (donut), the weeks against the target, six months of money in and out, Zakāt as Yusr
    calculated it, and the month's ledger with Excel / PDF export. Phone and computer. Every number is code (money-report.js);
    the ledger itself (Yusr) stays one tap away. The screens are driven by MoneyTab (attune.jsx), which keeps Yusr connected.  */
+import { capFirst } from "./showtext.js";   // v10.9.21 R8A
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import { ex } from "./examples.js";   // v10.9.19 C1A: amounts from the person's country
 import { faithOn } from "./faith.js";   // v10.9.19 per country
 import React, { useState } from "react";
@@ -18,7 +20,7 @@ import * as U from "./ui-kit.jsx";
 // numbers inside a translated sentence are isolated left-to-right, so «صافي ‎+16,455 EGP» and «حوّشت 91.4% منه» read right in Arabic
 const T = (k, v) => tr(k, v ? Object.fromEntries(Object.entries(v).map(([x, y]) => [x, /\d/.test(String(y)) ? "\u2066" + y + "\u2069" : y])) : v);
 const SLICE = ["var(--c-chart-1)", "var(--c-chart-2)", "var(--c-chart-3)", "var(--c-chart-4)"];
-const amt = (n, cur, o) => fmt(n, o) + (cur ? " " + cur : "");
+const amt = (n, cur, o) => withCur(fmt(n, o), cur);
 const dayLabel = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(dateLocale(), { day: "numeric", month: "short" }); } catch (e) { return iso; } };
 /** v9.9.8 P1: what the report covers — "November 2026", or "1 Oct – 15 Nov 2026"; with a category: "… · Groceries". */
 const dayShort = (iso, year) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(dateLocale(), year ? { day: "numeric", month: "short", year: "numeric" } : { day: "numeric", month: "short" }); } catch (e) { return iso; } };
@@ -101,7 +103,7 @@ function TxRow({ t, cur, onClick }) {
       {/* v10.8: on a very narrow phone the amount drops under the words (flex-wrap) — words are never broken */}
       <span className="flex items-center gap-2.5 min-w-[190px] flex-1">
         <span className="w-[38px] h-[38px] shrink-0 rounded-[12px] grid place-items-center bg-[var(--c-surf)] border border-[var(--c-ln)] text-[16px]" aria-hidden="true">{t.emoji}</span>
-        <span className="min-w-0"><span className="block line-clamp-2 break-words font-bold text-[13.5px]" dir="auto">{t.note || t.catName}</span>   {/* v10.8: two lines on a narrow phone, never cut */}
+        <span className="min-w-0"><span className="block line-clamp-2 break-words font-bold text-[13.5px]" dir="auto">{capFirst(t.note) || t.catName}</span>   {/* v10.8: two lines on a narrow phone, never cut */}
           <span className={"block line-clamp-2 break-words text-[11.5px] font-semibold " + U.muted} dir="auto">{dayLabel(t.date)}{t.account ? " · " + t.account : ""} · {t.catName}</span></span>
       </span>
       <span className={"shrink-0 ms-auto tabular-nums font-extrabold text-[14px] " + (t.type === "income" ? "text-[var(--c-pos)]" : "text-[var(--c-neg)]")} dir="ltr">
@@ -320,7 +322,7 @@ function Ledger({ rep, openLedger, wide }) {
       {rep.rows.length && !wide ? <div className="divide-y divide-[var(--c-ln)]">{rep.rows.slice(0, 60).map((t) => (
         // a phone: one line per entry, the amount always in sight (a 5-column table would scroll sideways)
         <div key={t.id} className="flex items-center justify-between gap-3 py-2.5 min-h-[48px]" data-testid="money-ledger-row">
-          <span className="min-w-0"><span className="block truncate font-bold text-[13.5px]" dir="auto">{t.note || t.catName}</span>
+          <span className="min-w-0"><span className="block truncate font-bold text-[13.5px]" dir="auto">{capFirst(t.note) || t.catName}</span>
             <span className={"block truncate text-[11.5px] font-semibold " + U.muted} dir="auto">{dayLabel(t.date)} · {t.type === "income" ? tr("Income") : t.catName}{t.account ? " · " + t.account : ""}</span></span>
           <span className={"shrink-0 tabular-nums font-extrabold text-[13.5px] " + (t.type === "income" ? "text-[var(--c-pos)]" : "text-[var(--c-neg)]")} dir="ltr">{fmt(t.type === "income" ? t.amount : -t.amount, { sign: true })} {t.currency}</span>
         </div>))}</div>
@@ -329,7 +331,7 @@ function Ledger({ rep, openLedger, wide }) {
         <tbody>{rep.rows.slice(0, 60).map((t) => (
           <tr key={t.id} className="border-b border-[var(--c-ln)] last:border-0">
             <td className="py-2.5 px-3 tabular-nums whitespace-nowrap font-semibold">{dayLabel(t.date)}</td>
-            <td className="py-2.5 px-3 font-semibold max-w-[220px] truncate" dir="auto">{t.note || t.catName}</td>
+            <td className="py-2.5 px-3 font-semibold max-w-[220px] truncate" dir="auto">{capFirst(t.note) || t.catName}</td>
             <td className="py-2.5 px-3"><span className={U.tag(t.type === "income" ? "green" : "gray")}>{t.type === "income" ? tr("Income") : t.catName}</span></td>
             <td className="py-2.5 px-3 whitespace-nowrap font-semibold" dir="auto">{t.account}</td>
             <td className={"py-2.5 px-3 text-end tabular-nums font-extrabold whitespace-nowrap " + (t.type === "income" ? "text-[var(--c-pos)]" : "text-[var(--c-neg)]")} dir="ltr">{fmt(t.type === "income" ? t.amount : -t.amount, { sign: true })} {t.currency}</td>

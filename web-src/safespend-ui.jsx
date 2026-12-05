@@ -1,6 +1,7 @@
 /* ---- v6.37 (upgrade M1): the "Safe to spend today" line on Money (phone: a slim row above the ledger; computer: a card on
    Overview). The number is code (safespend.js) from the ledger, People & plans and the Radar — the same data Money shows.
    A tap opens what it counted: everything due until the next income, so the number is never a mystery. */
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A
 import { ex } from "./examples.js";   // v10.9.19 C1A
 import { readJSON } from "./lsjson.js";
 import { planMonth, loadPots } from "./planner.js";
@@ -16,7 +17,7 @@ const j = (k, d) => readJSON(k, null) || d;   // v10.9.1: parsed once per change
 const FROM = { money: "Bills", plans: "People & plans", dates: "Dates", debts: "You owe" };
 
 /** Re-reads when Money (in its frame) or another tab writes the ledger. */
-function useSafe(nonce) {
+export function useSafe(nonce) {
   const [v, setV] = useState(0);
   useEffect(() => {
     const on = (e) => { if (!e || !e.key || /ledger\.v3|attune:life|attune:radar|attune:safespend/.test(e.key)) setV((x) => x + 1); };
@@ -41,7 +42,7 @@ function Details({ s, setCushion }) {
   const [c, setC] = useState(String(s.cushion || ""));
   return (
     <div className="grid gap-2 text-[12.5px]" data-testid="safe-details">
-      <p className="m-0 text-[var(--c-ink)]">{tr("You have {b}. Until {d} ({n} days) these are due: {t}. What is left, shared over the days, is what you can spend each day.").replace("{b}", s.cur + " " + fmt(s.balance)).replace("{d}", dayName(s.until)).replace("{n}", s.days).replace("{t}", s.cur + " " + fmt(s.dueTotal))}</p>
+      <p className="m-0 text-[var(--c-ink)]">{tr("You have {b}. Until {d} ({n} days) these are due: {t}. What is left, shared over the days, is what you can spend each day.").replace("{b}", withCur(fmt(s.balance), s.cur)).replace("{d}", dayName(s.until)).replace("{n}", s.days).replace("{t}", withCur(fmt(s.dueTotal), s.cur))}</p>
       {s.due.length ? (
         <ul className="grid gap-1 m-0 p-0 list-none">
           {s.due.slice(0, 12).map((d, i) => (
@@ -51,7 +52,7 @@ function Details({ s, setCushion }) {
       {!s.income ? <p className={"m-0 " + U.muted}>{tr("Tip: add your salary as a repeating income in Money, and this counts until payday.")}</p> : null}
       <label className="flex items-center gap-2"><span className="font-bold">{tr("Keep aside")}</span>
         <input value={c} onChange={(e) => setC(e.target.value.replace(/[^\d.]/g, ""))} onBlur={() => setCushion(Number(c) || 0)} inputMode="decimal" data-testid="safe-cushion"
-          className={U.inp.replace("w-full", "w-28") + " tabular-nums"} placeholder="0" /><span className={U.muted}>{s.cur}</span></label>
+          className={U.inp.replace("w-full", "w-28") + " tabular-nums"} placeholder="0" /><span className={U.muted}>{curLabel(s.cur)}</span></label>
     </div>);
 }
 
@@ -84,7 +85,7 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
   if (opts.trackOnly && !((L0.txns || []).some((t) => t.type === "income"))) return null;
   const setCushion = (v) => { try { localStorage.setItem(KEY, JSON.stringify({ ...j(KEY, {}), cushion: v })); } catch (e) {} setNonce((x) => x + 1); };
   const line = s.short > 0
-    ? tr("Short by {x} before {d}").replace("{x}", s.cur + " " + fmt(s.short)).replace("{d}", dayName(s.income ? s.income.d : s.until))
+    ? tr("Short by {x} before {d}").replace("{x}", withCur(fmt(s.short), s.cur)).replace("{d}", dayName(s.income ? s.income.d : s.until))
     // v10.9.8 OK-W3: once something is spent today, two clear parts — today (why it's 0, when it is) and FROM TOMORROW, worked out from
     // what is left after today (never "0 today · about 2,070 a day")
     : (s.spentToday > 0 && s.afterToday > 0
@@ -96,15 +97,15 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
   if (inline) return (
     <div className="text-end shrink-0" data-testid="safe-spend" title={line}>
       <div className={"text-[12px] font-bold " + U.muted}>{tr("Safe to spend today")}</div>
-      <div className={"tabular-nums text-[22px] font-black " + good} dir="ltr" data-testid="safe-today">{fmt(s.today)} {s.cur}</div>
-      <div className={"text-[11.5px] max-w-[240px] " + (s.short > 0 ? "font-bold text-[var(--c-warn)]" : U.muted)}>{line}{s.cushion ? " · " + tr("{a} kept aside", { a: fmt(s.cushion) + " " + s.cur }) : ""}{s.pots ? " · " + tr("{a} for your savings goals", { a: fmt(s.pots) }) : ""}</div>
+      <div className={"tabular-nums text-[22px] font-black " + good} dir="ltr" data-testid="safe-today">{withCur(fmt(s.today), s.cur)}</div>
+      <div className={"text-[11.5px] max-w-[240px] " + (s.short > 0 ? "font-bold text-[var(--c-warn)]" : U.muted)}>{line}{s.cushion ? " · " + tr("{a} kept aside", { a: withCur(fmt(s.cushion), s.cur) }) : ""}{s.pots ? " · " + tr("{a} for your savings goals", { a: fmt(s.pots) }) : ""}</div>
     </div>);
   if (card) return (
     <div className="calm rounded-[20px] bg-[var(--c-surf)] border border-[var(--c-ln)] px-3.5 py-2.5 shadow-[0_2px_10px_rgba(0,0,0,0.06)]" data-testid="safe-spend">
       <button className="w-full min-h-[36px] flex items-center justify-between gap-2 text-start" onClick={() => setOpen(!open)} aria-expanded={open} data-testid="safe-spend-toggle">
         <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
           <span className={"text-[12.5px] font-bold " + U.muted}>{tr("Safe to spend today")}</span>
-          <b className={"tabular-nums font-black text-[16px] " + good} dir="ltr" data-testid="safe-today">{fmt(s.today)} {s.cur}</b>
+          <b className={"tabular-nums font-black text-[16px] " + good} dir="ltr" data-testid="safe-today">{withCur(fmt(s.today), s.cur)}</b>
           <span className={"basis-full text-[12px] font-semibold " + (s.short > 0 ? "text-[var(--c-warn)]" : U.muted)} data-testid="safe-line">{line}</span></span>
         {open ? <ChevronUp size={15} className={"shrink-0 " + U.muted} /> : <ChevronDown size={15} className={"shrink-0 " + U.muted} />}
       </button>
@@ -114,7 +115,7 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
     <div className={U.cardPad} data-testid="safe-spend">
       <button className="w-full text-start flex items-start justify-between gap-2" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className="min-w-0"><span className={U.label}>{tr("Safe to spend today")}</span>
-          <span className={"mt-1 block tabular-nums text-[28px] font-black tracking-tight " + (s.short > 0 ? "text-[var(--c-neg)]" : "")} dir="ltr" data-testid="safe-today">{s.cur} {fmt(s.today)}</span>
+          <span className={"mt-1 block tabular-nums text-[28px] font-black tracking-tight " + (s.short > 0 ? "text-[var(--c-neg)]" : "")} dir="ltr" data-testid="safe-today">{withCur(fmt(s.today), s.cur)}</span>
           <span className={"block text-[12.5px] " + (s.short > 0 ? "font-bold text-[var(--c-neg)]" : U.muted)}>{line}</span></span>
         {open ? <ChevronUp size={16} className={"shrink-0 " + U.muted} /> : <ChevronDown size={16} className={"shrink-0 " + U.muted} />}
       </button>
@@ -124,7 +125,7 @@ export function SafeSpend({ calm = false, card = false, inline = false }) {
     <div className="calm shrink-0 border-b border-[var(--c-ln)] px-3 py-1" data-testid="safe-spend">
       <button className="w-full min-h-[44px] flex items-center gap-2 text-start" onClick={() => setOpen(!open)} aria-expanded={open}>
         <span className={"text-[12px] font-bold shrink-0 " + U.muted}>{tr("Safe to spend today")}</span>
-        <b className={"tabular-nums font-black text-[15px] shrink-0 " + (s.short > 0 ? "text-[var(--c-warn)]" : "text-[var(--c-acc)]")} dir="ltr" data-testid="safe-today">{s.cur} {fmt(s.today)}</b>
+        <b className={"tabular-nums font-black text-[15px] shrink-0 " + (s.short > 0 ? "text-[var(--c-warn)]" : "text-[var(--c-acc)]")} dir="ltr" data-testid="safe-today">{withCur(fmt(s.today), s.cur)}</b>
         <span className={"flex-1 min-w-0 truncate text-[11.5px] " + U.muted}>{line}</span>
         {open ? <ChevronUp size={15} className={"shrink-0 " + U.muted} /> : <ChevronDown size={15} className={"shrink-0 " + U.muted} />}
       </button>

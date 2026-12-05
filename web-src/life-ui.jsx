@@ -3,8 +3,10 @@
    read by code (life.js parseLife; the phone's model only if the rules can't, and only when one is loaded) → a preview to
    check → saved. Each commitment shows its payments as checkboxes; ticking one offers to add it to Money (the same
    sentence Money reads from a bank message, confirmed there). Tests: tests/e2e_v727life.py.                                    */
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import { ex } from "./examples.js";   // v10.9.19 C1A
-import { showDay } from "./when.js";   // v10.9.19: dates the way people write them
+import { showDay, daysLate } from "./when.js";
+import { daysFrom } from "./timeline.js";   // v10.9.19: dates the way people write them
 import { PayerAsk, PayerRow } from "./payer-ui.jsx";
 import React, { useMemo, useState } from "react";
 import { Users, Check, Trash2, Wallet, Sparkles, X, ChevronDown, ChevronLeft, ChevronRight, ArrowDown, ArrowUp, User } from "lucide-react";
@@ -41,14 +43,14 @@ export function describe(c) {
   const per = c.every ? " " + tr(EVERY[c.every]) : "";
   if (c.kind === "installment") { const last = c.total > 0 && c.count > 1 ? Math.round((c.total - c.amount * (c.count - 1)) * 100) / 100 : 0;
     // v9.4 (Ali: 19,500 in payments of 2,500): the last payment is smaller — said on the card, so the total is clearly the one he gave
-    return tr("{a} {cur}{per} · {n} payments · {t} in all", { a: fmt(c.amount), cur: c.currency, per, n: c.count, t: fmt(c.total) })
+    return tr("{a} {cur}{per} · {n} payments · {t} in all", { a: fmt(c.amount), cur: curLabel(c.currency), per, n: c.count, t: fmt(c.total) })
       + (last > 0 && Math.abs(last - c.amount) >= 1 ? " · " + tr("the last one {l}", { l: fmt(last) }) : ""); }
-  if (c.kind === "circle") return tr("{a} {cur}{per} · {n} months", { a: fmt(c.amount), cur: c.currency, per, n: c.count }) + (c.myTurn ? " · " + tr("your turn: {k}", { k: c.myTurn }) : "");
-  if (c.kind === "debt") return fmt(c.amount) + " " + c.currency;
+  if (c.kind === "circle") return tr("{a} {cur}{per} · {n} months", { a: fmt(c.amount), cur: curLabel(c.currency), per, n: c.count }) + (c.myTurn ? " · " + tr("your turn: {k}", { k: c.myTurn }) : "");
+  if (c.kind === "debt") return withCur(fmt(c.amount), c.currency);
   // (v10.9.16: a payment for a month / a year is not "each time" — the plan says what it is, as its question does: askMode)
-  if (c.kind === "regular" && ["month", "year"].includes(askMode(c))) return fmt(c.amount) + " " + c.currency + " " + tr(EVERY[c.every]) + " · " + tr("tick when it's paid — it goes into Money by itself");
-  if (c.kind === "regular") return tr("{a} {cur} each time · {when}", { a: fmt(c.amount), cur: c.currency, when: c.every === "week" && c.start ? tr("every {d}", { d: new Date(c.start + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "long" }) }) : tr(EVERY[c.every] || "a week") }) + " · " + tr("tick the day — it goes into Money by itself");
-  return fmt(c.amount) + " " + c.currency + per;
+  if (c.kind === "regular" && ["month", "year"].includes(askMode(c))) return withCur(fmt(c.amount), c.currency) + " " + tr(EVERY[c.every]) + " · " + tr("tick when it's paid — it goes into Money by itself");
+  if (c.kind === "regular") return tr("{a} {cur} each time · {when}", { a: fmt(c.amount), cur: curLabel(c.currency), when: c.every === "week" && c.start ? tr("every {d}", { d: new Date(c.start + "T12:00:00").toLocaleDateString(dateLocale(), { weekday: "long" }) }) : tr(EVERY[c.every] || "a week") }) + " · " + tr("tick the day — it goes into Money by itself");
+  return withCur(fmt(c.amount), c.currency) + per;
 }
 export function heading(c) {
   if (c.kind === "debt" || c.kind === "installment") {
@@ -79,6 +81,7 @@ function byPerson(items) { const m = new Map(); for (const c of items) { const k
 // v9.0 (Ali: "open each person's history by pressing on him"): a tap on a person opens everything with them (PersonHistory)
 // (4 Dec, Ali: "much faster in every page"): People & plans draws every plan as a full card (80 plans ≈ 3,000 pieces on the screen); cards
 // below the screen are laid out only when they are scrolled to — the same look, ~half the time to open (measured: 0.47 → 0.25 s at phone speed)
+const isoD = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 const OFFSCREEN = { contentVisibility: "auto", containIntrinsicSize: "auto 220px" };
 function PersonCard({ list, onWho }) {
   const c0 = list[0], left = list.reduce((a, c) => a + (progressOf(c).left || 0), 0);
@@ -128,13 +131,17 @@ function PersonHistory({ name, data, onBack, onTick, onRemove, onPay }) {
 }
 function Item({ c, onTick, onRemove, onPay, onWho, onPayer }) {
   const pr = useMemo(() => progressOf(c), [c]);
+  const debtOne = c.kind === "debt" && pr.left != null && !(pr.paidAmount > 0), debtPart = c.kind === "debt" && pr.left != null && pr.paidAmount > 0 && pr.left > 0;
   // v8.3 (Ali: "write what he actually paid and it reschedules the rest"): a person's payment asks how much came first
   const [ed, setEd] = useState(null);   // { i, v }
   const [open, setOpen] = useState(false);
   const asks = !!(onPay && c.person && ["debt", "installment"].includes(c.kind));
   const tap = (i, paid, amount) => (asks && !paid ? setEd({ i, v: String(amount) }) : onTick(c, i, !paid));
   // a regular (the maid every Saturday): the last few days and the next one — ticked = she came, and it's in Money
-  const show = c.kind === "regular" ? pr.schedule.slice(Math.max(0, pr.schedule.length - 6)) : pr.schedule.slice(0, 24);
+  // v10.9.21 R2A (Ali's pick): a regular's boxes start from when it was added — months before that read as five unpaid months ("Aug — 700")
+  const from = c.created ? (() => { const d = new Date(c.created); return c.every === "week" ? isoD(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 6, 12)) : isoD(new Date(d.getFullYear(), d.getMonth(), 1, 12)); })() : "";
+  const sched = c.kind === "regular" && from ? pr.schedule.filter((x) => x.paid || x.date >= from) : pr.schedule;
+  const show = c.kind === "regular" ? sched.slice(Math.max(0, sched.length - 6)) : pr.schedule.slice(0, 24);
   return (
     <div className={U.cardPad} style={OFFSCREEN} data-testid="life-item" data-open-id={"life:" + c.id}>
       <div className="flex items-start gap-3">
@@ -142,9 +149,12 @@ function Item({ c, onTick, onRemove, onPay, onWho, onPayer }) {
         <div className="flex-1 min-w-0">
           {onWho && c.person ? <button onClick={() => onWho(c.person)} className="block min-h-[32px] text-start font-extrabold text-[14.5px] underline decoration-dotted underline-offset-4 decoration-[var(--c-mut)]" dir="auto" data-testid="life-who">{heading(c)}</button>
             : <b className="block font-extrabold text-[14.5px]" dir="auto">{heading(c)}</b>}
-          <div className={"text-[12.5px] " + U.muted} dir="auto">{describe(c)}{isOpenLoan(c) ? " · " + tr("open — no date") : ""}</div>
+          {/* v10.9.21 R3A (Ali's pick): a debt with nothing paid says its amount ONCE (on the right); once something is paid: "1,200 left" + "of 2,000 · 800 paid" */}
+          <div className={"text-[12.5px] " + U.muted} dir="auto" data-testid="life-desc">{debtOne ? (c.date || c.start ? tr("since {d}", { d: showDay(c.date || c.start) }) : "") : debtPart ? tr("of {t} · {p} paid", { t: withCur(fmt(pr.left + pr.paidAmount), c.currency), p: fmt(pr.paidAmount) }) : describe(c)}{isOpenLoan(c) ? " · " + tr("open — no date") : ""}</div>
         </div>
-        {pr.left != null ? <div className="text-end"><span className={U.label}>{tr("Left to pay")}</span><div className="tabular-nums font-black text-[17px]" dir="ltr">{fmt(pr.left)}</div></div> : null}
+        {debtOne ? <div className="text-end"><div className="tabular-nums font-black text-[17px]" data-testid="life-amount">{withCur(fmt(pr.left), c.currency)}</div></div>
+        : debtPart ? <div className="text-end"><div className="tabular-nums font-black text-[17px]" data-testid="life-amount">{tr("{a} left", { a: fmt(pr.left) })}</div></div>
+        : pr.left != null ? <div className="text-end"><span className={U.label}>{tr("Left to pay")}</span><div className="tabular-nums font-black text-[17px]" dir="ltr">{fmt(pr.left)}</div></div> : null}
         <button onClick={() => onRemove(c)} aria-label={tr("Delete")} className={"w-11 h-11 -me-2 -mt-1.5 shrink-0 grid place-items-center rounded-[12px] hover:text-[var(--c-neg)] " + U.muted} data-testid="life-remove"><Trash2 size={15} /></button>
       </div>
       <PayerRow c={c} onChange={onPayer} />{/* v9.9.14 who pays it, from which account — changeable any time */}
@@ -256,7 +266,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
     if (["regular", "subscription", "bill", "rent"].includes(c.kind) && c.dir === "out") {
       const r = tickRegular(c.id, i, on); setData(r.data); remindFor(r.data.items.find((x) => x.id === c.id));
       if (on && !paysMe(c)) { flash && flash(c.payer === "none" ? tr("Ticked — nobody's balance changes") : tr("Ticked — {p} pays it; your balance stays the same", { p: c.payer })); return; }   // v9.9.14
-      if (on && r.recorded) flash && flash(tr("Recorded in Money: {a} {cur} — {t}", { a: fmt(r.recorded), cur: c.currency, t: heading(c) }));
+      if (on && r.recorded) flash && flash(tr("Recorded in Money: {a} {cur} — {t}", { a: fmt(r.recorded), cur: curLabel(c.currency), t: heading(c) }));
       else if (on && toMoney) toMoney(tickText(c, i));
       else if (!on && r.removed) flash && flash(tr("Taken out of Money"));
       return;
@@ -318,7 +328,7 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
           <div className="flex gap-2 mt-3"><button className={U.btnP} onClick={save} data-testid="life-save">{tr("Save")}</button><button className={U.btnS} onClick={() => setDraft(null)}>{tr("Cancel")}</button></div>
         </div>) : null}
       {/* v7.9 (Ali): on their day, a plain question with a real checkbox — ticked = came and paid (in Money by itself) */}
-      {asks.map((x) => { const m = askMode(x.c), a = fmt(x.amount) + (x.c.currency ? " " + x.c.currency : ""),
+      {asks.map((x) => { const m = askMode(x.c), a = withCur(fmt(x.amount), x.c.currency),
           p = m === "month" ? new Date(x.date + "T12:00:00").toLocaleDateString(dateLocale(), { month: "long" }) : m === "year" ? x.date.slice(0, 4) : "";
         // REPAIR (Ali, 2 Dec): the question is the one the plan is about (askMode, life.js) — a visit asks "came?", a monthly payment "pay for December?"
         return (
@@ -331,11 +341,14 @@ export function LifePage({ ask, toMoney, flash, remind, unremind }) {
         </div>); })}
       {soon.length ? (
         <div className={U.cardPad.replace("border-[var(--c-ln)]", "border-[var(--c-warn)]")} data-testid="life-soon">
-          <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-[14.5px]">⏰ {tr("Due this week")}</span>
+          <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-[14.5px]">⏰ {soon.some((x) => x.late) ? tr("Due now") : tr("Due this week")}</span>
             <span className={U.tag("amber") + " tabular-nums"}>{tr(soon.length === 1 ? "1 item · {a}" : "{n} items · {a}", { n: soon.length, a: fmt(soon.reduce((a, x) => a + x.amount, 0)) })}</span></div>
-          {soon.slice(0, 6).map((x, k) => (
-            <div key={k} className="flex items-center gap-2 mt-2"><span className="flex-1 truncate font-semibold" dir="auto">{heading(x.c)}</span>
-              <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : showDay(x.date)} · <span className="tabular-nums">{fmt(x.amount)}</span></span></div>))}
+          {/* v10.9.21 R4A (Ali's pick): two parts — Late (from before today) and This week — never November's late ones under "this week" */}
+          {[[true, "Late"], [false, "This week"]].map(([late, label]) => { const part = soon.filter((x) => !!x.late === late).slice(0, 6); if (!part.length) return null;
+            return <div key={label} data-testid={late ? "life-soon-late" : "life-soon-week"}><p className={"m-0 mt-2.5 text-[12px] font-extrabold " + (late ? "text-[var(--c-neg)]" : U.muted)}>{tr(label)}</p>
+              {part.map((x, k) => (
+              <div key={k} className="flex items-center gap-2 mt-1.5"><span className="flex-1 truncate font-semibold" dir="auto">{heading(x.c)}</span>
+                <span className={U.tag(late ? "red" : "amber")}>{late ? daysLate(daysFrom(x.date)) : showDay(x.date)} · <span className="tabular-nums">{fmt(x.amount)}</span></span></div>))}</div>; })}
         </div>) : null}
       {!data.items.length && !draft ? <p className={"flex items-center gap-2 text-[13px] " + U.muted}><Sparkles size={14} className="shrink-0 text-[var(--c-acc)]" />{tr("Try: «جمعية ٢٠٠٠ في الشهر لمدة ١٠ شهور ودوري الرابع» or “Netflix 200 every month”.")}</p> : null}
       </div><div className={groups.length || gold.items.length || car.log.length ? RIGHT : "min-w-0"}>

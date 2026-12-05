@@ -8,6 +8,7 @@
      · Kept between sessions (IndexedDB): the text, the file itself when ≤ 25 MB, last page and zoom, the chat, the annotations.
    A long file shows its first pages at once; the rest is read in parts in the background.
    The logic is docqa.js and pdfreader.js (tested); this file is the screen.                                                             */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { enterSends } from "./keys.js";
 import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { Upload, Send, ChevronLeft, ChevronRight, Search, FileText, X, AlertTriangle, Copy, Trash2, Sparkles, Star, PenLine, Languages, Menu, LayoutGrid, Eye, Share2, Download, Maximize2, Plus, Brain, History, Check } from "lucide-react";
@@ -146,7 +147,7 @@ export function PdfChatPage({ flash, llm, modelReady, openEngine, canReadPhotos,
   // ---- open a file ---------------------------------------------------------------------------------------------------------------------
   const readScans = async (b64, scanned, count, text, alive) => {
     if (!scanned.length) return;
-    if (!modelReady || !canReadPhotos) { setErr(tr("{n} scanned page(s) have no text layer — install a model marked 📷 in Engine to read them.", { n: scanned.length })); return; }
+    if (!modelReady || !canReadPhotos) { setErr(tr("{n} scanned page(s) have no text layer — install a model marked 📷 in “{ai}” to read them.", { ai: aiName(), n: scanned.length })); return; }
     for (let i = 0; i < Math.min(scanned.length, 40); i += 4) {
       const batch = scanned.slice(i, i + 4);
       const imgs = await nativeCall("pdfImages", { b64, pages: batch, width: 1400 });
@@ -523,7 +524,7 @@ export function PdfChatPage({ flash, llm, modelReady, openEngine, canReadPhotos,
       <label className={K.btnP + " w-full cursor-pointer"}><Upload size={15} />{busy || tr("Open a file")}
         <input type="file" accept=".pdf,.docx,.pptx,.odt,.epub,.html,.htm,.rtf,.txt,.md" className="hidden" data-testid="pdfchat-file" disabled={!!busy} onChange={(e) => { open(e.target.files && e.target.files[0]); e.target.value = ""; }} /></label>
       {err ? <p className="text-[12.5px] text-[var(--c-warn)]" data-testid="pdfchat-err">{err}</p> : null}
-      {!modelReady ? <p className="text-[12px] text-[var(--c-mut)]">{tr("Reading and searching work now. To chat with the file, install a model in Engine.")}</p> : null}
+      {!modelReady ? <p className="text-[12px] text-[var(--c-mut)]">{tr("Reading and searching work now. To chat with the file, install a model in “{ai}”.", { ai: aiName() })}</p> : null}
       </div>
       <div className={(recent.length || old.length ? "mt-3 " : "") + "lg:mt-0 min-w-0"}>
       {recent.length ? (

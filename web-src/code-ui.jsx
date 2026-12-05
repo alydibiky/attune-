@@ -1,5 +1,6 @@
 /* ---- Code: the workbench screen, and the ▶ Run button under code in Chat ------------
    See code.js for the loop and sandbox.js for where code runs.                        */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { askConfirm } from "./confirm.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { Code2, Play, Wrench, Terminal, Loader2, Copy, Save, Share2, Square, CheckCircle2, AlertTriangle, Eye, Trash2, Plus, RefreshCw, Maximize2, X, Send } from "lucide-react";
@@ -198,7 +199,7 @@ export function CodeWorkbench({ llm, flash, native, share, saveFile, engineReady
   };
 
   const run = async ({ fresh, changeText } = {}) => {
-    if (!engineReady) { flash(tr("Load a model in Engine first — everything runs on this device")); openEngine && openEngine(); return; }
+    if (!engineReady) { flash(tr("Load a model in “{ai}” first — everything runs on this device", { ai: aiName() })); openEngine && openEngine(); return; }
     const t = fresh ? task.trim() : (cur && cur.task) || "";
     if (fresh && !t) return;
     const lang = fresh ? (langPick === "auto" ? guessLang(t) : langPick) : cur.lang;

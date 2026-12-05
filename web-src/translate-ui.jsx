@@ -2,6 +2,7 @@
    Converter keeps its layout). Every piece is checked by code (translate.js): numbers / names / codes locked, the target
    script, nothing left untranslated, your glossary; "Extra careful" translates back and compares. Flagged pieces are shown,
    never hidden. Tests: tests/e2e_v727translate.py.                                                                         */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { photoOk, askRetake } from "./photogate.js";
 import React, { useEffect, useRef, useState } from "react";
 import { Languages, Camera, ImageIcon, FileText, Copy, Volume2, Shuffle, ShieldCheck, AlertTriangle, Plus, Trash2, Download } from "lucide-react";
@@ -91,7 +92,7 @@ function Interpreter({ llm, native, flash, gloss, close }) {
       setHeard((x) => ({ ...x, [other]: "…" }));
       // v8.6: "hello", «شكرا», "how much is this?" — the phrasebook answers at once; the model only for real sentences
       const quick = T.quickPhrase(text, langs[other]);
-      if (!quick && !llm) { setHeard((x) => ({ ...x, [other]: "" })); flash && flash(tr("Install a model in Engine to translate")); setBusy(null); return; }
+      if (!quick && !llm) { setHeard((x) => ({ ...x, [other]: "" })); flash && flash(tr("Install a model in “{ai}” to translate", { ai: aiName() })); setBusy(null); return; }
       const out = quick ? [{ text: quick, ok: true }] : await T.translatePieces([text], (m, o) => llm(m, o), { lang: langs[other], language: T.LANGS[langs[other]] || langs[other], glossary: gloss || [], sourceLanguage: T.LANGS[langs[side]] || "" });
       const t = out && out[0] ? out[0].text : "";
       setHeard((x) => ({ ...x, [other]: t }));
@@ -138,7 +139,7 @@ export function TranslatePage({ llm, readText, native, openConverter, flash }) {
   const saveG = (g) => { setGloss(g); try { localStorage.setItem(GKEY, JSON.stringify(g)); } catch (e) {} };
   const run = async (pieces, from) => {
     if (pieces.length === 1) { const q = T.quickPhrase(pieces[0], to); if (q) return [{ src: pieces[0], text: q, ok: true, why: "" }]; }
-    if (!llm) { flash && flash(tr("Install a model in Engine to translate")); return null; }
+    if (!llm) { flash && flash(tr("Install a model in “{ai}” to translate", { ai: aiName() })); return null; }
     const out = await T.translatePieces(pieces, (m, o) => llm(m, o), { lang: to, language: T.LANGS[to] || to, glossary: gloss, careful, sourceLanguage: T.LANGS[from] || "the original language",
       onProgress: (i, n) => setBusy(tr("Translating — part {i} of {n}…", { i: i + 1, n })) });
     setBusy(""); return out;

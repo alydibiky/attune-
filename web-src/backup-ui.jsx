@@ -6,6 +6,7 @@
    - Restore: pick a .attune file, see its date and contents WITHOUT the
      password, then unlock, choose Replace or Merge, confirm. The phone's
      current data is kept aside first so the restore can be undone.            */
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import React, { useState, useRef } from "react";
 import { X, Lock, Download, RefreshCw, ShieldCheck, AlertTriangle, CheckCircle2, Loader2 } from "lucide-react";
 import { tr, fmtNum } from "./i18n.js";
@@ -153,7 +154,7 @@ export function BackupPanel({ close, flash, nativeCall, native }) {
             <AutoBackupCard native={native} nativeCall={nativeCall} flash={flash} />
             <p className={K.label}>{tr("What will be saved")}</p>
             <Summary s={now} />
-            <p className="text-[11px] text-[var(--c-mut)]">{since == null ? tr("You have never made a backup.") : since === 0 ? tr("Last backup: today.") : tr("Last backup: {n} days ago.", { n: since })} {tr("Models are not included — download them again from Engine.")}</p>
+            <p className="text-[11px] text-[var(--c-mut)]">{since == null ? tr("You have never made a backup.") : since === 0 ? tr("Last backup: today.") : tr("Last backup: {n} days ago.", { n: since })} {tr("Models are not included — download them again from “{ai}”.", { ai: aiName() })}</p>
             <PwBox value={pw} onChange={setPw} placeholder={tr("Password (8+ characters)")} show={show} testid="bk-pw" />
             <PwBox value={pw2} onChange={setPw2} placeholder={tr("Same password again")} show={show} testid="bk-pw2" />
             <div className="flex items-center justify-between text-[11px]">

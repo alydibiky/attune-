@@ -8,6 +8,7 @@
 // shown when Think is on.
 // v10.9.19 W13A (Ali's pick): the web button says what it does — "Search the web: Auto / Always / Never"
 const webLabel = (api) => (api.webOn ? tr("Search the web: Always") : api.webAuto ? tr("Search the web: Auto") : tr("Search the web: Never"));
+import { aiName } from "./showtext.js";   // v10.9.21 R1A: one name for the AI place
 import { recallRaw, forgetRecallCache } from "./notecache.js";   // v10.6 one fetch shared
 import { whoLines } from "./cmdrun.js";
 import * as FT from "./features.js";   // v10.1 F1 + F3
@@ -977,7 +978,7 @@ export function ChatHome({ api, drawerOpen, setDrawerOpen, newChatSignal, compos
           { id: aiId, role: "assistant", text: "", streaming: true, phase: tr(pt.kind === "improve" ? "Improving the prompt…" : pt.kind === "humanize" ? "Making it sound human…" : "Making it shorter…") }] }));
         setText("");
         let out = null; try { out = await api.promptTool(pt.kind, src, pt); } catch (e) { out = null; }
-        patchChat(cid, (c) => ({ ...c, messages: c.messages.map((m) => (m.id === aiId ? { ...m, streaming: false, phase: "", text: out || tr("Load a model in Engine first — everything runs on this device") } : m)) }));
+        patchChat(cid, (c) => ({ ...c, messages: c.messages.map((m) => (m.id === aiId ? { ...m, streaming: false, phase: "", text: out || tr("Load a model in “{ai}” first — everything runs on this device", { ai: aiName() }) } : m)) }));
         return;
       }
     }

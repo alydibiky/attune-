@@ -4,6 +4,8 @@
    fills Yusr's OWN form and presses Yusr's OWN Save: balances, debts moving money and the Zakāt engine stay exactly Yusr's.
    Zakāt: the person records what they paid and changes the calculation's inputs; what is due is still Yusr's alone.
    run(op, args) → Promise<{ok, error}> (attune.jsx wires it to bridge.doIt and its "done" answer). */
+import { capFirst } from "./showtext.js";   // v10.9.21 R8A
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import React, { useMemo, useState } from "react";
 import { X, Plus, Trash2, Check, Search, ChevronRight, ChevronUp, ChevronDown, Download, Upload, RefreshCw } from "lucide-react";
 import { tr, getLang } from "./i18n.js";
@@ -16,7 +18,7 @@ import * as ZC from "./zakatcalc.js";
 import * as CL from "./catlearn.js";   // v9.9.18 M5 (Ali picked B): ask once when he changes a category
 
 const ar = () => getLang() === "ar";
-const amt = (n, cur) => fmt(n) + (cur ? " " + cur : "");
+const amt = (n, cur) => withCur(fmt(n), cur);
 const dayLabel = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(ar() ? "ar-EG-u-nu-latn" : undefined, { day: "numeric", month: "short", year: "numeric" }); } catch (e) { return iso; } };
 const pill = (on) => "min-h-[40px] px-3.5 rounded-full border text-[13px] font-bold whitespace-nowrap transition-colors duration-150 " + (on ? "bg-[var(--c-soft)] text-[var(--c-acc)] border-[var(--c-acc)]" : "bg-[var(--c-bg)] border-[var(--c-ln)] text-[var(--c-ink)]");
 const cashAccounts = (L) => ((L && L.accounts) || []).filter((a) => !["gold", "silver", "camels", "cattle", "sheep"].includes(a.kind));
@@ -181,7 +183,7 @@ export function TxListPane({ L, cats, onOpen, account, back, Head }) {
     <div className={U.card + " px-3"}>
       {rows.map((t) => <button key={t.id} onClick={() => onOpen(t.id)} className="w-full text-start flex items-center gap-3 min-h-[60px] py-2 border-t border-[var(--c-ln)] first:border-t-0" data-testid="money-list-row">
         <span className="w-10 h-10 rounded-[12px] grid place-items-center bg-[var(--c-bg)] border border-[var(--c-ln)] shrink-0 text-[17px]">{t.type === "zakat" ? "☪" : t.type === "transfer" ? "⇄" : t.type === "debt" ? "🤝" : (cats[t.cat] || {}).emoji || "•"}</span>
-        <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-bold truncate" dir="auto">{t.note || t.person || t.to || (cats[t.cat] || {}).name || tr("Entry")}</span>
+        <span className="min-w-0 flex-1"><span className="block text-[14.5px] font-bold truncate" dir="auto">{capFirst(t.note) || t.person || t.to || (cats[t.cat] || {}).name || tr("Entry")}</span>
           <span className="block text-[12px] c-sub truncate">{dayLabel(t.date)} · {accName(L, t.account)}{t.evidence ? " · 📩" : ""}</span></span>
         <b className={"tabular-nums text-[14.5px] shrink-0 " + (sign(t) === "+" ? "text-[var(--c-pos)]" : "")} dir="ltr">{sign(t)}{fmt(t.amount)}</b>
         <ChevronRight size={16} className="c-sub rtl:rotate-180" /></button>)}

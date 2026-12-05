@@ -2,6 +2,7 @@
    Trends, Notes, Invoices, the full ledger). Every page is calm first, then "See all → … report" (Gemini's Option C). The + sheet
    adds an expense, an income or a transfer to the ledger (Yusr) through the bridge, with the account the person picked; lending /
    borrowing and new bills open the ledger's own forms. Numbers: money-pages.js (code). Zakāt is shown as Yusr calculated it. */
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import { photoOk, askRetake } from "./photogate.js";
 import React, { useState, useMemo } from "react";
 import { House as HomeIc, Wallet, Plus, RefreshCw as Repeat, Moon, X, ChevronRight, ArrowLeft, Target, TrendingUp, FileText, Zap, BookOpen, SlidersHorizontal as Settings, Download, Check, Users } from "lucide-react";
@@ -25,7 +26,7 @@ import * as U from "./ui-kit.jsx";
 const ar = () => getLang() === "ar";
 const I = (s) => "⁦" + s + "⁩";
 const T = (k, v) => tr(k, v ? Object.fromEntries(Object.entries(v).map(([x, y]) => [x, /\d/.test(String(y)) ? I(y) : y])) : v);
-const amt = (n, cur) => fmt(n) + (cur ? " " + cur : "");
+const amt = (n, cur) => withCur(fmt(n), cur);
 const monthLabel = (key) => { try { return new Date(key + "-15T12:00:00").toLocaleDateString(ar() ? "ar-EG-u-nu-latn" : "en-US", { month: "short" }); } catch (e) { return key; } };
 const dayLabel = (iso) => { try { return new Date(iso + "T12:00:00").toLocaleDateString(ar() ? "ar-EG-u-nu-latn" : undefined, { day: "numeric", month: "short" }); } catch (e) { return iso; } };
 const C1 = "var(--c-chart-1)", C2 = "var(--c-chart-2)";

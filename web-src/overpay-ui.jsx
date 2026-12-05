@@ -3,6 +3,7 @@
    Unused perks · All subscriptions. Tap a row: where it was found (the email in Gmail, the notification, the payment) and what to
    do. Sources at the bottom: payments and notifications by themselves, a Gmail export (.mbox) or a pasted email by hand;
    "Check on the 1st of every month" rings a reminder. Free: the total and the first finding; Pro: everything.            */
+import { withCur, curLabel } from "./curshow.js";   // v10.9.21 R7A: "600 ج.م" in Arabic
 import React, { useMemo, useRef, useState } from "react";
 import { ChevronDown, ExternalLink, FileText as Mail, ClipboardPaste, Bell, Crown, Check, X } from "lucide-react";
 import { tr, dateLocale } from "./i18n.js";
@@ -21,7 +22,7 @@ import { subsList, loadCancelled, saveCancelled, cancelLine, paidThisMonth, SOUR
 import { loadLife, saveLife } from "./life.js";
 
 const SIGN = { USD: "$", EUR: "€", GBP: "£" };
-export const money = (n, c) => (SIGN[c] ? SIGN[c] + fmt(n) : fmt(n) + (c ? " " + c : ""));
+export const money = (n, c) => (SIGN[c] ? SIGN[c] + fmt(n) : withCur(fmt(n), c));
 const totals = (m) => Object.entries(m || {}).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) => money(Math.round(v), c)).join(" + ");
 const CAD = { month: "a month", quarter: "every 3 months", year: "a year" };
 const DONE = { trial: ["Cancelled it", "Keep it"], hike: ["I fixed it", "It's fine"], overlap: ["I cancelled one", "I use them all"], renewal: ["Cancelled it", "Let it renew"], perk: ["Claimed", "Not for me"] };
@@ -134,7 +135,7 @@ export function OverpayCheck({ pro, openPlan, flash, remind, unremind }) {
         </div>))}
       {locked ? <button className="w-full min-h-[48px] text-start mt-3 flex items-center gap-2 rounded-[20px] border border-[var(--c-ln)] bg-[var(--c-bg)] px-3.5 hover:border-[var(--c-acc)]" onClick={openPlan} data-testid="overpay-locked"><Crown size={15} className="text-[var(--c-acc-2)] shrink-0" /><b className="font-extrabold">{locked === 1 ? tr("1 more finding") : tr("{n} more findings", { n: locked })}</b><span className={U.tag("blue") + " ms-auto"}>Pro</span></button> : null}
       {SL.count ? <div className="mt-3" data-testid="subs-list">
-        <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscriptions")} ({SL.count}) · {totals(SL.perMonth)} {tr("a month")}<ChevronDown size={13} style={{ transform: all ? "rotate(180deg)" : "" }} /></button>
+        <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscriptions")} ({SL.count})<ChevronDown size={13} style={{ transform: all ? "rotate(180deg)" : "" }} /></button>
         {all ? SL.lines.map((l) => (
           <div key={l.key} className="border-t border-[var(--c-ln)]" data-testid="overpay-sub" data-from={l.from}>
             <button className="w-full flex items-center gap-3 py-2 min-h-[52px] text-start" onClick={() => setSubOpen(subOpen === l.key ? "" : l.key)} data-testid="sub-row">
