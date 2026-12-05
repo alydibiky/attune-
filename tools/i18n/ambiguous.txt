@@ -496,7 +496,6 @@ attune.jsx: return d ? { text: tr("{b} is due {d}: {a}", { b: d.note, d: d.late 
 home-ui.jsx: <span className="flex-1 min-w-0"><b className="block truncate text-[14px]" dir="auto">{x.title}</b><span className="c-sub">{x.dose ? (x.late
 home-ui.jsx: <span className="flex-1 min-w-0"><b className="block truncate text-[14px]" dir="auto">{x.title}</b><span className="c-sub">{x.dose ? (x.late
 life-ui.jsx: <span className={"text-end text-[11.5px] font-extrabold " + (s.paid ? "text-[var(--c-pos)]" : late ? "text-[var(--c-neg)]" : nx ? "text-[var
-life-ui.jsx: <span className={U.tag(x.late ? "red" : "amber")}>{x.late ? tr("Late") : showDay(x.date)} · <span className="tabular-nums">{fmt(x.amount)}</
 timeline-ui.jsx: ? <PersonAsk x={{ amount: x.amount, title: x.what + (x.late ? " · " + tr("Late") : ""), late: x.late, ask: { id: l.c.id, i: l.i, cur: l.c.cu
 
 ## This week
@@ -1217,6 +1216,10 @@ emergency-ui.jsx: else { N.lockCardSet("🆘 " + tr("Emergency") + " — " + mm.
 emergency-ui.jsx: useEffect(() => { if (!lockOk || !lockOn) return; const who = members.find((x) => x.id === lockOn); if (who) { try { N.lockCardSet("🆘 " + t
 planner-ui.jsx: {!plan.pots.some((p) => p.kind === "emergency") ? <button className={U.btnS + " w-full " + U.muted} onClick={() => save(addPot(pots, { name:
 
+## Renewed
+errands-ui.jsx: <button onClick={() => done(e)} disabled={!e.every && !newDate} className="min-h-[40px] px-3.5 rounded-[12px] border border-[var(--c-ln)] te
+radar-ui.jsx: {paper ? <button className={U.btnP} onClick={() => setRenew(renew ? "" : x.date)} aria-expanded={!!renew} data-testid="radar-renewed"><Check
+
 ## Spec
 factsheet.js: "| " + (ar ? "البند" : tr("Spec")) + " | " + a + " | " + b + " | " + (ar ? "الأفضل" : tr("Better")) + " |\n| --- | --- | --- | --- |\n" +
 trusted.js: "| " + (ar ? "البند" : tr("Spec")) + " | " + use.map((c) => cell(c.name) + " [" + c.n + "]").join(" | ") + " |\n" +
@@ -1340,6 +1343,11 @@ timeline-ui.jsx: const noWord = (m) => (m === "month" ? tr("Not this month") : m
 life-ui.jsx: <button onClick={() => { put(skipDay(data, x.c.id, x.i)); flash && flash(m === "month" ? tr("Noted — not paid this month") : m === "year" ? 
 timeline-ui.jsx: const noWord = (m) => (m === "month" ? tr("Not this month") : m === "year" ? tr("Not this year") : m === "day" ? tr("Not today") : tr("Didn'
 
+## Due now
+life-ui.jsx: <div className="flex items-center justify-between gap-2"><span className="font-extrabold text-[14.5px]">⏰ {soon.some((x) => x.late) ? tr("Du
+money-pages-ui.jsx: <span className={U.tag(p.isDue ? "amber" : "gray")}>{p.isDue ? tr("Due now") : p.below ? tr("Below the niṣāb") : p.due ? T("due {d}", { d: d
+spaces-ui.jsx: {due ? <b className="ms-1.5 text-[var(--c-warn)]" data-testid="project-repeat-due">· {tr("Due now")}</b> : null}</span></span>
+
 ## You pay
 life.js: if (!c || !c.payer) return tr("You pay");
 life.js: if (c.payer === "me") return c.accountName ? tr("You pay · from {a}", { a: c.accountName }) : tr("You pay");
@@ -1352,7 +1360,6 @@ sourcelabel.js: return s.length ? tr("From") + ": " + s.map((k) => tr(SOURCE_TEX
 ## a month
 lifeedit.js: const per = intent.every === "week" ? (ar ? " في الأسبوع" : " " + tr("a week")) : intent.every === "month" ? (ar ? " في الشهر" : " " + tr("a
 overpay-ui.jsx: {f.kind === "overlap" ? <div className={"text-[12.5px] " + U.muted}>{f.items.map((i) => <div key={i.name} className="flex justify-between py
-overpay-ui.jsx: <button className={U.label + " min-h-[44px] flex items-center gap-1"} onClick={() => setAll(!all)} data-testid="overpay-all">{tr("All subscr
 
 ## Lists
 lists-ui.jsx: <button onClick={() => navTo("lists")} className="text-[12.5px] font-extrabold c-acc min-h-[36px] px-1" data-testid="home-todo-all">{tr("Lis
@@ -1453,10 +1460,6 @@ money-pages.js: currency: k === "money" ? a.currency || cur : "", unit: k === "m
 ## How often
 money-pages-ui.jsx: <Head title={tr("Bills report")} back={() => setRep(false)} right={saveFile ? <button className={U.btnS + " h-10! min-h-[40px]!"} onClick={(
 money-sheets-ui.jsx: <Field label={tr("How often")}><Pills value={freq} onChange={setFreq} items={[["daily", tr("Every day")], ["weekly", tr("Every week")], ["mo
-
-## Due now
-money-pages-ui.jsx: <span className={U.tag(p.isDue ? "amber" : "gray")}>{p.isDue ? tr("Due now") : p.below ? tr("Below the niṣāb") : p.due ? T("due {d}", { d: d
-spaces-ui.jsx: {due ? <b className="ms-1.5 text-[var(--c-warn)]" data-testid="project-repeat-due">· {tr("Due now")}</b> : null}</span></span>
 
 ## Zakāt
 money-pages-ui.jsx: <Head title={tr("Zakāt")} />
